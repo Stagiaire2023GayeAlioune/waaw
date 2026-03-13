@@ -1,0 +1,3160 @@
+@using System.Security.Cryptography;
+@using System.Text;
+@using System.Web
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    if (@Session["idAUt"] == null)
+    {
+        Response.Redirect("~/Home/Index");
+    }
+    var login = Session["loginUt"];
+    var act = ViewBag.ActID;
+    int role = Convert.ToInt32(Session["RoleU"]);
+    int idAut = Convert.ToInt32(Session["idAUt"]);
+    var denom = (string)(Session["Denomination"] ?? "");
+    var denomJs = string.IsNullOrEmpty(denom) ? "" : HttpUtility.JavaScriptStringEncode(denom);
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>
+        @Session["Denomination"]
+    </title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .input_focus {
+            border: 1px solid #808080;
+            font-weight: 600;
+            border-radius: 5px;
+            height: 28px;
+            width: 100%;
+            transition: border-color 0.3s ease;
+        }
+
+        th, td {
+            width: calc(var(--char-count, 5) * 1ch);
+            white-space: nowrap;
+        }
+
+        thead, tbody, tfoot, tr, td, th {
+            border: 1px solid #dad3d3;
+        }
+
+        .tabData thead tr th {
+            background-color: #77B5FE;
+            color: #fff;
+            text-align: center;
+            vertical-align: middle;
+            font-size: 12px;
+        }
+
+        .tabData tbody tr td {
+            font-size: 12px;
+        }
+
+        .tabData {
+            width: 100%;
+        }
+
+            .tabData thead tr th {
+                text-align: center;
+            }
+
+            .tabData tfoot {
+                position: sticky;
+                bottom: 0;
+                background: white;
+                z-index: 10;
+            }
+
+        .btn_action {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2px 3px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #fff;
+            background-color: #0d6efd;
+            border: 1px solid transparent;
+            border-radius: 0.375rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            text-align: center;
+            text-decoration: none;
+            min-width: 50px;
+            height: 35px;
+        }
+
+            .btn_action:hover {
+                background-color: #0b5ed7;
+                transform: translateY(-1px);
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            }
+
+            .btn_action:active {
+                background-color: #0a58ca;
+                transform: translateY(0);
+                box-shadow: 0 2px 3px rgba(0, 0, 0, 0.1);
+            }
+
+            .btn_action:disabled,
+            .btn_action[disabled] {
+                background-color: #e9ecef;
+                color: #6c757d;
+                cursor: not-allowed;
+                box-shadow: none;
+                transform: none;
+                opacity: 0.65;
+            }
+
+        .small-text {
+            font-size: 0.8em;
+            color: red;
+        }
+
+        .custom-card {
+            border: 1px solid #ccc;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .orange {
+            background-color: #f9a825;
+            color: white;
+        }
+
+        .green {
+            background-color: #7cb342;
+            color: white;
+        }
+
+        .red {
+            background-color: #e53935;
+            color: white;
+        }
+
+        .fullscreen-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            overflow-y: auto;
+        }
+
+        .modal-container {
+            background: white;
+            margin: 20px;
+            border-radius: 15px;
+            min-height: calc(100vh - 40px);
+            position: relative;
+            animation: modalSlideIn 0.4s ease;
+        }
+
+        @@keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px 15px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .modal-close {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s ease;
+        }
+
+            .modal-close:hover {
+                background: rgba(255, 255, 255, 0.3);
+                transform: rotate(90deg);
+            }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        span.erreur {
+            display: block;
+            display: none;
+            color: red;
+            font-size: 90%;
+        }
+
+        .result_Param {
+            font-weight: bold;
+            color: #ce8500;
+        }
+
+        .alert_Param {
+            background: #ffdb9b;
+            padding: 3px 2px;
+            min-width: 420px;
+            border-radius: 4px;
+            border-left: 8px solid #ffa502;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+            .alert_Param.showAlert {
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            .alert_Param.show {
+                animation: show_slide 1s ease forwards;
+            }
+
+        @@keyframes show_slide {
+            0% {
+                transform: translateX(100%);
+            }
+
+            40% {
+                transform: translateX(-10%);
+            }
+
+            80% {
+                transform: translateX(0%);
+            }
+
+            100% {
+                transform: translateX(-10px);
+            }
+        }
+
+        .alert_Param.hide {
+            display: none;
+        }
+
+        .alert_Param.hide {
+            animation: hide_slide 1s ease forwards;
+        }
+
+        @@keyframes hide_slide {
+            0% {
+                transform: translateX(-10px);
+            }
+
+            40% {
+                transform: translateX(0%);
+            }
+
+            80% {
+                transform: translateX(-10%);
+            }
+
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .alert_Param span {
+            color: #000;
+        }
+
+        .alert_Param .fa-exclamation-circle {
+            font-size: 18px;
+            color: #ce8500;
+        }
+
+        .buttonAct {
+            border: 1px solid #808080;
+            border-radius: 4px;
+        }
+
+        .edit {
+            background-color: #57e655;
+        }
+
+        .sup {
+            background-color: red;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.6); /* fond sombre semi-transparent */
+            backdrop-filter: blur(2px); /* effet de flou optionnel */
+            z-index: 2005;
+            display: none;
+        }
+
+        .iframe-modal {
+            position: fixed;
+            top: 30%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.95);
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+            padding: 20px;
+            z-index: 2006;
+            width: 540px;
+            max-width: 95vw;
+            opacity: 0;
+            transition: all 0.3s ease-in-out;
+            display: none;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+            .iframe-modal.show {
+                display: block;
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+
+        /* ✅ Media query corrigée pour les petits écrans */
+        @@media (max-width: 576px) {
+            .iframe-modal {
+                top: 10%;
+                width: 95vw;
+                max-height: 85vh;
+                transform: translate(-50%, 0) scale(1);
+                border-radius: 8px;
+                padding: 15px;
+                overflow-y: auto;
+            }
+
+                .iframe-modal.show {
+                    transform: translate(-50%, 0) scale(1);
+                }
+
+                .iframe-modal .form-label,
+                .iframe-modal input,
+                .iframe-modal select {
+                    font-size: 0.9rem;
+                }
+
+                .iframe-modal button {
+                    width: 100%;
+                    margin-top: 6px;
+                }
+
+                .iframe-modal .btn {
+                    display: block;
+                    width: 100%;
+                    margin-bottom: 8px;
+                }
+                /* Ajustements pour les colonnes sur mobile */
+                .iframe-modal .row .col-md-6 {
+                    margin-bottom: 10px;
+                }
+
+                .iframe-modal .row .col-md-12 {
+                    margin-bottom: 8px;
+                }
+                /* Amélioration des champs de saisie sur mobile */
+                .iframe-modal input[type="text"] {
+                    padding: 10px;
+                    font-size: 16px; /* Évite le zoom sur iOS */
+                }
+
+                .iframe-modal .form-label {
+                    font-weight: 600;
+                    margin-bottom: 5px;
+                }
+                /* Espacement des boutons sur mobile */
+                .iframe-modal #SaveProd,
+                .iframe-modal #CloseProd {
+                    width: 100%;
+                    margin-bottom: 5px;
+                    padding: 10px;
+                }
+                /* Ajustement du titre */
+                .iframe-modal h5 {
+                    font-size: 1.2rem;
+                    text-align: center;
+                    margin-bottom: 15px;
+                }
+                /* Message d'erreur et validation */
+                .iframe-modal .form-required-message {
+                    font-size: 0.85rem;
+                    text-align: center;
+                    margin: 10px 0;
+                }
+                /* Alertes responsive */
+                .iframe-modal .alert_Param {
+                    font-size: 0.9rem;
+                    padding: 8px;
+                    margin-bottom: 10px;
+                }
+        }
+
+        /* Media query pour les très petits écrans (téléphones en portrait) */
+        @@media (max-width: 375px) {
+            .iframe-modal {
+                width: 98vw;
+                padding: 12px;
+                top: 5%;
+                max-height: 90vh;
+            }
+
+                .iframe-modal input[type="text"] {
+                    padding: 12px 8px;
+                }
+
+                .iframe-modal .form-label {
+                    font-size: 0.85rem;
+                }
+        }
+
+        /* Amélioration pour les tablettes */
+        @@media (min-width: 577px) and (max-width: 768px) {
+            .iframe-modal {
+                width: 80vw;
+                max-width: 600px;
+            }
+        }
+
+        /* ✅ Responsive pour petits écrans */
+        @@media (max-width: 576px) {
+
+
+            #AjourCategorie,
+            #FermerCategorie {
+                width: 100%;
+                margin-bottom: 5px;
+            }
+
+            .tabData th, .tabData td {
+                font-size: 0.9rem;
+                padding: 8px;
+            }
+
+            h5 {
+                font-size: 1rem;
+            }
+        }
+
+        /* Grille des produits (choix visuel) */
+        .product-grid {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .product-btn {
+            height: 70px;
+            border: 2px solid #dee2e6;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 4px;
+        }
+        .product-btn:hover {
+            border-color: #0d6efd;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            height: auto;
+            min-height: 71px;
+            z-index: 10;
+        }
+        .product-btn.selected {
+            border-color: #198754;
+            background: linear-gradient(135deg, #d1e7dd 0%, #f8f9fa 100%);
+        }
+        .product-name {
+            font-weight: 600;
+            font-size: 1.0rem;
+            color: #0d6efd;
+            line-height: 1.2;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            text-overflow: ellipsis;
+            word-break: break-word;
+            margin-bottom: 4px;
+            white-space: normal;
+            overflow: visible;
+            text-overflow: clip;
+            text-align: center;
+            width: 100%;
+        }
+        .product-btn:hover .product-name {
+            -webkit-line-clamp: unset;
+            white-space: normal;
+            overflow: visible;
+        }
+        .product-name-full {
+            display: none;
+        }
+        .product-price {
+            font-weight: 400;
+            font-size: 0.9rem;
+            color: #495057;
+        }
+
+        /* Styles pour la facture */
+        .invoice-template {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: white;
+            display: none; /* Caché par défaut, utilisé pour la génération PDF */
+            z-index: 3000;
+        }
+
+        .invoice-header {
+            background: #f97316;
+            color: white;
+            padding: 8px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .invoice-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 45px;
+        }
+
+        .company-info, .client-info {
+            width: 48%;
+            border: 2px solid #f97316;
+            padding: 12px;
+        }
+
+        .info-header {
+            background: #f97316;
+            color: white;
+            margin: -15px -15px 10px -15px;
+            font-weight: bold;
+            font-size: 8px;
+        }
+
+        .invoice-details {
+            margin: 10px 0;
+        }
+
+        .details-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
+
+            .details-table th, .details-table td {
+                border: 1px solid #dad3d3;
+                text-align: left;
+                font-size: 10px;
+            }
+
+        thead, tbody, tfoot, tr, td, th {
+            border: 1px solid #dad3d3;
+        }
+
+        .details-table thead tr th {
+            background: #f97316;
+            color: white;
+            text-align: center;
+            vertical-align: middle;
+            font-size: 10px;
+        }
+
+        .totals-section {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+
+        .observations {
+            width: 40%;
+            border: 2px solid #f97316;
+            padding: 15px;
+            min-height: 120px;
+        }
+
+        .totals {
+            width: 90%;
+            text-align: right;
+        }
+
+        .payment-section {
+            margin-top: 10px;
+            border: 1px solid #f97316;
+            padding: 10px;
+        }
+
+        .payment-methods {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+
+        .footer-message {
+            text-align: center;
+            font-style: italic;
+            font-size: 14px;
+            margin-top: 25px;
+            border-top: 1px solid #333;
+            padding-top: 14px;
+        }
+
+        /* Modal pour l'iframe */
+        .pdf-modal {
+            display: none;
+            position: fixed;
+            z-index: 3000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+
+        .pdf-modal-content {
+            background-color: white;
+            margin: 2% auto;
+            width: 95%;
+            height: 95%;
+            border-radius: 10px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pdf-modal-header {
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pdf-modal-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+            .pdf-modal-actions button {
+                background: rgba(255, 255, 255, 0.2);
+                color: white;
+                border: 1px solid rgba(255, 255, 255, 0.3);
+                padding: 4px 6px;
+                border-radius: 5px;
+                cursor: pointer;
+                transition: all 0.3s ease;
+            }
+
+                .pdf-modal-actions button:hover {
+                    background: rgba(255, 255, 255, 0.3);
+                }
+
+        .pdf-iframe-container {
+            flex: 1;
+            padding: 20px;
+        }
+
+        .pdf-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 5px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .close-modal {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+            .close-modal:hover {
+                background: rgba(255, 255, 255, 0.3);
+            }
+
+        /* Email Modal */
+        .email-modal {
+            display: none;
+            position: fixed;
+            z-index: 3001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .email-modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .demo-section {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .demo-buttons {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .demo-btn {
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+        }
+
+            .demo-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(249, 115, 22, 0.4);
+            }
+
+        .sample-data {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: monospace;
+            font-size: 14px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+
+
+        .header {
+            background: linear-gradient(45deg, #FF6B35, #F7931E);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+            .header h1 {
+                margin: 0;
+                font-size: 2.5em;
+                font-weight: bold;
+            }
+
+        .content {
+            padding: 30px;
+        }
+
+        .btn-generate {
+            background: linear-gradient(45deg, #FF6B35, #F7931E);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.3);
+            margin-bottom: 30px;
+        }
+
+            .btn-generate:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 25px rgba(255, 107, 53, 0.4);
+            }
+
+        /* Style du ticket de caisse */
+        .ticket {
+            width: 80mm;
+            margin: 20px auto;
+            background: white;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.4;
+            padding: 10px;
+            border: 2px dashed #ccc;
+            display: none;
+        }
+
+        .ticket-header {
+            text-align: center;
+            border-bottom: 1px dashed #000;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        .ticket-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .ticket-subtitle {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .ticket-info {
+            font-size: 10px;
+            margin-bottom: 2px;
+        }
+
+        .ticket-section {
+            margin: 10px 0;
+            padding: 5px 0;
+        }
+
+        .ticket-items {
+            border-top: 1px dashed #000;
+            border-bottom: 1px dashed #000;
+            padding: 10px 0;
+        }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3px;
+        }
+
+        .item-name {
+            flex: 1;
+            margin-right: 10px;
+        }
+
+        .item-qty-price {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .totals {
+            margin-top: 10px;
+            border-top: 1px dashed #000;
+            padding-top: 10px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3px;
+        }
+
+        .total-final {
+            font-weight: bold;
+            font-size: 14px;
+            border-top: 1px solid #000;
+            padding-top: 5px;
+            margin-top: 5px;
+        }
+
+        .ticket-footer {
+            text-align: center;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px dashed #000;
+            font-size: 10px;
+        }
+
+        .preview-section {
+            margin-top: 30px;
+        }
+
+            .preview-section h3 {
+                color: #333;
+                margin-bottom: 20px;
+            }
+
+        .download-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+        }
+
+            .download-btn:hover {
+                background: #218838;
+                transform: translateY(-1px);
+            }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+        }
+
+        .modal-content-ticket {
+            background-color: white;
+            margin: 2% auto;
+            padding: 0;
+            border-radius: 10px;
+            width: 95%;
+            max-width: 900px;
+            height: 90%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .modal-header-ticket {
+            background: linear-gradient(45deg, #FF6B35, #F7931E);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .modal-header-ticket h3 {
+                margin: 0;
+                font-size: 1.5em;
+            }
+
+        .close {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            line-height: 1;
+        }
+
+            .close:hover {
+                color: #ffcccb;
+            }
+
+        .modal-body-ticket {
+            flex: 1;
+            overflow: auto;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            background: #f8f9fa;
+        }
+
+        .ticket-display {
+            width: 80mm;
+            background: white;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.4;
+            padding: 15px;
+            border: 2px dashed #333;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            margin: 20px auto;
+        }
+
+            .ticket-display .ticket-header {
+                text-align: center;
+                border-bottom: 1px dashed #000;
+                padding-bottom: 10px;
+                margin-bottom: 10px;
+            }
+
+            .ticket-display .ticket-title {
+                font-size: 16px;
+                font-weight: bold;
+                margin-bottom: 5px;
+            }
+
+            .ticket-display .ticket-subtitle {
+                font-size: 14px;
+                margin-bottom: 5px;
+            }
+
+            .ticket-display .ticket-info {
+                font-size: 10px;
+                margin-bottom: 2px;
+            }
+
+            .ticket-display .ticket-section {
+                margin: 10px 0;
+                padding: 5px 0;
+            }
+
+            .ticket-display .ticket-items {
+                border-top: 1px dashed #000;
+                border-bottom: 1px dashed #000;
+                padding: 10px 0;
+            }
+
+            .ticket-display .totals {
+                margin-top: 10px;
+                border-top: 1px dashed #000;
+                padding-top: 10px;
+            }
+
+            .ticket-display .total-row {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 3px;
+            }
+
+            .ticket-display .total-final {
+                font-weight: bold;
+                font-size: 14px;
+                border-top: 1px solid #000;
+                padding-top: 5px;
+                margin-top: 5px;
+            }
+
+            .ticket-display .ticket-footer {
+                text-align: center;
+                margin-top: 15px;
+                padding-top: 10px;
+                border-top: 1px dashed #000;
+                font-size: 10px;
+            }
+
+        .modal-footer-ticket {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            text-align: center;
+            border-top: 1px solid #dee2e6;
+        }
+
+            .modal-footer-ticket button {
+                margin: 0 10px;
+            }
+
+        .invoice-template {
+            font-size: 18px; /* très compact */
+            padding: 8px;
+        }
+
+            .invoice-template .info-header {
+                font-weight: bold;
+                font-size: 8px;
+            }
+
+            .invoice-template table.details-table th,
+            .invoice-template table.details-table td {
+                font-size: 6.5px;
+                padding: 3px 4px;
+            }
+
+            .invoice-template .totals-section {
+                font-size: 7px;
+            }
+
+            .invoice-template .footer-message {
+                font-size: 7px;
+                text-align: center;
+                margin-top: 8px;
+            }
+
+        #invoiceItems tr td {
+            font-size: 12px;
+        }
+
+        .required::after {
+            content: ' *';
+            color: red;
+            margin-left: 4px;
+        }
+
+        .form-required-message {
+            font-size: 0.9em;
+            color: red;
+            text-align: right;
+            margin-top: 10px;
+        }
+
+        @@media screen and (max-width:768px) {
+            table th, table td {
+                font-size: 12px;
+                white-space: nowrap;
+            }
+        }
+
+        .profile-pic {
+            width: 50px;
+            height: 50px;
+            border-radius: 0 0 5% 0;
+            object-fit: cover;
+            /*border: 1px solid #ddd;*/
+            object-fit: cover;
+            transition: transform 0.1s ease-in-out;
+        }
+
+        #maintenanceOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgb(90, 89, 89, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .maintenance-message {
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            animation: fadeIn 1.2s ease;
+        }
+
+        iframe#maintenanceFrame {
+            width: 90%;
+            height: 80%;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+            border: 2px solid #fff;
+        }
+
+        /* Animation d'apparition */
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        .scan-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.2s;
+            font-weight: 600;
+        }
+
+            .scan-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            }
+
+            .scan-btn:active {
+                transform: translateY(0);
+            }
+
+        .scan-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Modal Overlay */
+        .scanner-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999;
+            animation: fadeIn 0.3s;
+        }
+
+            .scanner-overlay.active {
+                display: flex;
+                flex-direction: column;
+            }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .scanner-header {
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .scanner-header h2 {
+                color: white;
+                font-size: 20px;
+            }
+
+
+        .close-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+            .close-btn:hover {
+                background: rgba(255, 255, 255, 0.3);
+            }
+
+        .scanner-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #successMessage.show { display: block !important; }
+
+        #reader {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .scanner-info {
+            margin-top: 20px;
+            color: white;
+            text-align: center;
+        }
+
+            .scanner-info p {
+                margin: 5px 0;
+                font-size: 14px;
+                opacity: 0.8;
+            }
+    </style>
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+</head>
+<body @*onselectstart="return false" oncontextmenu="return false" ondragstart="return false" onMouseOver="window.status='..message perso .. '; return true;"*@>
+
+    <div id="modalDialog1" class="modal vue_modal">
+        <div class="modal-content animate-top" id="modal-content" style="width:900px;">
+
+            <div class="modal-header" style="background: rgb(87,75,144); background: linear-gradient(90deg, rgba(87,75,144,1) 0%, rgba(103,119,239,1) 100%); color: #fff;">
+                <h4 style="font-family: 'Lucida Calligraphy'; font-weight: bold;" data-translate="modal.saleinvoice">Facture de vente</h4>
+                <button type="button" class="close1" data-dismiss="modal" aria-label="Close" aria-hidden="true" style="color:red; font-size:40px; font-weight: bold;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="reload_visualiz">
+                    <div class="row">
+                        <div class="col-md-4" style="background-color: lightgray; border-radius: 20px; color: #fff; background: rgb(87,75,144); background: linear-gradient(90deg, rgba(87,75,144,1) 0%, rgba(103,119,239,1) 100%); text-align: center;">
+                            <div class="justify-content-center">
+                                <u style="font-weight: bold;" data-translate="label.sender">Expéditeur</u>
+                            </div><br />
+                            <div class="form-group infos_activite"></div>
+                        </div>
+                        <div class="col-md-4"></div>
+                        <div class="col-md-4" style="background: rgb(87,75,144); background: linear-gradient(90deg, rgba(87,75,144,1) 0%, rgba(103,119,239,1) 100%);">
+                            <div class="justify-content-center">
+                                <u style="font-weight: bold;" data-translate="label.recipient">Destinataire</u>
+                            </div><br />
+                            <div class="form-group infos_activite_client_cible">
+
+                            </div>
+                        </div>
+                    </div><br />
+                    <div class="row">
+                        <div class="col-md-12">
+                            <table id="visualiz_table" class="table table-striped table-sm" width="100%">
+                                <thead style="background: rgb(87,75,144); background: linear-gradient(90deg, rgba(87,75,144,1) 0%, rgba(103,119,239,1) 100%);">
+                                    <tr>
+                                        <th hidden>Id Produit</th>
+                                        <th data-translate="table.designation">Désignation</th>
+                                        <th data-translate="table.quantity">Quantité</th>
+                                        <th data-translate="table.unitprice">Prix unitaire</th>
+                                        <th data-translate="table.amount">Montant</th>
+                                        @*<th>Prix Achat</th>*@
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="row justify-content-center">
+                    <div class="float-left">
+                        <input type="button" name="name" data-translate-value="button.print" value="Imprimer" id="imprimer_visualiz" class="btn btn-success btn-sm" />
+                    </div>&nbsp;&nbsp;
+                    @*<div class="float-right">
+                            <a href="@Url.Action("Vente/"+@Session["idAUt"].ToString(),"Home", new { xαπ=ViewBag.random+ViewBag.random+ViewBag.random,Act=act,απ=ViewBag.r+ViewBag.random+ViewBag.random})" id="annuler_commande" class="btn btn-danger btn-sm">Annuler la commande</a>
+
+                        </div>*@
+                </div>
+                <br />
+            </div>
+        </div>
+    </div>
+
+    <div id="modalDialog2" class="modal vue_modal">
+        <div class="modal-content animate-top" id="modal-content" style="width:800px;">
+
+
+            <div class="modal-header" style="background: rgb(87,75,144); background: linear-gradient(90deg, rgba(87,75,144,1) 0%, rgba(103,119,239,1) 100%); color: #fff;">
+                <h4 style="font-family: 'Lucida Calligraphy'; font-weight: bold;" data-translate="modal.purchaseinvoice">Facture d'achat</h4>
+                <button type="button" class="close2" data-dismiss="modal" aria-label="Close" aria-hidden="true" style="color:red; font-size:40px; font-weight: bold;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="reload_visualiz_multiple">
+                    <div class="row">
+                        <div class="col-md-5" style="background-color: lightgray; border-radius: 20px; color: #fff; background: rgb(87,75,144); background: linear-gradient(90deg, rgba(87,75,144,1) 0%, rgba(103,119,239,1) 100%); text-align: center;">
+                            <div class="justify-content-center">
+                                <u style="font-weight: bold;" data-translate="label.sender">Expéditeur</u>
+                            </div><br />
+                            <div class="form-group infos_activite_multiple"></div>
+                        </div>
+                        <div class="col-md-2"></div>
+                        <div class="col-md-5" style="border: 2px solid #574B90; border-radius: 20px; color: #574B90; text-align: center; ">
+                            <div class="justify-content-center">
+                                <u style="font-weight: bold;" data-translate="label.recipient">Destinataire</u>
+                            </div><br />
+                            <div class="form-group infos_activite_client_cible_multiple"></div>
+                        </div>
+                    </div><br />
+                    <div class="row">
+                        <div class="col-md-12" id="visualiz_multiple_details_produit">
+                            <table class="table table-striped table-sm">
+                                <thead style="background: rgb(87,75,144); background: linear-gradient(90deg, rgba(87,75,144,1) 0%, rgba(103,119,239,1) 100%);">
+                                    <tr>
+                                        <th style="color:#fff;" data-translate="table.productname">Nom du produit</th>
+                                        <th style="color: #fff;" data-translate="table.quantity">Quantité</th>
+                                        <th style="color: #fff;" data-translate="table.unitprice">Prix unitaire</th>
+                                        <th style="color: #fff;" data-translate="table.amount">Montant</th>
+                                        @*<th style="color: #fff;">Prix Achat</th>*@
+                                        <th style="color: #fff;" data-translate="table.stock">Stock</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                    <hr />
+                    <div id="value_vente_visualiz"> </div>
+                    <hr />
+                </div>
+            </div>
+            <div class="row justify-content-center">
+                <div class="float-left">
+                    <input type="button" name="name" data-translate-value="button.print" value="Imprimer" id="imprimer_visualiz_multiple" class="btn btn-success btn-sm" />
+                </div>&nbsp;&nbsp;
+
+            </div>
+            <br />
+        </div>
+    </div>
+
+
+    <div id="app">
+        <div class="main-wrapper" style="">
+            <div class="main-content" style=" min-width: 800px; max-width: 1920px;">
+                <div class="">
+                    <div class="card">
+                        <div class="col-12 col-md-12 col-lg-12" style="height: 10px;">
+                            <div class="card">
+                                @*DÉBUT DE LA PARTIE VENTE*@
+                                <div class="card-body" style="margin-top:-24px;">
+                                    <nav aria-label="breadcrumb">
+                                        <ol class="breadcrumb bg-primary text-white-all" style="border-radius: 10px; font-weight:bold;">
+                                            <li class="breadcrumb-item">
+                                                @if (role == 1)
+                                                {
+                                                    <a href="@Url.Action("Dashboard/"+ @Session["idAUt"].ToString(),"Home")" style="font-size: 14px; color: #fff;"><i class="fa fa-home"></i> <span data-translate="breadcrumb.home">Accueil</span></a>
+                                                    <span style="color: #fff;">/</span>
+                                                    <a href="@Url.Action("DetailAct/"+@Session["idAUt"].ToString(),"Home",new {Act=Session["idAct"]})" style="font-size: 14px; color: #fff;"><i class="fa fa-university"></i> @Session["Denomination"]</a>
+                                                    <span style="color: #fff;">/</span>
+                                                    <strong style="font-size: 14px; color: #fff;"><i class="fa fa-cart-plus"></i> <span data-translate="breadcrumb.purchase">Achats</span></strong>
+                                                }
+                                                @if (role == 2)
+                                                {
+                                                    <a href="@Url.Action("DetailAct/"+ @Session["idAUt"].ToString(),"Home",new { Act = Session["idAct"]})" style="font-size: 14px; color: #fff;"><i class="fa fa-home"></i> <span data-translate="breadcrumb.home">Accueil</span></a>
+                                                    <span style="color: #fff;">/</span>
+                                                    <strong style="font-size: 14px; color: #fff;"><i class="fa fa-cart-plus"></i><span data-translate="breadcrumb.purchase">Achats</span></strong>
+                                                }
+                                                @if (role == 3)
+                                                {
+                                                    <a href="@Url.Action("UserS/"+ @Session["idAUt"].ToString(), "Home")" style="font-size: 14px; color: #fff;"><i class="fa fa-home"></i> <span data-translate="breadcrumb.home">Accueil</span></a>
+                                                    <span style="color: #fff;">/</span>
+                                                    <strong style="font-size: 14px; color: #fff;"><i class="fa fa-cart-plus"></i> <span data-translate="breadcrumb.purchase">Achats</span></strong>
+                                                }
+                                            </li>
+                                        </ol>
+                                    </nav>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-2" style="margin-top:45px;font-size:12px;margin-left:15px">
+                                @if (role == 1)
+                                {
+                                    <a class="btn btn-sm btn-success" href="@Url.Action("DetailAct/"+ @Session["idAUt"].ToString(),"Home",new { Act=Session["idAct"]})" id="btn_retour"><i class="fa fa-reply"></i> <span data-translate="button.back">Retour</span></a>
+
+                                }
+                                @if (role == 2)
+                                {
+
+                                    <a class="btn btn-sm btn-success" href="@Url.Action("DetailAct/"+ @Session["idAUt"].ToString(),"Home",new {Act=Session["idAct"]})" id="btn_retour"><i class="fa fa-reply"></i> <span data-translate="button.back">Retour</span></a>
+
+                                }
+                                @if (role == 3)
+                                {
+
+                                    <a class="btn btn-sm btn-success" href="@Url.Action("UserS/"+ @Session["idAUt"].ToString(),"Home",new { Act=Session["idAct"]})" id="btn_retour"><i class="fa fa-reply"></i> <span data-translate="button.back">Retour</span></a>
+
+                                }
+                            </div>
+                            <div class="col-md-3"></div>
+                        </div>
+
+
+                        <br /><br />
+                        <div style="background-color:#e8e4e4">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h4><span style="color:#7cb342" data-translate="purchase.title">Achat :</span> <span id="currentDateTime"></span></h4>
+                                </div>
+                                <div class="col-md-2" style="border:2px solid red;color:red;padding:12px;text-align:center">
+                                    <strong id="totalAmountTop">0</strong>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="float-right">
+                                        <h4 id="titreFact"></h4>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-lg-6">
+                                    <div class="card shadow-sm">
+                                        <div class="card-header bg-primary text-white">
+                                            <div class="row align-items-center">
+                                                <div class="col-md-6">
+                                                    <h5 class="mb-0"><i class="fas fa-boxes me-2"></i><span data-translate="products.available">Produits Disponibles</span></h5>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <input type="text" class="form-control search-box" id="searchInput" data-translate-placeholder="search.product" placeholder="Rechercher un produit...">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="product-grid">
+                                                <div class="row g-2" id="productGrid">
+                                                    <!-- Les produits seront générés dynamiquement -->
+                                                </div>
+                                            </div>
+                                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                                <div>
+                                                    <span class="text-muted">
+                                                        <span data-translate="pagination.displaying">Affichage</span> <span id="startProduct">0</span> <span data-translate="pagination.to">à</span> <span id="endProduct">0</span>
+                                                        <span data-translate="pagination.of">sur</span> <span id="totalProducts">0</span> <span data-translate="pagination.products">produits</span>
+                                                    </span>
+                                                </div>
+                                                <nav>
+                                                    <ul class="pagination pagination-custom mb-0" id="pagination"></ul>
+                                                </nav>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <div class="row justify-content-center" style="text-align:center;padding-top:15px;padding-bottom:12px" hidden>
+                                        <div class="col-md-3">
+                                            <label for="formatValVente" data-translate="format.purchase">Format valeur fiche d'achat</label>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <select style="width:100%;border:1px solid #808080;width:100%" class="" id="formatValVente">
+                                                <option value="int" data-translate="format.entire">Entier</option>
+                                                <option value="float" data-translate="format.decimal">Décimal</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <input type="hidden" name="orderID" value="" id="orderID" />
+                                    <input type="hidden" name="OrderNumber" value="" id="OrderNumber" />
+                                    <div class="row justify-content-center" style="text-align:center">
+                                        <div class="col-md-12">
+                                            <div class="alert_Param hide">
+                                                <span class="fas fa-exclamation-circle"></span>
+                                                <span class="result_Param"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row mb-2">
+                                <div class="col-md-5">
+                                    <label for="productSelect" class="form-label" data-translate="label.product">Nom du produit</label><br />
+                                    <select id="productSelect" class="input_focus">
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="barcode" class="form-label" data-translate="label.barcode">Code-barre</label>
+
+                                    <button type="button" class="scan-btn" onclick="openScanner()">
+                                        <svg class="scan-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                  d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
+                                        </svg>
+                                        Scanner
+                                    </button><br />
+                                    <input type="text" id="barcode" class="input_focus" data-translate-placeholder="placeholder.barcode" placeholder="Scan codebar">
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="client" class="form-label" data-translate="label.supplier">Nom du Fournisseur</label><br />
+                                    <select id="client" class="input_focus">
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="clientMontantFields" style="display: none;">
+                                <div class="row mb-2">
+                                    <div class="col-md-4">
+                                        <label for="montantVerse" class="form-label" data-translate="label.payment">Paiement</label>
+                                        <input type="text" id="montantVerse" maxlength="10" class="input_focus" min="0" />
+                                        <span class="erreur"></span>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="montantRestant" class="form-label" data-translate="label.remaining">Montant restant dû</label>
+                                        <input type="text" id="montantRestant" class="input_focus" readonly />
+                                    </div>
+                                </div>
+                            </div>
+                            <span id="orderItemError" style="color:red"></span>
+                            <div class="row">
+                                <div class="col-md-12 table-responsive" style="overflow-x:auto;-webkit-overflow-scrolling:touch;max-height: 250px; overflow-y: auto">
+                                    <table class="tabData" id="productTable">
+                                        <thead class="sticky-top bg-white">
+                                            <tr>
+                                                <th hidden width="8%">ID</th>
+                                                <th style="font-size:14px" data-translate="table.product">Produit</th>
+                                                <th style="font-size:14px" data-translate="table.reference">Référence</th>
+                                                <th style="font-size:14px" width="8%" data-translate="table.quantity">Quantité</th>
+                                                <th style="font-size:14px" width="8%" data-translate="table.purchaseprice">Prix d'achat</th>
+                                                <th style="font-size:14px" width="8px" data-translate="table.amount">Montant</th>
+                                                <th style="font-size:14px" width="8%" hidden>Stock</th>
+                                                <th width="2%"></th>
+                                                <th hidden>poids</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="row justify-content-center" style="text-align:center;padding:30px">
+                                <div class="col-md-12">
+                                    <button hidden style="font-size:13px;font-weight:bold" class="btn btn-sm btn-success" id="ticketCaisseAdd" onclick="generateTicket()"><span data-translate="button.receipt">Ticket de Caisse</span></button>
+                                    <button style="font-size:13px;font-weight:bold" class="btn btn-sm btn-success" id="Enregistrer" onclick="Enregistrer()"><span data-translate="button.invoice">Facture</span></button>
+                                    <button style="font-size:13px;font-weight:bold" class="btn btn-sm btn-success" id="Save" onclick="Save()"><span data-translate="button.save">Enregistrer</span></button>
+                                    <button style="font-size:13px;font-weight:300;visibility:hidden" class="btn btn-sm btn-danger" id="resetFacture" onclick="resetFacture()"><span data-translate="button.cancel">Annuler</span></button>
+
+                                </div>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-10 custom-card">
+                                    <table class="tabData">
+                                        <thead>
+                                            <tr style="font-size:16px;">
+                                                <th width="10%" style="font-size:16px;" data-translate="table.item">Article</th>
+                                                <th style="font-size:16px;" data-translate="table.rate">Taux</th>
+                                                <th style="font-size:16px;" data-translate="table.amount">Montant</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td width="10%">
+                                                    <input type="checkbox" name="taxType" value="tva" style="cursor:pointer;" id="tva"> <label for="tva" style="cursor:pointer;font-size:14px" data-translate="label.vat">TVA</label>
+                                                </td>
+                                                <td style="width: 10%">
+                                                    <input type="text" disabled id="taux" min="0" max="100" maxlength="100" class="input_focus" />
+                                                    <span class="erreur"></span>
+                                                </td>
+                                                <td style="text-align:right"><span id="montantTaxe">0</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td width="10%">
+                                                    <input type="checkbox" name="remiseType" value="remise" id="remise" style="cursor:pointer"> <label style="cursor:pointer;font-size:14px" for="remise" data-translate="label.discount">Remise</label>
+                                                </td>
+                                                <td style="width: 10%">
+                                                    <input type="text" disabled id="remiseTaux" min="0" max="100" maxlength="100" class="input_focus" />
+                                                    <span class="erreur"></span>
+                                                </td>
+                                                <td style="text-align:right"><span id="montantRemise">0</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="2" style="font-size: 14px" data-translate="label.totalweight">Poids total des produits</td>
+                                                <td style="text-align:right"><span id="totalWeight">0</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="2" class="fw-bold text-black-50 orange" style="font-size:14px;text-align:center" data-translate="label.totalinvoice">Montant Total Facture</td>
+                                                <td style="text-align:right;font-size:14px" class="fw-bold text-danger" id="totalAmount">0</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="col-md-3"></div>
+                            </div>
+                            <div class="row justify-content-center" style="text-align:center">
+                                <div class="col-md-12">
+                                    <button style="font-size:13px;font-weight:bold" class="btn_action" onclick="openConfirmModal('Marchandise')" hidden><span data-translate="button.products">Produits & Services: Ajout, Modification, Suppression</span></button>
+                                    <button id="FournisseurData" style="font-size:13px;font-weight:bold" class="btn_action" onclick="openConfirmModal('Client')" hidden><span data-translate="button.suppliers">Fournisseur: Ajouter, Modifier, Supprimer</span></button>
+                                    <button id="AchatData" style="font-size:13px;font-weight:bold" class="btn_action" onclick="openConfirmModal('Vente')"><span data-translate="button.purchases">Versements / Factures</span></button>
+                                </div>
+                            </div>
+                            <div class="row justify-content-end" style="text-align:right">
+                                <div class="col-md-12">
+                                    <button class="demo-btn" onclick="generateInvoicePDF()" hidden>
+                                        <i class="fas fa-file-pdf"></i> <span data-translate="button.generatepdf">Générer Facture PDF</span>
+                                    </button>
+                                </div>
+                                <div class="col-md-2"></div>
+                            </div>
+
+                            <hr />
+                            <div class="row" style="padding-top:45px" hidden>
+                                <div class="col-md-12">
+                                    <label for="memo" data-translate="label.terms">Termes et Conditions et Observations</label>
+                                    <input type="text" name="memo" value="" id="memo" class="input_focus" />
+                                    <span class="erreur"></span>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <!-- Modal Marchandise -->
+                        <div id="marchandiseModal" class="fullscreen-modal">
+                            <div class="modal-container">
+                                <div class="modal-header">
+                                    <h2 class="modal-title">
+                                        <i class="fas fa-box"></i>
+                                        <span data-translate="modal.merchandise">Gestion de la Marchandise</span>
+                                    </h2>
+                                    <button class="modal-close" onclick="closeModal('marchandiseModal')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <!-- Formulaire d'ajout de produit -->
+                                    <!-- Tableau des produits -->
+                                    <div class="table-section">
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="float-left">
+                                                    <h5><i class="fas fa-list"></i> <span data-translate="modal.productlist">Liste des Produits</span></h5>
+                                                </div>
+                                                <div class="float-right">
+                                                    <button class="btn btn-sm btn-success" id="AjourProduit" onclick="AjourProduit()"><i class="fa fa-plus"></i> <span data-translate="button.addproduct">Ajouter un produit</span></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-12 table-responsive" style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+                                                <table id="productsTable" class="tabData" style="width:100%">
+                                                    <thead>
+                                                        <tr>
+                                                            <th hidden>ID</th>
+                                                            <th data-translate="table.barcode">Code-barre</th>
+                                                            <th data-translate="table.reference">Référence</th>
+                                                            <th data-translate="table.productname">Nom du produit</th>
+                                                            <th hidden>Conditionnement</th>
+                                                            <th data-translate="table.sellingprice">Prix de vente</th>
+                                                            <th data-translate="table.weight">Poids</th>
+                                                            <th hidden>Stock</th>
+                                                            <th></th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modal Client -->
+                        <div id="clientModal" class="fullscreen-modal">
+                            <div class="modal-container">
+                                <div class="modal-header">
+                                    <h2 class="modal-title">
+                                        <i class="fas fa-users"></i>
+                                        <span data-translate="modal.supplier">Gestion des Fournisseurs</span>
+                                    </h2>
+                                    <button class="modal-close" onclick="closeModal('clientModal')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <!-- Formulaire d'ajout de client -->
+                                    <div class="form-section">
+                                        <div class="row">
+                                            <div class="col-md-12">
+                                                <div class="float-left">
+                                                    <h5><i class="fas fa-address-book"></i> <span data-translate="modal.supplierlist">Liste des Fournisseurs</span></h5>
+                                                </div>
+                                                <div class="float-right">
+                                                    <button class="btn btn-sm btn-success" id="AjourClient" onclick="AjourClient()"><i class="fa fa-plus"></i> <span data-translate="button.addsupplier">Ajouter un fournisseur</span></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Tableau des clients -->
+                                    <div class="table-section">
+                                        <table id="clientsTable" class="tabData" style="width:100%">
+                                            <thead>
+                                                <tr>
+                                                    <th hidden>ID</th>
+                                                    <th data-translate="table.fullname">Nom complet</th>
+                                                    <th data-translate="table.phone">Téléphone</th>
+                                                    <th data-translate="table.address">Adresse</th>
+                                                    <th data-translate="table.dateadded">Date d'ajout</th>
+                                                    <th hidden>Observation</th>
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modal Vente -->
+                        <div id="venteModal" class="fullscreen-modal">
+                            <div class="modal-container">
+                                <div class="modal-header">
+                                    <h2 class="modal-title">
+                                        <i class="fas fa-shopping-cart"></i>
+                                        <span data-translate="modal.purchasing">Gestion des Achats</span>
+                                    </h2>
+                                    <button class="modal-close" onclick="closeModal('venteModal')" id="closeVente">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="row">
+                                        <div class="col-md-2">
+                                            <label for="Datedebut" data-translate="label.periodfrom">Période du :</label>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <input type="date" name="Datedebut" value="" id="Datedebut" class="input_focus" />
+                                            <span class="erreur"></span>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label for="DateFin" data-translate="label.periodto">au </label>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <input type="date" name="DateFin" value="" id="DateFin" class="input_focus" />
+                                            <span class="erreur"></span>
+                                        </div>
+                                    </div>
+                                    <div class="row justify-content-center" style="text-align:center">
+                                        <div class="col-md-12">
+                                            <span id="messageStruct" style="color:red"></span>
+                                        </div>
+                                    </div>
+                                    <div class="row justify-content-center" style="text-align:center">
+                                        <div class="col-md-3">
+                                            <button class="btn btn-sm btn-success" id="filterTab" onclick="filterTab()"><span data-translate="button.filter">Filtrer</span></button>
+                                        </div>
+                                    </div>
+                                    <!-- Onglets Bootstrap -->
+                                    <ul class="nav nav-tabs" id="venteTab" role="tabData">
+                                        <li class="nav-item" role="presentation">
+                                            <button class="nav-link active" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending" type="button" role="tab">
+                                                <i class="fas fa-clock"></i> <span data-translate="tab.remaining">Factures Restantes</span>
+                                            </button>
+                                        </li>
+                                        <li class="nav-item" role="presentation">
+                                            <button class="nav-link" id="paid-tab" data-bs-toggle="tab" data-bs-target="#paid" type="button" role="tab">
+                                                <i class="fas fa-check-circle"></i> <span data-translate="tab.paid">Factures Payées</span>
+                                            </button>
+                                        </li>
+                                    </ul>
+                                    <div class="tab-content" id="venteTabContent">
+                                        <!-- Onglet Factures Restantes -->
+                                        <div class="tab-pane fade show active table-responsive" style="overflow-x:auto;-webkit-overflow-scrolling:touch" id="pending" role="tabpanel">
+                                            <div id="purchaseFacturesRestantesActionBar" class="mb-2"></div>
+                                            <div class="row">
+                                                <div id="purchaseFacturesRestantesPrintArea" class="col-md-12">
+                                                    <table id="tabImpaye" class="tabData" style="width:100%">
+                                                        <thead>
+                                                            <tr>
+                                                                <th hidden>ID</th>
+                                                                <th data-translate="table.invoiceno">N° Facture</th>
+                                                                <th data-translate="table.suppliers">Fournisseurs</th>
+                                                                <th data-translate="table.totalamount">Montant total</th>
+                                                                <th data-translate="table.remainingamount">Montant restant</th>
+                                                                <th data-translate="table.amountpaid">Montant payé</th>
+                                                                <th data-translate="table.date">Date</th>
+                                                                <th data-translate="table.manager">Gestionnaire</th>
+                                                                <th hidden>idClient</th>
+                                                                <th data-translate="table.status">Statut</th>
+                                                                <th></th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody></tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- Onglet Factures Payées -->
+                                        <div class="tab-pane fade table-responsive" style="overflow-x:auto;-webkit-overflow-scrolling:touch" id="paid" role="tabpanel">
+                                            <div id="purchaseFacturesPayeesActionBar" class="mb-2"></div>
+                                            <div class="row">
+                                                <div id="purchaseFacturesPayeesPrintArea" class="col-md-12">
+                                                    <table id="tabPaye" class="tabData" style="width:100%">
+                                                        <thead>
+                                                            <tr>
+                                                                <th hidden>ID</th>
+                                                                <th data-translate="table.invoiceno">N° Facture</th>
+                                                                <th data-translate="table.suppliers">Fournisseurs</th>
+                                                                <th data-translate="table.amount">Montant</th>
+                                                                <th hidden>Montant restant</th>
+                                                                <th hidden>Montant versé</th>
+                                                                <th data-translate="table.date">Date</th>
+                                                                <th data-translate="table.responsible">Responsable</th>
+                                                                <th hidden>idClient</th>
+                                                                <th></th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody></tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+
+
+
+
+                        <!-- MODAL MODIFICATION PRODUIT-->
+                        <div id="overlay" class="overlay"></div>
+                        <!-- Modale faire un versement -->
+                        <div id="versementModal" class="iframe-modal" style="margin-top:10%;width:1000px">
+                            <div class="row">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="float-right">
+                                            <button onclick="fermerVerseIframe()" class="btn btn-danger"><span data-translate="button.close">Fermer</span></button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="float-left">
+                                        <strong id="numFact"></strong>
+                                    </div>
+                                    <div class="float-right">
+                                        <strong data-translate="label.invoiceof">Facture du : </strong><span id="dateFact"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <hr />
+                            <div class="row justify-content-center" style="text-align:center">
+                                <div class="col-md-12">
+                                    <div class="alert_Param hide">
+                                        <span class="fas fa-exclamation-circle"></span>
+                                        <span class="result_Param"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="iframe-content">
+                                <input type="hidden" id="orderIDEdit">
+                                <div class="row text-left">
+                                    <!-- Expéditeur -->
+                                    <div class="col-md-4" style="background: linear-gradient(45deg, #4b0082, #6a5acd)">
+                                        <div class="rounded p-3 text-white h-100">
+                                            <strong class="fs-3" data-translate="label.sender">Expéditeur :</strong><br>
+                                            <span class="fs-8" id="denomAct"></span><br>
+                                            <span class="fs-8" id="phoneAct"></span><br>
+                                            <small class="fs-8" id="adresseAct"></small>
+                                        </div>
+                                    </div>
+
+                                    <!-- Versement -->
+                                    <div class="col-md-4 d-flex flex-column justify-content-center">
+                                        <div class="text-danger fw-bold" style="padding-bottom:15px"><span data-translate="label.stilltopay">Reste à payer :</span> <span id="resteAPayer"></span></div>
+                                        @*<div class="text-danger fs-5 mb-2" id="resteAPayer"></div>*@
+                                        <div class="text-danger fs-5 mb-2">
+                                            <input type="text" name="montant_a_verser" value="" id="montant_a_verser" class="input_focus" maxlength="10" />
+                                            <span class="erreur"></span>
+                                        </div>
+                                        <button class="btn btn-success" onclick="validerVersement()" id="validerVersement"><span data-translate="button.pay">Payer</span></button>
+                                    </div>
+
+                                    <!-- Destinataire -->
+                                    <div class="col-md-4">
+                                        <div class="rounded p-3 text-white h-100" style="background: linear-gradient(45deg, #4b0082, #6a5acd)">
+                                            <strong class="fs-3" data-translate="label.addressto">Adresser à :</strong><br>
+                                            <strong data-translate="label.supplier">Fournisseur :</strong><span class="fs-8" id="nameClient"></span><br>
+                                            <strong data-translate="label.address">Adresse :</strong><span class="fs-8" id="adresse_client"></span><br>
+                                            <strong data-translate="label.phone">Téléphone :</strong><span class="fs-8" id="tel_client"></span><br>
+                                            <strong data-translate="label.email">E-mail :</strong><span class="fs-8" id="mail_client"> </span><br>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <hr>
+
+                                <!-- Tableau commande -->
+                                <h6 class="fw-bold"><i class="fa fa-list"></i> <span data-translate="label.ordercontent">Contenu de la commande</span></h6>
+                                <div class="row">
+                                    <div class="col-md-12" style="overflow-y:auto">
+                                        <table class="tabData" style="width:100%" id="tabDetailVente_v">
+                                            <thead>
+                                                <tr>
+                                                    <th data-translate="table.reference">Référence</th>
+                                                    <th data-translate="table.designation">Designation</th>
+                                                    <th data-translate="table.quantity">Quantité</th>
+                                                    <th data-translate="table.unitprice">Prix unitaire</th>
+                                                    <th data-translate="table.amountht">Montant HT</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div class="text-end fw-bold fs-5 text-primary">
+                                    <span data-translate="label.netpayable">Net à payer TTC :</span> <span id="montantNetTTC"></span>
+                                </div>
+
+                                <hr>
+
+                                <!-- Paiement -->
+                                <h6 class="fw-bold"><i class="fa fa-credit-card"></i> <span data-translate="label.paymentsmade">Paiements effectués</span></h6>
+                                <table class="tabData" style="width:100%" id="tabDetailEncaisse">
+                                    <thead>
+                                        <tr>
+                                            <th data-translate="table.date">Date</th>
+                                            <th data-translate="table.amount">Montant</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <!-- MODAL PRODUIT-->
+                        <div class="iframe-modal" id="editIframe">
+                            <h5 id="titleProd"></h5>
+
+                            <div class="row justify-content-center" style="text-align:center">
+                                <div class="col-md-12">
+                                    <div class="alert_Param hide">
+                                        <span class="fas fa-exclamation-circle"></span>
+                                        <span class="result_Param"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <form id="editForm">
+                                <input type="hidden" id="editId">
+
+                                <div class="row mb-1">
+                                    <div class="col-md-12">
+                                        <label class="form-label required" data-translate="label.productname">Nom du produit</label>
+                                        <input type="text" class="input_focus" id="productName">
+                                        <span class="erreur"></span>
+                                    </div>
+                                </div>
+                                <div class="row mb-1">
+                                    <div class="col-md-6">
+                                        <label class="form-label" data-translate="label.barcode">Code-barre</label>
+                                        <input type="text" class="input_focus" id="productBarcode" maxlength="14">
+                                        <span class="erreur"></span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="reference" data-translate="label.reference">Reference</label>
+                                        <input type="text" class="input_focus" id="reference">
+                                        <span class="erreur"></span>
+                                    </div>
+                                </div>
+                                <div class="row mb-1">
+                                    <div class="col-md-12">
+                                        <label class="form-label" for="condition" data-translate="label.packaging">Packaging</label>
+                                        <input type="text" name="condition" id="condition" class="input_focus" />
+                                        <span class="erreur"></span>
+                                    </div>
+                                </div>
+                                <div class="row mb-1">
+                                    <div class="col-md-6">
+                                        <label class="form-label required" data-translate="label.sellingprice">Prix de vente</label>
+                                        <input type="text" class="input_focus" id="productPrice" min="0">
+                                        <span class="erreur"></span>
+                                    </div>
+                                    <div class="col-md-6" hidden>
+                                        <label class="form-label" data-translate="label.weight">Poids (grammes)</label>
+                                        <input type="text" class="input_focus" id="productWeight" min="0" max="6">
+                                        <span class="erreur"></span>
+                                    </div>
+                                </div>
+
+                                <!-- ✅ Message sous le formulaire -->
+                                <div class="row justify-content-end" style="text-align:right">
+                                    <div class="col-md-12">
+                                        <div class="form-required-message">
+                                            <span data-translate="message.required">Les champs marqués avec</span> <span style="color: red;">*</span> <span data-translate="message.arerequired">sont obligatoires.</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row justify-content-center mt-3" style="text-align:center">
+                                    <div class="col-md-6">
+                                        <button type="button" class="btn btn-sm btn-success" id="SaveProd" onclick="EnregistrerModifProduit()"><span data-translate="button.save">Enregistrer</span></button>
+                                        <button type="button" class="btn btn-sm btn-danger" id="CloseProd" onclick="fermerEditIframe()"><span data-translate="button.close">Fermer</span></button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- MODAL SUPPRESSION PRODUIT-->
+                        <div id="deleteProdModal" class="iframe-modal" style="width:400px">
+                            <div class="row" style="border-bottom:1px solid rgba(255, 255, 255, 0.3)">
+                                <div class="col-md-12">
+                                    <h5 data-translate="modal.productremoval">Suppression du produit</h5>
+                                </div>
+                            </div>
+                            <div class="row justify-content-center" style="text-align:center">
+                                <div class="col-md-12">
+                                    <div class="alert_Param hide">
+                                        <span class="fas fa-exclamation-circle"></span>
+                                        <span class="result_Param"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="iframe-content">
+                                <input type="hidden" id="deleteProdId">
+                                <p id="deleteProdMsg"></p><br />
+                                <span id="bloquerSup" style="color:red"></span>
+                                <hr />
+                                <div class="row justify-content-end" style="text-align:right">
+                                    <div class="col-md-12">
+                                        <button onclick="confirmDeleteProd()" id="ouiSup" class="btn btn-danger"><span data-translate="button.yes">Yes</span></button>
+                                        <button onclick="fermerSupIframe()" id="nonSup" class="btn btn-secondary"><span data-translate="button.no">No</span></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- MODAL MODIFCATION CLIENT-->
+                        <div class="iframe-modal" id="editIframeClient">
+                            <h5 id="titleCl"></h5>
+                            <div class="row justify-content-center" style="text-align:center">
+                                <div class="col-md-12">
+                                    <div class="alert_Param hide">
+                                        <span class="fas fa-exclamation-circle"></span>
+                                        <span class="result_Param"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <form id="editFormCl">
+                                <input type="hidden" id="editIdCl">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-1">
+                                            <label class="form-label required" data-translate="label.fullname">Nom complet</label>
+                                            <input type="text" class="input_focus" id="nomCompletF">
+                                            <span class="erreur"></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-1">
+                                            <label class="form-label" data-translate="label.phone">Téléphone</label>
+                                            <input type="text" class="input_focus" id="phoneF" maxlength="15">
+                                            <span class="erreur"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="mb-1">
+                                            <label class="form-label" data-translate="label.address">Address</label>
+                                            <input type="text" class="input_focus" id="adresseF" maxlength="250">
+                                            <span class="erreur"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- ✅ Message sous le formulaire -->
+                                <div class="row justify-content-end" style="text-align:right">
+                                    <div class="col-md-12">
+                                        <div class="form-required-message">
+                                            <span data-translate="message.required">Les champs marqués avec</span> <span style="color: red;">*</span> <span data-translate="message.arerequired">sont obligatoires.</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row justify-content-center" style="text-align:center">
+                                    <div class="col-md-6">
+                                        <button type="button" class="btn btn-sm btn-success" id="SaveClient" onclick="EnregistrerModifClient()"><span data-translate="button.save">Enregistrer</span></button>
+                                        <button type="button" class="btn btn-sm btn-danger" id="CloseClient" onclick="fermerEditIframeClient()"><span data-translate="button.close">Fermer</span></button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- MODAL SUPPRESSION CLIENT-->
+                        <div id="deleteProdModalCl" class="iframe-modal" style="width:400px">
+                            <div class="row" style="border-bottom:1px solid rgba(255, 255, 255, 0.3)">
+                                <div class="col-md-12">
+                                    <h5 data-translate="modal.supplierdeletion">Suppression du fournisseur</h5>
+                                </div>
+                            </div>
+                            <hr />
+                            <div class="row justify-content-center" style="text-align:center">
+                                <div class="col-md-12">
+                                    <div class="alert_Param hide">
+                                        <span class="fas fa-exclamation-circle"></span>
+                                        <span class="result_Param"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="iframe-content">
+                                <input type="hidden" id="deleteClId">
+                                <p id="deleteProdMsgCl"></p><br />
+                                <span id="bloquerSupCl" style="color:red"></span>
+                                <hr />
+                                <div class="row justify-content-end" style="text-align:right">
+                                    <div class="col-md-12">
+                                        <button onclick="confirmDeleteCl()" id="ouiSupCl" class="btn btn-danger"><span data-translate="button.yes">Yes</span></button>
+                                        <button onclick="fermerSupIframeCl()" id="nonSupCl" class="btn btn-secondary"><span data-translate="button.no">No</span></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- MODAL SUPPRESSION FACTURE-->
+                        <div id="deleteSupFactModal" class="iframe-modal" style="width:550px">
+                            <div class="row" style="border-bottom:1px solid rgba(255, 255, 255, 0.3)">
+                                <div class="col-md-12">
+                                    <h6>⚠️ <span data-translate="modal.invoicedeletion">Suppression de la facture</span> <span id="nomFactSup"></span></h6>
+                                </div>
+                            </div>
+                            <hr />
+                            <div class="row justify-content-center" style="text-align:center">
+                                <div class="col-md-12">
+                                    <div class="alert_Param hide">
+                                        <span class="fas fa-exclamation-circle"></span>
+                                        <span class="result_Param"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="iframe-content">
+                                <input type="hidden" id="deleteFactId">
+                                <div class="row justify-content-center" style="text-align:center">
+                                    <div class="col-md-12">
+                                        <div class="alert alert-warning" role="alert">
+                                            <strong>⚠️<span data-translate="message.warning">Attention !</span></strong> <span data-translate="message.irreversible">Cette opération est <u>irréversible</u>. La suppression de cette facture entraînera la perte définitive de toutes les informations associées, y compris les articles, les paiements et les remises.</span>
+                                            <br><br>
+                                            <span data-translate="message.confirmdelete">Êtes-vous sûr de vouloir <strong>supprimer cette facture</strong> ?</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <hr />
+                                <div class="row justify-content-end" style="text-align:right">
+                                    <div class="col-md-12">
+                                        <button onclick="confirmDeleteFact()" id="ouiSupFact" class="btn btn-danger"><span data-translate="button.yes">Yes</span></button>
+                                        <button onclick="fermerSupIframeFact()" id="nonSupFact" class="btn btn-secondary"><span data-translate="button.no">No</span></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <!-- Template de facture (caché, utilisé pour PDF) -->
+                        <div id="invoiceTemplate" class="invoice-template">
+                            <div class="invoice-header" style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
+                                <div id="invoiceLogo" style="display:none; width: 80px; height: 50px; flex-shrink: 0;">
+                                    <img id="invoiceLogoImg" src="" alt="Logo" style="max-width:80px; max-height:50px; object-fit:contain;">
+                                </div>
+                                <div id="companyName" style="font-size:28px;font-weight:bold;letter-spacing:8px;color:#000;font-family: Arial, sans-serif;"></div>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                <div></div>
+                                <div style="text-align: right;">
+                                    <h2 style="margin: 0; font-size: 10px;" data-translate="invoice.invoice">Facture</h2>
+                                    <div style="font-size:12px"><span data-translate="invoice.number">N° :</span> <span id="invoiceNumber"></span></div>
+                                    <div style="font-size:12px"><span data-translate="invoice.date">Date de la Facture :</span> <span id="invoiceDate"></span></div>
+                                </div>
+                            </div>
+
+                            <div class="invoice-info">
+                                <div class="client-info">
+                                    <div class="info-header" style="font-size:15px" data-translate="invoice.billedby">Facturé par :</div>
+                                    <div style="font-size:13px"><strong data-translate="label.supplier">Fournisseur :</strong> <span id="clientName"></span></div>
+                                    <div style="font-size:13px"><strong data-translate="label.address">Adresse :</strong> <span id="clientAddress"></span></div>
+                                    <div style="font-size:13px"><strong data-translate="label.phone">Téléphone :</strong> <span id="clientPhone"></span></div>
+                                    <div style="font-size:13px"><strong data-translate="label.email">Email :</strong> <span id="clientEmail"></span></div>
+                                </div>
+                                <div class="company-info">
+                                    <div class="info-header" style="font-size:15px" data-translate="invoice.onbehalf">Au nom et pour le compte de :</div>
+                                    <div style="font-size:13px"><strong data-translate="label.denomination">Dénomination :</strong> <span id="companyDenomination"></span></div>
+                                    <div style="font-size:13px"><strong data-translate="label.address">Adresse :</strong> <span id="companyAddress"></span></div>
+                                    <div style="font-size:13px"><strong data-translate="label.phone">Téléphone :</strong> <span id="companyPhone"></span></div>
+                                    <div style="font-size:13px"><strong data-translate="label.ninea">Ninea :</strong> <span id="companyNinea"></span></div>
+                                    <div style="font-size:13px"><strong data-translate="label.regcommerce">N° RCCM :</strong> <span id="companyRegCommerce"></span></div>
+                                    <div style="font-size:13px"><strong data-translate="label.email">Email :</strong> <span id="companyEmail"></span></div>
+                                </div>
+                            </div>
+
+                            <div class="invoice-details">
+                                <h6 style="text-align: center; background: #333; color: white; padding: 2px; margin: 0 0 8px 0;" data-translate="invoice.details">
+                                    Invoice Details
+                                </h6>
+                                <table class="details-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="font-size:16px" data-translate="table.reference">References</th>
+                                            <th style="font-size:16px" data-translate="table.designations">Designations</th>
+                                            <th style="font-size:16px" data-translate="table.quantities">Quantities</th>
+                                            <th style="font-size:16px" data-translate="table.pu">P.U.</th>
+                                            <th style="font-size:16px" data-translate="table.amount">Montant</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="invoiceItems">
+                                        <!-- Les articles seront ajoutés ici -->
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="totals-section">
+                                <div class="observations">
+                                    <div class="info-header" style="font-size:13px" data-translate="label.terms">Termes et Conditions et Observations</div>
+                                    <div id="invoiceMemo" style="min-height: 20px; padding-top: 8px;font-size:13px"></div>
+                                </div>
+                                <div class="totals">
+                                    <div style="font-size: 14px; line-height: 1.8;">
+                                        <div hidden><strong data-translate="label.subtotal">Sous-total :</strong> <span id="subTotal"></span></div>
+                                        <div hidden><strong data-translate="label.discount">Discount</strong> (<span id="taxRemise"></span>%) : <span id="RemiseAmount"></span></div>
+                                        <div hidden><strong data-translate="label.vat">VAT</strong> (<span id="taxRate"></span>%) : <span id="taxAmount"></span></div>
+                                        <div style="font-size: 14px; font-weight: bold; color: #f97316;">
+                                            <strong data-translate="label.totalttc">TOTAL INCLUDING VAT :</strong> <span id="finalTotal"></span>
+                                        </div>
+
+                                        <div id="divMontantPaye" style="display:none;"><strong data-translate="label.amountpaid">Montant payé :</strong><span id="subMontantPaye"></span></div>
+                                        <div id="divMontantRestantPaye" style="display:none"><strong data-translate="label.amountremaining">Montant restant à payer :</strong><span id="subMontantRestantPaye"></span></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="invoice-details" id="invoice-detailsVersement">
+                                <h6 class="fw-bold"><i class="fa fa-credit-card"></i> <span data-translate="label.paymentsmade">Paiements effectués</span></h6>
+                                <table class="details-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="font-size:16px" data-translate="table.date">Date</th>
+                                            <th style="font-size:16px" data-translate="table.amount">Montant</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="invoiceItemsDetailVerse">
+                                        <!-- Les articles seront ajoutés ici -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            @*<div class="payment-section">
+                                <div class="info-header" style="font-size:10px">Mode de Paiement</div>
+                                <div class="payment-methods">
+                                    <label><input type="radio" name="payment" checked> Espèces</label>
+                                    <label><input type="radio" name="payment"> Virement Bancaire</label>
+                                    <label><input type="radio" name="payment"> Chèque</label>
+                                    <label><input type="radio" name="payment"> Autre (préciser)</label>
+                                </div>
+                            </div>*@
+
+                            <div class="invoice-signature-section" style="margin-top:20px;padding-top:15px;border-top:1px solid #ddd;">
+                                <div id="invoiceDepartement" style="font-size:12px;margin-bottom:4px;"></div>
+                                <div id="invoiceSignerName" style="font-size:12px;font-weight:bold;margin-bottom:8px;"></div>
+                                <div style="display:flex;gap:30px;align-items:flex-end;flex-wrap:wrap;">
+                                    <div>
+                                        <div style="font-size:10px;margin-bottom:4px;" data-translate="invoice.signature">Signature</div>
+                                        <img id="invoiceSignatureImg" src="" alt="" style="max-height:50px;max-width:120px;display:none;" />
+                                    </div>
+                                    <div id="invoiceCachetBlock" style="display:none;">
+                                        <div style="font-size:10px;margin-bottom:4px;" data-translate="invoice.stamp">Cachet de l'entreprise</div>
+                                        <img id="invoiceCachetImg" src="" alt="" style="max-height:50px;max-width:100px;" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="footer-message" style="font-size:14px;margin-top:15px" data-translate="message.thankyou">
+                                Thank you for your trust
+                            </div>
+                        </div>
+
+                        <!-- Modal pour afficher le PDF -->
+                        <div id="pdfModal" class="pdf-modal">
+                            <div class="pdf-modal-content">
+                                <div class="pdf-modal-header">
+                                    <h5><i class="fas fa-file-pdf"></i> <span data-translate="modal.pdfinvoice">PDF invoice</span> - <span id="modalInvoiceNumber"></span></h5>
+                                    <div class="pdf-modal-actions">
+                                        <button onclick="printPDF()">
+                                            <i class="fas fa-print"></i> <span data-translate="button.print">Imprimer</span>
+                                        </button>
+                                        <button onclick="downloadPDF()">
+                                            <i class="fas fa-download"></i> <span data-translate="button.download">Télécharger</span>
+                                        </button>
+                                        <button onclick="openEmailModal()">
+                                            <i class="fas fa-envelope"></i> <span data-translate="button.sendbyemail">Envoyer par email</span>
+                                        </button>
+                                        <button onclick="sendInvoiceWhatsAppClient()" style="background:#25D366;">
+                                            <i class="fab fa-whatsapp"></i> <span data-translate="button.whatsappclient">Envoyer WhatsApp Client</span>
+                                        </button>
+                                        <button onclick="sendInvoiceWhatsAppFournisseur()" style="background:#25D366;">
+                                            <i class="fab fa-whatsapp"></i> <span data-translate="button.whatsappfournisseur">Envoyer WhatsApp Vendeur (Boutique)</span>
+                                        </button>
+                                        <button onclick="openWhatsAppModal()" style="background:#25D366;">
+                                            <i class="fab fa-whatsapp"></i> <span data-translate="button.whatsappcustom">Envoyer WhatsApp</span>
+                                        </button>
+                                        <button class="close-modal" onclick="closePDFModal()">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="pdf-iframe-container">
+                                    <iframe id="pdfIframe" class="pdf-iframe"></iframe>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modal Email -->
+                        <div id="emailModal" class="email-modal">
+                            <div class="email-modal-content">
+                                <h4><i class="fas fa-envelope"></i> <span data-translate="modal.sendinvoice">Envoyer la facture par email</span></h4>
+                                <form id="emailForm">
+                                    <div class="mb-3">
+                                        <label class="form-label" data-translate="label.recipientemail">Email du destinataire</label>
+                                        <input type="email" class="form-control" id="recipientEmail" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" data-translate="label.subject">Subject</label>
+                                        <input type="text" class="form-control" id="emailSubject" data-translate-value="value.invoicesubject" value="Facture - ">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label" data-translate="label.message">Message</label>
+                                        <textarea class="form-control" id="emailMessage" rows="4" data-translate-value="value.defaultmessage">Bonjour,
+
+                                        Please find your invoice attached.
+
+                                        Sincerely,</textarea>
+                                    </div>
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <button type="button" class="btn btn-secondary" onclick="closeEmailModal()"><span data-translate="button.cancel">Annuler</span></button>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-paper-plane"></i> <span data-translate="button.send">Envoyer</span>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Modal WhatsApp (numéro personnalisé) -->
+                        <div id="whatsAppModal" class="email-modal">
+                            <div class="email-modal-content">
+                                <h4><i class="fab fa-whatsapp" style="color:#25D366;"></i> <span data-translate="modal.sendinvoicewhatsapp">Envoyer la facture par WhatsApp</span></h4>
+                                <form id="whatsAppForm">
+                                    <div class="mb-3">
+                                        <label class="form-label" data-translate="label.phone">Numéro de téléphone</label>
+                                        <div class="d-flex gap-2">
+                                            <select class="form-select" id="whatsAppCountryCode" style="max-width: 180px;"></select>
+                                            <input type="tel" class="form-control flex-grow-1" id="whatsAppPhone" placeholder="77 123 45 67" required>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <button type="button" class="btn btn-secondary" onclick="closeWhatsAppModal()"><span data-translate="button.cancel">Annuler</span></button>
+                                        <button type="submit" class="btn btn-success">
+                                            <i class="fab fa-whatsapp"></i> <span data-translate="button.send">Envoyer</span>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="ticket" id="ticketTemplate" style="display: none;">
+                            <div class="ticket-header">
+                                <div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 6px;">
+                                    <img id="ticketLogoImg" src="" alt="Logo" style="display:none; max-width:50px; max-height:40px; object-fit:contain;">
+                                    <div class="ticket-title" id="ticketTitle">RESIDENCE TERANGA</div>
+                                </div>
+                                @*<div class="ticket-subtitle" id="ticket-subtitle">CONFORT SARL</div>*@
+                                <div class="ticket-info" id="ticketAdresse">Thies en Face Lycee Malick Sy</div>
+                                <div class="ticket-info" id="ticketPhone">Tel: 77 896 52 14 - 76 854 12 58</div>
+                                <div class="ticket-info" id="ticketEmail">residenceteranga@gmail.com</div>
+                            </div>
+
+                            <div class="ticket-section">
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span data-translate="ticket.number">TICKET NO.</span>
+                                    <span id="ticketNumber">5578215140</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span data-translate="ticket.date">DATE</span>
+                                    <span id="ticketDate">15/03/2025 17:35</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span data-translate="ticket.supplier">CUSTOMER</span>
+                                    <span id="ticketClient">Mactar Diokané</span>
+                                </div>
+                            </div>
+
+                            <div class="ticket-items">
+                                <div style="text-align: center; font-weight: bold; margin-bottom: 8px;" data-translate="ticket.items">
+                                    --- ITEMS ---
+                                </div>
+                                <div id="ticketItemsList">
+                                    <!-- Les articles seront insérés ici -->
+                                </div>
+                            </div>
+
+                            <div class="totals">
+                                <div class="total-row" hidden>
+                                    <span data-translate="label.subtotal">SUBTOTAL</span>
+                                    <span id="ticketSubtotal">535 700 CFA</span>
+                                </div>
+                                <div class="total-row" hidden>
+                                    <span id="ticketRemiseTaux" data-translate="label.discount">Remise (5%)</span>
+                                    @*<span id="ticketRemise_">6 426 CFA</span>*@
+                                </div>
+                                <div class="total-row" hidden>
+                                    <span id="ticketTauxTax" data-translate="label.vat">TVA</span>
+                                    @*<span id="ticketTax">96 426 CFA</span>*@
+                                </div>
+                                <div class="total-row total-final">
+                                    <span data-translate="label.totalttc">TOTAL INCLUDING VAT</span>&nbsp;
+                                    <span id="ticketTotal">632 126 CFA</span>
+                                </div>
+
+                                <div id="ticketMontantPayeReste" style="display:none">
+                                    <div class="total-row">
+                                        <span data-translate="label.amountpaid">Montant payé :</span>&nbsp;
+                                        <span id="subMontantPayeTicket">632 126 CFA</span>
+                                    </div>
+                                    <div class="total-row">
+                                        <span data-translate="label.remainingamount">Montant restant :</span>&nbsp;
+                                        <span id="subMontantRestantPayeTicket">632 126 CFA</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="ticket-section">
+                                <div style="text-align: center; font-weight: bold;" data-translate="ticket.paymentmethod">
+                                    PAYMENT METHOD
+                                </div>
+                                <div style="text-align: center;" id="ticketPayment" data-translate="ticket.cash">
+                                    Species
+                                </div>
+                            </div>
+
+                            <div class="ticket-footer">
+                                <div data-translate="message.thankyou">THANK YOU FOR YOUR TRUST</div>
+                                <div data-translate="ticket.goodbye">Au revoir et à bientôt !</div>
+                                <div style="margin-top: 10px;">
+                                    ==================================
+                                </div>
+                                <div><span data-translate="ticket.generated">Ticket généré le</span> <span id="currentDateTimeticket">2025</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Message succès scan (utilisé par processBarcode) -->
+                        <div id="successMessage" class="success-scan-toast" style="display:none; position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#198754; color:white; padding:12px 24px; border-radius:8px; z-index:9999; font-weight:600; box-shadow:0 4px 12px rgba(0,0,0,0.2);">✓ Code scanné avec succès</div>
+
+                        <!-- Scanner Overlay -->
+                        <div class="scanner-overlay" id="scannerOverlay">
+                            <div class="scanner-header">
+                                <h2>📷 Scanner le code-barres</h2>
+                                <button class="close-btn" onclick="closeScanner()">Fermer</button>
+                            </div>
+                            <div class="scanner-body">
+                                <div id="reader"></div>
+                                <div class="scanner-info">
+                                    <p>Positionnez le code-barres devant la caméra</p>
+                                    <p>Le scan se fait automatiquement</p>
+                                </div>
+                                <div class="loading" id="loading">
+                                    <div class="spinner"></div>
+                                    <p style="color: white;">Initialisation de la caméra...</p>
+                                </div>
+                            </div>
+                        </div>
+
+
+
+                        <!-- Modal pour afficher le ticket -->
+                        <!-- Modal pour afficher le ticket -->
+                        <div id="ticketModal" class="modal">
+                            <div class="modal-content modal-content-ticket">
+                                <div class="modal-header modal-header-ticket">
+                                    <h3>🧾 <span data-translate="modal.cashreceipt">Reçu de caisse</span> - N° <span id="modalTicketNumber"></span></h3>
+                                    <button class="close" onclick="closeTicketModal()">&times;</button>
+                                </div>
+                                <div class="modal-body modal-body-ticket">
+                                    <div id="ticketDisplay" class="ticket-display">
+                                        <!-- Le ticket sera affiché ici -->
+                                    </div>
+                                </div>
+                                <div class="modal-footer modal-footer-ticket">
+                                    <button class="download-btn btn-sm" onclick="downloadTicketPDF()">
+                                        💾 <span data-translate="button.downloadpdf">Télécharger le PDF</span>
+                                    </button>
+                                    <button class="download-btn btn-sm" onclick="printTicketFromModal()">
+                                        🖨️ <span data-translate="button.print">Imprimer</span>
+                                    </button>
+                                    <button class="download-btn btn-sm" onclick="shareOnWhatsApp()" style="background: #25D366;">
+                                        📱 <span data-translate="button.sharewhatsapp">Partager WhatsApp</span>
+                                    </button>
+                                    <button class="download-btn btn-sm" onclick="closeTicketModal()" style="background: #6c757d;">
+                                        ❌ <span data-translate="button.close">Fermer</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="maintenanceOverlay" style="display:none;">
+                            <div class="maintenance-message">
+                                <h2 id="statutBoutik">🚧</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @*@Html.Partial("vue_partiel_vente_last")*@
+                @*@Html.Partial("vue_partiel_vente_last_ticket_caisse")*@
+
+            </div>
+        </div>
+        @*<link href="~/Content/print_direct.css" rel="stylesheet" />*@
+        <script>
+                const pageTranslations = {
+                    fr: {
+                        // Navigation et breadcrumbs
+                        "breadcrumb.home": "Accueil",
+                        "breadcrumb.purchase": "Achats",
+
+                        // Boutons
+                        "button.back": "Retour",
+                        "button.receipt": "Ticket de Caisse",
+                        "button.invoice": "Facture",
+                        "button.save": "Enregistrer",
+                        "button.cancel": "Annuler",
+                        "button.products": "Produits & Services: Ajout, Modification, Suppression",
+                        "button.suppliers": "Fournisseur: Ajouter, Modifier, Supprimer",
+                        "button.purchases": "Versements / Factures",
+                        "button.generatepdf": "Générer Facture PDF",
+                        "button.addproduct": "Ajouter un produit",
+                        "button.addsupplier": "Ajouter un fournisseur",
+                        "button.filter": "Filtrer",
+                        "button.close": "Fermer",
+                        "button.pay": "Payer",
+                        "button.yes": "Oui",
+                        "button.no": "Non",
+                        "button.print": "Imprimer",
+                        "button.download": "Télécharger",
+                        "button.sendbyemail": "Envoyer par Email",
+                        "button.send": "Envoyer",
+                        "button.downloadpdf": "Télécharger PDF",
+                        "button.sharewhatsapp": "Partager WhatsApp",
+                        "button.whatsappclient": "Envoyez WhatsApp Client",
+                        "button.whatsappfournisseur": "Envoyez WhatsApp Vendeur (Boutique)",
+                        "button.whatsappcustom": "Envoyez WhatsApp",
+                        "modal.sendinvoicewhatsapp": "Envoyer la facture par WhatsApp",
+                        "label.phone": "Numéro de téléphone",
+
+                        // Labels
+                        "label.product": "Nom du produit",
+                        "label.barcode": "Code-barre",
+                        "label.supplier": "Nom du Fournisseur",
+                        "label.payment": "Paiement",
+                        "label.remaining": "Montant restant dû",
+                        "label.vat": "TVA",
+                        "label.discount": "Remise",
+                        "label.totalweight": "Poids total des produits",
+                        "label.totalinvoice": "Montant Total Facture",
+                        "label.terms": "Termes et Conditions et Observations",
+                        "label.periodfrom": "Période du :",
+                        "label.periodto": "au ",
+                        "label.invoiceof": "Facture du : ",
+                        "label.sender": "Expéditeur",
+                        "label.recipient": "Destinataire",
+                        "label.stilltopay": "Reste à payer :",
+                        "label.addressto": "Adressé à :",
+                        "label.address": "Adresse",
+                        "label.phone": "Téléphone",
+                        "label.email": "E-mail",
+                        "label.ordercontent": "Contenu de la Commande",
+                        "label.netpayable": "Net à payer TTC :",
+                        "label.paymentsmade": "Paiements effectués",
+                        "label.productname": "Nom du produit",
+                        "label.reference": "Référence",
+                        "label.packaging": "Conditionnement",
+                        "label.sellingprice": "Prix de vente",
+                        "label.weight": "Poids (grammes)",
+                        "label.fullname": "Nom complet",
+                        "label.denomination": "Dénomination",
+                        "label.ninea": "Ninea",
+                        "label.regcommerce": "Reg. Commerce",
+                        "label.subtotal": "Sous-total",
+                        "label.totalttc": "TOTAL TTC",
+                        "label.amountpaid": "Montant payé",
+                        "label.amountremaining": "Montant restant à payer",
+                        "label.recipientemail": "Email destinataire",
+                        "label.subject": "Sujet",
+                        "label.message": "Message",
+
+                        // Tableaux
+                        "table.product": "Produit",
+                        "table.reference": "Référence",
+                        "table.quantity": "Quantité",
+                        "table.unitprice": "Prix unitaire",
+                        "table.purchaseprice": "Prix d'achat",
+                        "table.amount": "Montant",
+                        "table.stock": "Stock",
+                        "table.item": "Article",
+                        "table.rate": "Taux",
+                        "table.barcode": "Code-barre",
+                        "table.productname": "Nom du Produit",
+                        "table.sellingprice": "Prix de vente",
+                        "table.weight": "Poids",
+                        "table.fullname": "Nom complet",
+                        "table.phone": "Téléphone",
+                        "table.address": "Adresse",
+                        "table.dateadded": "Date d'ajout",
+                        "table.invoiceno": "N° Facture",
+                        "table.suppliers": "Fournisseurs",
+                        "table.totalamount": "Montant Total",
+                        "table.remainingamount": "Montant restant",
+                        "table.amountpaid": "Montant versé",
+                        "table.date": "Date",
+                        "table.manager": "Gestionnaire",
+                        "table.responsible": "Responsable",
+                        "table.status": "Statut",
+                        "table.designation": "Désignation",
+                        "table.amountht": "Montant HT",
+                        "table.quantities": "Quantités",
+                        "table.designations": "Désignations",
+                        "table.pu": "P.U.",
+
+                        // Modales
+                        "modal.saleinvoice": "Facture de vente",
+                        "modal.purchaseinvoice": "Facture d'achat",
+                        "modal.merchandise": "Gestion de la Marchandise",
+                        "modal.productlist": "Liste des Produits",
+                        "products.available": "Produits disponibles",
+                        "search.product": "Rechercher un produit...",
+                        "pagination.displaying": "Affichage",
+                        "pagination.to": "à",
+                        "pagination.of": "sur",
+                        "pagination.products": "produits",
+                        "modal.supplier": "Gestion des Fournisseurs",
+                        "modal.supplierlist": "Liste des Fournisseurs",
+                        "modal.purchasing": "Gestion des Achats",
+                        "modal.productremoval": "Suppression de Produit",
+                        "modal.supplierdeletion": "Suppression Fournisseur",
+                        "modal.invoicedeletion": "Suppression de Facture",
+                        "modal.pdfinvoice": "Facture PDF",
+                        "modal.sendinvoice": "Envoyer Facture par Email",
+                        "modal.cashreceipt": "Ticket de Caisse",
+
+                        // Format
+                        "format.purchase": "Format valeur fiche d'achat",
+                        "format.entire": "Entier",
+                        "format.decimal": "Décimal",
+
+                        // Messages
+                        "message.required": "Les champs marqués d'un",
+                        "message.arerequired": "sont obligatoires.",
+                        "message.warning": "Attention !",
+                        "message.irreversible": "Cette opération est <u>irréversible</u>. La suppression de cette facture entraînera la perte définitive de toutes les informations associées, y compris les articles, les paiements et les remises éventuelles.",
+                        "message.confirmdelete": "Êtes-vous sûr de vouloir <strong>supprimer cette facture</strong> ?",
+                        "message.thankyou": "Merci pour votre confiance",
+
+                        // Purchase
+                        "purchase.title": "Achat :",
+
+                        // Onglets
+                        "tab.remaining": "Factures Restantes",
+                        "tab.paid": "Factures Payées",
+
+                        // Invoice
+                        "invoice.invoice": "FACTURE",
+                        "invoice.number": "N° :",
+                        "invoice.date": "Date de la Facture :",
+                        "invoice.billedby": "Facturé par :",
+                        "invoice.onbehalf": "Au nom et pour le compte de :",
+                        "invoice.details": "Détails de la Facture",
+
+                        // Ticket
+                        "ticket.number": "N° TICKET",
+                        "ticket.date": "DATE",
+                        "ticket.supplier": "FOURNISSEUR",
+                        "ticket.items": "--- ARTICLES ---",
+                        "ticket.paymentmethod": "MODE DE PAIEMENT",
+                        "ticket.cash": "Espèces",
+                        "ticket.goodbye": "Au revoir et à bientôt !",
+                        "ticket.generated": "Ticket généré le",
+
+                        // Valeurs par défaut
+                        "value.invoicesubject": "Facture - ",
+                        "value.defaultmessage": "Bonjour,\n\nVeuillez trouver ci-joint votre facture.\n\nCordialement.",
+
+                        // Placeholder
+                        "placeholder.barcode": "Scanner code-barre"
+                    },
+                    en: {
+                        // Navigation and breadcrumbs
+                        "breadcrumb.home": "Home",
+                        "breadcrumb.purchase": "Purchases",
+
+                        // Buttons
+                        "button.back": "Back",
+                        "button.receipt": "Cash Receipt",
+                        "button.invoice": "Invoice",
+                        "button.save": "Save",
+                        "button.cancel": "Cancel",
+                        "button.products": "Products & Services: Add, Modify, Delete",
+                        "button.suppliers": "Supplier: Add, Modify, Delete",
+                        "button.purchases": "Payments / Invoices",
+                        "button.generatepdf": "Generate PDF Invoice",
+                        "button.addproduct": "Add product",
+                        "button.addsupplier": "Add supplier",
+                        "button.filter": "Filter",
+                        "button.close": "Close",
+                        "button.pay": "Pay",
+                        "button.yes": "Yes",
+                        "button.no": "No",
+                        "button.print": "Print",
+                        "button.download": "Download",
+                        "button.sendbyemail": "Send by Email",
+                        "button.send": "Send",
+                        "button.downloadpdf": "Download PDF",
+                        "button.sharewhatsapp": "Share WhatsApp",
+                        "button.whatsappclient": "Send WhatsApp to Client",
+                        "button.whatsappfournisseur": "Send WhatsApp to Shop (Boutique)",
+                        "button.whatsappcustom": "Send WhatsApp",
+
+                        // Labels
+                        "label.product": "Product name",
+                        "label.barcode": "Barcode",
+                        "label.supplier": "Supplier Name",
+                        "label.payment": "Payment",
+                        "label.remaining": "Amount remaining due",
+                        "label.vat": "VAT",
+                        "label.discount": "Discount",
+                        "label.totalweight": "Total weight of products",
+                        "label.totalinvoice": "Total Invoice Amount",
+                        "label.terms": "Terms and Conditions and Observations",
+                        "label.periodfrom": "Period from:",
+                        "label.periodto": "to ",
+                        "label.invoiceof": "Invoice of: ",
+                        "label.sender": "Sender",
+                        "label.recipient": "Recipient",
+                        "label.stilltopay": "Still to pay:",
+                        "label.addressto": "Address to:",
+                        "label.address": "Address",
+                        "label.phone": "Phone",
+                        "label.email": "E-mail",
+                        "label.ordercontent": "Order Content",
+                        "label.netpayable": "Net payable including tax:",
+                        "label.paymentsmade": "Payments made",
+                        "label.productname": "Product name",
+                        "label.reference": "Reference",
+                        "label.packaging": "Packaging",
+                        "label.sellingprice": "Selling price",
+                        "label.weight": "Weight (grams)",
+                        "label.fullname": "Full Name",
+                        "label.denomination": "Denomination",
+                        "label.ninea": "Ninea",
+                        "label.regcommerce": "Trade Reg.",
+                        "label.subtotal": "Subtotal",
+                        "label.totalttc": "TOTAL INC. TAX",
+                        "label.amountpaid": "Amount paid",
+                        "label.amountremaining": "Amount remaining to be paid",
+                        "label.recipientemail": "Recipient email",
+                        "label.subject": "Subject",
+                        "label.message": "Message",
+
+                        // Tables
+                        "table.product": "Product",
+                        "table.reference": "Reference",
+                        "table.quantity": "Quantity",
+                        "table.unitprice": "Unit price",
+                        "table.purchaseprice": "Purchase price",
+                        "table.amount": "Amount",
+                        "table.stock": "Stock",
+                        "table.item": "Item",
+                        "table.rate": "Rate",
+                        "table.barcode": "Barcode",
+                        "table.productname": "Product Name",
+                        "table.sellingprice": "Selling price",
+                        "table.weight": "Weight",
+                        "table.fullname": "Full Name",
+                        "table.phone": "Phone",
+                        "table.address": "Address",
+                        "table.dateadded": "Date added",
+                        "table.invoiceno": "Invoice No.",
+                        "table.suppliers": "Suppliers",
+                        "table.totalamount": "Total Amount",
+                        "table.remainingamount": "Remaining amount",
+                        "table.amountpaid": "Amount paid",
+                        "table.date": "Date",
+                        "table.manager": "Manager",
+                        "table.responsible": "Responsible",
+                        "table.status": "Status",
+                        "table.designation": "Designation",
+                        "table.amountht": "Amount exc. tax",
+                        "table.quantities": "Quantities",
+                        "table.designations": "Designations",
+                        "table.pu": "U.P.",
+
+                        // Modals
+                        "modal.saleinvoice": "Sales invoice",
+                        "modal.purchaseinvoice": "Purchase invoice",
+                        "modal.merchandise": "Merchandise Management",
+                        "modal.productlist": "Product List",
+                        "products.available": "Available Products",
+                        "search.product": "Search for a product...",
+                        "pagination.displaying": "Displaying",
+                        "pagination.to": "to",
+                        "pagination.of": "of",
+                        "pagination.products": "products",
+                        "modal.supplier": "Supplier Management",
+                        "modal.supplierlist": "Supplier List",
+                        "modal.purchasing": "Purchasing Management",
+                        "modal.productremoval": "Product Removal",
+                        "modal.supplierdeletion": "Supplier Deletion",
+                        "modal.invoicedeletion": "Invoice Deletion",
+                        "modal.pdfinvoice": "PDF Invoice",
+                        "modal.sendinvoice": "Send Invoice by Email",
+                        "modal.cashreceipt": "Cash Receipt",
+
+                        // Format
+                        "format.purchase": "Purchase sheet value format",
+                        "format.entire": "Integer",
+                        "format.decimal": "Decimal",
+
+                        // Messages
+                        "message.required": "Fields marked with",
+                        "message.arerequired": "are required.",
+                        "message.warning": "Warning!",
+                        "message.irreversible": "This operation is <u>irreversible</u>. Deleting this invoice will permanently lose all associated information, including items, payments, and any discounts.",
+                        "message.confirmdelete": "Are you sure you want to <strong>delete this invoice</strong>?",
+                        "message.thankyou": "Thank you for your trust",
+
+                        // Purchase
+                        "purchase.title": "Purchase:",
+
+                        // Tabs
+                        "tab.remaining": "Remaining Bills",
+                        "tab.paid": "Paid Invoices",
+
+                        // Invoice
+                        "invoice.invoice": "INVOICE",
+                        "invoice.number": "No.:",
+                        "invoice.date": "Invoice Date:",
+                        "invoice.billedby": "Billed by:",
+                        "invoice.onbehalf": "In the name and on behalf of:",
+                        "invoice.details": "Invoice Details",
+
+                        // Ticket
+                        "ticket.number": "TICKET NO.",
+                        "ticket.date": "DATE",
+                        "ticket.supplier": "SUPPLIER",
+                        "ticket.items": "--- ITEMS ---",
+                        "ticket.paymentmethod": "PAYMENT METHOD",
+                        "ticket.cash": "Cash",
+                        "ticket.goodbye": "Goodbye and see you soon!",
+                        "ticket.generated": "Ticket generated on",
+
+                        // Default values
+                        "value.invoicesubject": "Invoice - ",
+                        "value.defaultmessage": "Hello,\n\nPlease find your invoice attached.\n\nSincerely.",
+
+                        // Placeholder
+                        "placeholder.barcode": "Scan barcode"
+                    },
+                    ar: {
+                        // التنقل والمسارات
+                        "breadcrumb.home": "الرئيسية",
+                        "breadcrumb.purchase": "المشتريات",
+
+                        // الأزرار
+                        "button.back": "رجوع",
+                        "button.receipt": "إيصال الصندوق",
+                        "button.invoice": "فاتورة",
+                        "button.save": "حفظ",
+                        "button.cancel": "إلغاء",
+                        "button.products": "المنتجات والخدمات: إضافة، تعديل، حذف",
+                        "button.suppliers": "المورد: إضافة، تعديل، حذف",
+                        "button.purchases": "المدفوعات / الفواتير",
+                        "button.generatepdf": "إنشاء فاتورة PDF",
+                        "button.addproduct": "إضافة منتج",
+                        "button.addsupplier": "إضافة مورد",
+                        "button.filter": "تصفية",
+                        "button.close": "إغلاق",
+                        "button.pay": "دفع",
+                        "button.yes": "نعم",
+                        "button.no": "لا",
+                        "button.print": "طباعة",
+                        "button.download": "تحميل",
+                        "button.sendbyemail": "إرسال بالبريد الإلكتروني",
+                        "button.send": "إرسال",
+                        "button.downloadpdf": "تحميل PDF",
+                        "button.sharewhatsapp": "مشاركة عبر واتساب",
+                        "button.whatsappclient": "إرسال واتساب للعميل",
+                        "button.whatsappfournisseur": "إرسال واتساب للمتجر (البوتيك)",
+                        "button.whatsappcustom": "إرسال واتساب",
+                        "modal.sendinvoicewhatsapp": "إرسال الفاتورة عبر واتساب",
+                        "label.phone": "رقم الهاتف",
+
+                        // التسميات
+                        "label.product": "اسم المنتج",
+                        "label.barcode": "الباركود",
+                        "label.supplier": "اسم المورد",
+                        "label.payment": "الدفع",
+                        "label.remaining": "المبلغ المتبقي المستحق",
+                        "label.vat": "ضريبة القيمة المضافة",
+                        "label.discount": "خصم",
+                        "label.totalweight": "الوزن الإجمالي للمنتجات",
+                        "label.totalinvoice": "المبلغ الإجمالي للفاتورة",
+                        "label.terms": "الشروط والأحكام والملاحظات",
+                        "label.periodfrom": "الفترة من:",
+                        "label.periodto": "إلى ",
+                        "label.invoiceof": "فاتورة: ",
+                        "label.sender": "المرسل",
+                        "label.recipient": "المستلم",
+                        "label.stilltopay": "متبقي للدفع:",
+                        "label.addressto": "موجه إلى:",
+                        "label.address": "العنوان",
+                        "label.phone": "الهاتف",
+                        "label.email": "البريد الإلكتروني",
+                        "label.ordercontent": "محتوى الطلب",
+                        "label.netpayable": "صافي المستحق شامل الضريبة:",
+                        "label.paymentsmade": "المدفوعات المسددة",
+                        "label.productname": "اسم المنتج",
+                        "label.reference": "المرجع",
+                        "label.packaging": "التعبئة",
+                        "label.sellingprice": "سعر البيع",
+                        "label.weight": "الوزن (جرام)",
+                        "label.fullname": "الاسم الكامل",
+                        "label.denomination": "التسمية",
+                        "label.ninea": "نينيا",
+                        "label.regcommerce": "السجل التجاري",
+                        "label.subtotal": "المجموع الفرعي",
+                        "label.totalttc": "المجموع شامل الضريبة",
+                        "label.amountpaid": "المبلغ المدفوع",
+                        "label.amountremaining": "المبلغ المتبقي للدفع",
+                        "label.recipientemail": "بريد المستلم الإلكتروني",
+                        "label.subject": "الموضوع",
+                        "label.message": "الرسالة",
+
+                        // الجداول
+                        "table.product": "المنتج",
+                        "table.reference": "المرجع",
+                        "table.quantity": "الكمية",
+                        "table.unitprice": "سعر الوحدة",
+                        "table.purchaseprice": "سعر الشراء",
+                        "table.amount": "المبلغ",
+                        "table.stock": "المخزون",
+                        "table.item": "العنصر",
+                        "table.rate": "النسبة",
+                        "table.barcode": "الباركود",
+                        "table.productname": "اسم المنتج",
+                        "table.sellingprice": "سعر البيع",
+                        "table.weight": "الوزن",
+                        "table.fullname": "الاسم الكامل",
+                        "table.phone": "الهاتف",
+                        "table.address": "العنوان",
+                        "table.dateadded": "تاريخ الإضافة",
+                        "table.invoiceno": "رقم الفاتورة",
+                        "table.suppliers": "الموردين",
+                        "table.totalamount": "المبلغ الإجمالي",
+                        "table.remainingamount": "المبلغ المتبقي",
+                        "table.amountpaid": "المبلغ المدفوع",
+                        "table.date": "التاريخ",
+                        "table.manager": "المدير",
+                        "table.responsible": "المسؤول",
+                        "table.status": "الحالة",
+                        "table.designation": "التعيين",
+                        "table.amountht": "المبلغ بدون ضريبة",
+                        "table.quantities": "الكميات",
+                        "table.designations": "التعيينات",
+                        "table.pu": "س.و.",
+
+                        // النوافذ المنبثقة
+                        "modal.saleinvoice": "فاتورة البيع",
+                        "modal.purchaseinvoice": "فاتورة الشراء",
+                        "modal.merchandise": "إدارة البضائع",
+                        "modal.productlist": "قائمة المنتجات",
+                        "products.available": "المنتجات المتاحة",
+                        "search.product": "البحث عن منتج...",
+                        "pagination.displaying": "عرض",
+                        "pagination.to": "إلى",
+                        "pagination.of": "من",
+                        "pagination.products": "منتجات",
+                        "modal.supplier": "إدارة الموردين",
+                        "modal.supplierlist": "قائمة الموردين",
+                        "modal.purchasing": "إدارة المشتريات",
+                        "modal.productremoval": "إزالة المنتج",
+                        "modal.supplierdeletion": "حذف المورد",
+                        "modal.invoicedeletion": "حذف الفاتورة",
+                        "modal.pdfinvoice": "فاتورة PDF",
+                        "modal.sendinvoice": "إرسال الفاتورة بالبريد الإلكتروني",
+                        "modal.cashreceipt": "إيصال الصندوق",
+
+                        // التنسيق
+                        "format.purchase": "تنسيق قيمة ورقة المشتريات",
+                        "format.entire": "عدد صحيح",
+                        "format.decimal": "عشري",
+
+                        // الرسائل
+                        "message.required": "الحقول المميزة بـ",
+                        "message.arerequired": "مطلوبة.",
+                        "message.warning": "تحذير!",
+                        "message.irreversible": "هذه العملية <u>لا رجعة فيها</u>. سيؤدي حذف هذه الفاتورة إلى فقدان دائم لجميع المعلومات المرتبطة، بما في ذلك العناصر والمدفوعات والخصومات.",
+                        "message.confirmdelete": "هل أنت متأكد من رغبتك في <strong>حذف هذه الفاتورة</strong>؟",
+                        "message.thankyou": "شكراً لثقتكم",
+
+                        // الشراء
+                        "purchase.title": "شراء:",
+
+                        // علامات التبويب
+                        "tab.remaining": "الفواتير المتبقية",
+                        "tab.paid": "الفواتير المدفوعة",
+
+                        // الفاتورة
+                        "invoice.invoice": "فاتورة",
+                        "invoice.number": "رقم:",
+                        "invoice.date": "تاريخ الفاتورة:",
+                        "invoice.billedby": "فاتورة من:",
+                        "invoice.onbehalf": "باسم ونيابة عن:",
+                        "invoice.details": "تفاصيل الفاتورة",
+
+                        // الإيصال
+                        "ticket.number": "رقم الإيصال",
+                        "ticket.date": "التاريخ",
+                        "ticket.supplier": "المورد",
+                        "ticket.items": "--- العناصر ---",
+                        "ticket.paymentmethod": "طريقة الدفع",
+                        "ticket.cash": "نقداً",
+                        "ticket.goodbye": "وداعاً وإلى اللقاء!",
+                        "ticket.generated": "تم إنشاء الإيصال في",
+
+                        // القيم الافتراضية
+                        "value.invoicesubject": "فاتورة - ",
+                        "value.defaultmessage": "مرحباً،\n\nيرجى العثور على فاتورتك مرفقة.\n\nمع أطيب التحيات.",
+
+                        // العنصر النائب
+                        "placeholder.barcode": "مسح الباركود"
+                    }
+
+                };
+
+                // Étendre les traductions globales
+                Object.keys(pageTranslations).forEach(lang => {
+                    translations[lang] = { ...translations[lang], ...pageTranslations[lang] };
+                });
+
+                // Écouter les changements de langue
+                window.addEventListener('languageChanged', (e) => {
+                    translator.translatePage();
+                });
+
+                // Traduire la page au chargement
+                translator.translatePage();
+            </script>
+            <!-- Include HTML5 QR Code Scanner Library -->
+            <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+            <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+            <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+            <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+            <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+            <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+            <script src="~/js/activite/country-codes.js"></script>
+            <script src="~/js/activite/reports-utils.js"></script>
+            <script>window.whatsAppInvoiceUrl = '@Url.Action("SendInvoiceWhatsAppManually", "CRUD")';</script>
+            <script>window.sendInvoiceEmailUrl = '@Url.Action("SendInvoiceEmail", "CRUD")';</script>
+            <script>
+                window.reportBoutiqueName = "@Html.Raw(denomJs)";
+                window.reportLogo = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject((string)(Session["logo"] ?? "")));
+                window.reportBoutiquePhone = "@Html.Raw(HttpUtility.JavaScriptStringEncode((string)(Session["PhoneAct"] ?? "")))";
+                window.sendReportEmailUrl = '@Url.Action("SendReportEmail", "CRUD")';
+                window.sendReportWhatsAppUrl = '@Url.Action("SendReportWhatsApp", "CRUD")';
+            </script>
+            <script src="~/js/achat/achat.js"></script>
+    </div>
+</body>
+</html>

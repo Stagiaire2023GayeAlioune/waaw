@@ -1,0 +1,26 @@
+{
+  "name": "WAAW - Gestion d'activité",
+  "short_name": "WAAW",
+  "description": "Application WAAW - Gestion de votre activité, boutique en ligne et réseaux sociaux",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "prefer_related_applications": false,
+  "background_color": "#0033cc",
+  "theme_color": "#0033cc",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/images/waw1.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/waw1.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

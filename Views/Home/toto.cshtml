@@ -1,0 +1,386 @@
+﻿@{ 
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validation WhatsApp</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .validation-card {
+            max-width: 450px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .card-header-custom {
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .whatsapp-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .card-body-custom {
+            padding: 40px 30px;
+        }
+
+        .phone-input-group {
+            position: relative;
+        }
+
+            .phone-input-group .input-group-text {
+                background-color: #f8f9fa;
+                border-right: none;
+                font-weight: 600;
+            }
+
+            .phone-input-group .form-control {
+                border-left: none;
+                padding-left: 0;
+            }
+
+                .phone-input-group .form-control:focus {
+                    box-shadow: none;
+                    border-color: #25D366;
+                }
+
+        .btn-whatsapp {
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            border: none;
+            color: white;
+            padding: 12px;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+            .btn-whatsapp:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 20px rgba(37, 211, 102, 0.4);
+                color: white;
+            }
+
+            .btn-whatsapp:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+            }
+
+        .code-section {
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 2px dashed #dee2e6;
+        }
+
+        .verification-code-input {
+            font-size: 24px;
+            text-align: center;
+            letter-spacing: 10px;
+            font-weight: bold;
+        }
+
+        .countdown {
+            color: #6c757d;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .success-message {
+            background-color: #d1e7dd;
+            color: #0f5132;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .error-message {
+            background-color: #f8d7da;
+            color: #842029;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .info-text {
+            color: #6c757d;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="validation-card">
+        <!-- En-tête -->
+        <div class="card-header-custom">
+            <i class="bi bi-whatsapp whatsapp-icon"></i>
+            <h4 class="mb-0">Validation WhatsApp</h4>
+            <p class="mb-0 mt-2" style="font-size: 14px; opacity: 0.9;">
+                Entrez votre numéro pour recevoir le code
+            </p>
+        </div>
+
+        <!-- Corps -->
+        <div class="card-body-custom">
+            <!-- Étape 1: Saisie du numéro -->
+            <div id="phoneSection">
+                <label for="phoneNumber" class="form-label fw-bold">
+                    <i class="bi bi-telephone-fill text-success"></i> Numéro de téléphone
+                </label>
+
+                <div class="input-group phone-input-group mb-3">
+                    <span class="input-group-text">
+                        <img src="https://flagcdn.com/w20/sn.png" alt="SN" class="me-2">
+                        +221
+                    </span>
+                    <input type="tel"
+                           class="form-control form-control-lg"
+                           id="phoneNumber"
+                           placeholder="77 123 45 67"
+                           maxlength="12"
+                           pattern="[0-9]{9,12}"
+                           required>
+                </div>
+
+                <div class="form-text info-text">
+                    <i class="bi bi-info-circle"></i>
+                    Entrez votre numéro sans l'indicatif pays
+                </div>
+
+                <button type="button"
+                        class="btn btn-whatsapp w-100 mt-4"
+                        id="sendCodeBtn"
+                        onclick="sendVerificationCode()">
+                    <i class="bi bi-send-fill me-2"></i>
+                    Envoyer le code
+                </button>
+            </div>
+
+            <!-- Étape 2: Saisie du code (caché par défaut) -->
+            <div id="codeSection" class="code-section" style="display: none;">
+                <label for="verificationCode" class="form-label fw-bold">
+                    <i class="bi bi-shield-check text-success"></i> Code de vérification
+                </label>
+
+                <input type="text"
+                       class="form-control form-control-lg verification-code-input"
+                       id="verificationCode"
+                       placeholder="000000"
+                       maxlength="6"
+                       pattern="[0-9]{6}">
+
+                <div class="text-center countdown" id="countdown"></div>
+
+                <button type="button"
+                        class="btn btn-whatsapp w-100 mt-3"
+                        id="verifyCodeBtn"
+                        onclick="verifyCode()">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    Valider le code
+                </button>
+
+                <button type="button"
+                        class="btn btn-outline-secondary w-100 mt-2"
+                        id="resendCodeBtn"
+                        onclick="resendCode()"
+                        disabled>
+                    <i class="bi bi-arrow-clockwise me-2"></i>
+                    Renvoyer le code
+                </button>
+            </div>
+
+            <!-- Messages -->
+            <div id="messageContainer"></div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        let countdownInterval;
+        let countdownSeconds = 60;
+
+        // Formatage automatique du numéro de téléphone
+        document.getElementById('phoneNumber').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+
+            // Formatage: XX XXX XX XX
+            if (value.length > 2) {
+                value = value.substring(0, 2) + ' ' + value.substring(2);
+            }
+            if (value.length > 6) {
+                value = value.substring(0, 6) + ' ' + value.substring(6);
+            }
+            if (value.length > 9) {
+                value = value.substring(0, 9) + ' ' + value.substring(9);
+            }
+
+            e.target.value = value;
+        });
+
+        // Formatage automatique du code de vérification
+        document.getElementById('verificationCode').addEventListener('input', function(e) {
+            e.target.value = e.target.value.replace(/\D/g, '');
+        });
+
+        // Envoyer le code de vérification
+        function sendVerificationCode() {
+            const phoneInput = document.getElementById('phoneNumber');
+            const phone = phoneInput.value.replace(/\s/g, '');
+
+            // Validation
+            if (phone.length < 9) {
+                showMessage('Veuillez entrer un numéro de téléphone valide', 'error');
+                return;
+            }
+
+            const sendBtn = document.getElementById('sendCodeBtn');
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Envoi en cours...';
+
+            // Simulation d'envoi (remplacer par votre appel API)
+            setTimeout(() => {
+                // Ici, vous devriez faire un appel AJAX vers votre backend
+                // Exemple:
+                // fetch('/api/send-verification-code', {
+                //     method: 'POST',
+                //     headers: { 'Content-Type': 'application/json' },
+                //     body: JSON.stringify({ phone: '+221' + phone })
+                // })
+
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = '<i class="bi bi-send-fill me-2"></i>Envoyer le code';
+
+                // Afficher la section du code
+                document.getElementById('codeSection').style.display = 'block';
+                phoneInput.disabled = true;
+                sendBtn.style.display = 'none';
+
+                showMessage('Code envoyé par WhatsApp au +221 ' + phoneInput.value, 'success');
+
+                // Démarrer le compte à rebours
+                startCountdown();
+            }, 2000);
+        }
+
+        // Vérifier le code
+        function verifyCode() {
+            const code = document.getElementById('verificationCode').value;
+
+            if (code.length !== 6) {
+                showMessage('Le code doit contenir 6 chiffres', 'error');
+                return;
+            }
+
+            const verifyBtn = document.getElementById('verifyCodeBtn');
+            verifyBtn.disabled = true;
+            verifyBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Vérification...';
+
+            // Simulation de vérification (remplacer par votre appel API)
+            setTimeout(() => {
+                // Ici, vous devriez faire un appel AJAX vers votre backend
+                // fetch('/api/verify-code', {
+                //     method: 'POST',
+                //     headers: { 'Content-Type': 'application/json' },
+                //     body: JSON.stringify({
+                //         phone: '+221' + document.getElementById('phoneNumber').value.replace(/\s/g, ''),
+                //         code: code
+                //     })
+                // })
+
+                verifyBtn.disabled = false;
+                verifyBtn.innerHTML = '<i class="bi bi-check-circle-fill me-2"></i>Valider le code';
+
+                // Simulation: code correct = 123456
+                if (code === '123456') {
+                    showMessage('✓ Numéro vérifié avec succès !', 'success');
+                    clearInterval(countdownInterval);
+
+                    // Redirection ou action après validation
+                    setTimeout(() => {
+                        // window.location.href = '/dashboard';
+                        alert('Validation réussie ! Redirection...');
+                    }, 2000);
+                } else {
+                    showMessage('Code incorrect. Veuillez réessayer.', 'error');
+                }
+            }, 1500);
+        }
+
+        // Renvoyer le code
+        function resendCode() {
+            const resendBtn = document.getElementById('resendCodeBtn');
+            resendBtn.disabled = true;
+
+            document.getElementById('verificationCode').value = '';
+            countdownSeconds = 60;
+            startCountdown();
+
+            showMessage('Un nouveau code a été envoyé', 'success');
+        }
+
+        // Compte à rebours
+        function startCountdown() {
+            const resendBtn = document.getElementById('resendCodeBtn');
+            const countdownDiv = document.getElementById('countdown');
+
+            resendBtn.disabled = true;
+
+            countdownInterval = setInterval(() => {
+                countdownSeconds--;
+
+                if (countdownSeconds > 0) {
+                    countdownDiv.innerHTML = `<i class="bi bi-clock"></i> Renvoyer le code dans ${countdownSeconds}s`;
+                } else {
+                    clearInterval(countdownInterval);
+                    countdownDiv.innerHTML = '';
+                    resendBtn.disabled = false;
+                    countdownSeconds = 60;
+                }
+            }, 1000);
+        }
+
+        // Afficher les messages
+        function showMessage(message, type) {
+            const container = document.getElementById('messageContainer');
+            const className = type === 'success' ? 'success-message' : 'error-message';
+            const icon = type === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill';
+
+            container.innerHTML = `
+                <div class="${className}">
+                    <i class="bi ${icon} me-2"></i>${message}
+                </div>
+            `;
+
+            // Faire disparaître le message après 5 secondes
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

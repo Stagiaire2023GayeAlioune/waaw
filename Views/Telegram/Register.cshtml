@@ -1,0 +1,595 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription Telegram</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .registration-container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .registration-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .card-header-custom {
+            background: linear-gradient(135deg, #0088cc 0%, #00a0e3 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        .telegram-logo {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @@keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            padding: 30px 20px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            margin: 0 15px;
+        }
+
+        .step-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #e9ecef;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+
+        .step.active .step-circle {
+            background: #0088cc;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .step.completed .step-circle {
+            background: #28a745;
+            color: white;
+        }
+
+        .step.completed .step-circle::before {
+            content: '✓';
+            font-size: 24px;
+        }
+
+        .step-text {
+            font-weight: 600;
+            color: #6c757d;
+        }
+
+        .step.active .step-text {
+            color: #0088cc;
+        }
+
+        .step.completed .step-text {
+            color: #28a745;
+        }
+
+        .card-body-custom {
+            padding: 40px;
+        }
+
+        .qr-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+            border: 2px dashed #0088cc;
+        }
+
+        #qrCode {
+            display: inline-block;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .instructions-list {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .instruction-item {
+            display: flex;
+            align-items: start;
+            padding: 20px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border-radius: 10px;
+            border-left: 4px solid #0088cc;
+            transition: all 0.3s;
+        }
+
+        .instruction-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,136,204,0.2);
+        }
+
+        .instruction-number {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #0088cc 0%, #00a0e3 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+
+        .instruction-content h6 {
+            margin: 0 0 5px 0;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .instruction-content p {
+            margin: 0;
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .btn-telegram {
+            background: linear-gradient(135deg, #0088cc 0%, #00a0e3 100%);
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            font-weight: 600;
+            border-radius: 10px;
+            font-size: 18px;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,136,204,0.3);
+        }
+
+        .btn-telegram:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,136,204,0.4);
+            color: white;
+        }
+
+        .verification-status {
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .status-checking {
+            background: #fff3cd;
+            color: #856404;
+            border: 2px solid #ffc107;
+        }
+
+        .status-success {
+            background: #d1e7dd;
+            color: #0f5132;
+            border: 2px solid #28a745;
+        }
+
+        .status-pending {
+            background: #cfe2ff;
+            color: #084298;
+            border: 2px solid #0d6efd;
+        }
+
+        .spinner-custom {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(0,0,0,0.1);
+            border-top-color: #0088cc;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @@keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .bot-username-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 20px;
+            font-weight: bold;
+            color: #0088cc;
+            display: inline-block;
+            margin: 0 10px;
+        }
+
+        .copy-btn {
+            background: #e9ecef;
+            border: 1px solid #dee2e6;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .copy-btn:hover {
+            background: #0088cc;
+            color: white;
+            border-color: #0088cc;
+        }
+
+        .success-icon {
+            font-size: 60px;
+            color: #28a745;
+            animation: successPop 0.5s ease-out;
+        }
+
+        @@keyframes successPop {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .phone-input-display {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #0088cc;
+            margin-bottom: 20px;
+        }
+
+        .countdown-circle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            background: #ffc107;
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .alert-custom {
+            border-radius: 10px;
+            border: none;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="registration-container">
+        <!-- En-tête -->
+        <div class="registration-card animate__animated animate__fadeInDown">
+            <div class="card-header-custom">
+                <i class="bi bi-telegram telegram-logo"></i>
+                <h2 class="mb-2">Inscription au Bot Telegram</h2>
+                <p class="mb-0" style="opacity: 0.9;">Connectez votre compte en 3 étapes simples</p>
+            </div>
+
+            <!-- Indicateur d'étapes -->
+            <div class="step-indicator">
+                <div class="step active" id="step1">
+                    <div class="step-circle">1</div>
+                    <div class="step-text d-none d-md-block">Ouvrir</div>
+                </div>
+                <div class="step" id="step2">
+                    <div class="step-circle">2</div>
+                    <div class="step-text d-none d-md-block">Partager</div>
+                </div>
+                <div class="step" id="step3">
+                    <div class="step-circle">3</div>
+                    <div class="step-text d-none d-md-block">Confirmer</div>
+                </div>
+            </div>
+
+            <!-- Corps de la carte -->
+            <div class="card-body-custom">
+                <!-- Section 1: Instructions initiales -->
+                <div id="instructionsSection">
+                    <div class="alert alert-custom alert-info">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-info-circle fs-3 me-3"></i>
+                            <div>
+                                <h5 class="mb-1">Pourquoi s'inscrire ?</h5>
+                                <p class="mb-0">
+                                    L'inscription vous permet de recevoir des codes de vérification
+                                    instantanés et sécurisés directement sur Telegram.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- QR Code Section -->
+                    <div class="qr-section animate__animated animate__fadeIn">
+                        <h5 class="mb-3">
+                            <i class="bi bi-qr-code me-2"></i>
+                            Scannez ce QR Code
+                        </h5>
+                        <div id="qrCode" class="mb-3"></div>
+                        <p class="text-muted mb-0">
+                            <small>Utilisez votre application Telegram pour scanner</small>
+                        </p>
+                    </div>
+
+                    <div class="text-center mb-4">
+                        <p class="text-muted mb-3">
+                            <strong>OU</strong>
+                        </p>
+                        <p class="mb-2">Cherchez notre bot :</p>
+                        <div>
+                            <span class="bot-username-box" id="botUsernameDisplay">@ViewBag.BotUsername</span>
+                            <button class="btn copy-btn" onclick="copyBotUsername()">
+                                <i class="bi bi-clipboard"></i> Copier
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Instructions détaillées -->
+                    <div class="instructions-list animate__animated animate__fadeInUp">
+                        <h5 class="mb-4 text-center">
+                            <i class="bi bi-list-check me-2"></i>
+                            Étapes à suivre
+                        </h5>
+
+                        <div class="instruction-item">
+                            <div class="instruction-number">1</div>
+                            <div class="instruction-content">
+                                <h6>Ouvrez Telegram</h6>
+                                <p>Sur votre téléphone ou ordinateur</p>
+                            </div>
+                        </div>
+
+                        <div class="instruction-item">
+                            <div class="instruction-number">2</div>
+                            <div class="instruction-content">
+                                <h6>Trouvez notre bot</h6>
+                                <p>Scannez le QR code ou cherchez <strong><span id="botUsernameInline">@ViewBag.BotUsername</span></strong></p>
+                            </div>
+                        </div>
+
+                        <div class="instruction-item">
+                            <div class="instruction-number">3</div>
+                            <div class="instruction-content">
+                                <h6>Démarrez la conversation</h6>
+                                <p>Cliquez sur le bouton <strong>START</strong></p>
+                            </div>
+                        </div>
+
+                        <div class="instruction-item">
+                            <div class="instruction-number">4</div>
+                            <div class="instruction-content">
+                                <h6>Partagez votre numéro</h6>
+                                <p>Cliquez sur <strong>"📱 Partager mon numéro"</strong></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bouton d'action principal -->
+                    <div class="d-grid gap-2 mb-3">
+                        <a href="#" id="openTelegramBtn" target="_blank"
+                           class="btn btn-telegram btn-lg">
+                            <i class="bi bi-telegram me-2"></i>
+                            Ouvrir Telegram maintenant
+                        </a>
+
+                        <button class="btn btn-outline-primary btn-lg" id="btnStartVerification">
+                            <i class="bi bi-check-circle me-2"></i>
+                            J'ai partagé mon numéro
+                        </button>
+                    </div>
+
+                    <div class="text-center">
+                        <small class="text-muted">
+                            <i class="bi bi-shield-check me-1"></i>
+                            Vos données sont sécurisées et cryptées
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Section 2: Vérification de l'inscription -->
+                <div id="verificationSection" class="d-none">
+                    <div class="phone-input-display">
+                        <h6 class="mb-2">
+                            <i class="bi bi-phone me-2"></i>
+                            Numéro à enregistrer
+                        </h6>
+                        <div class="mb-3">
+                            <input type="tel"
+                                   class="form-control form-control-lg"
+                                   id="phoneNumber"
+                                   placeholder="+221771234567">
+                            <small class="text-muted">Format: +code pays + numéro</small>
+                        </div>
+                    </div>
+
+                    <div class="verification-status status-checking" id="statusBox">
+                        <div class="spinner-custom me-2"></div>
+                        <strong>Vérification en cours</strong>
+                        <span class="loading-dots"></span>
+                        <div class="mt-2">
+                            <small>
+                                Tentative <span id="attemptCount">1</span>/20
+                                <span class="countdown-circle" id="countdown">60</span>
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 mt-3">
+                        <button class="btn btn-primary btn-lg" id="btnCheckNow">
+                            <i class="bi bi-arrow-clockwise me-2"></i>
+                            Vérifier maintenant
+                        </button>
+
+                        <button class="btn btn-outline-secondary" onclick="goBackToInstructions()">
+                            <i class="bi bi-arrow-left me-2"></i>
+                            Retour aux instructions
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Section 3: Succès -->
+                <div id="successSection" class="d-none text-center">
+                    <div class="animate__animated animate__bounceIn">
+                        <i class="bi bi-check-circle-fill success-icon"></i>
+                        <h3 class="mt-3 mb-2 text-success">Inscription réussie !</h3>
+                        <p class="text-muted mb-4">
+                            Votre compte Telegram est maintenant connecté
+                        </p>
+
+                        <div class="alert alert-success">
+                            <h6>
+                                <i class="bi bi-person-check me-2"></i>
+                                Informations enregistrées
+                            </h6>
+                            <hr>
+                            <div class="text-start">
+                                <p class="mb-1">
+                                    <strong>Numéro :</strong>
+                                    <span id="registeredPhone"></span>
+                                </p>
+                                <p class="mb-1">
+                                    <strong>Chat ID :</strong>
+                                    <span id="registeredChatId"></span>
+                                </p>
+                                <p class="mb-0">
+                                    <strong>Date :</strong>
+                                    <span id="registrationDate"></span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <a href="/Telegram/toto" class="btn btn-telegram btn-lg">
+                                <i class="bi bi-shield-lock me-2"></i>
+                                Recevoir un code de vérification
+                            </a>
+
+                            <a href="/Home/Index" class="btn btn-outline-primary">
+                                <i class="bi bi-house me-2"></i>
+                                Retour à l'accueil
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aide -->
+        <div class="text-center mt-4">
+            <button class="btn btn-link text-white" data-bs-toggle="modal" data-bs-target="#helpModal">
+                <i class="bi bi-question-circle me-1"></i>
+                Besoin d'aide ?
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal d'aide -->
+    <div class="modal fade" id="helpModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-question-circle me-2"></i>
+                        Aide à l'inscription
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <h6>❓ Je n'ai pas Telegram</h6>
+                    <p class="text-muted">
+                        Téléchargez gratuitement Telegram :
+                    </p>
+                    <div class="d-flex gap-2 mb-4">
+                        <a href="https://play.google.com/store/apps/details?id=org.telegram.messenger"
+                           target="_blank" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-google-play me-1"></i> Google Play
+                        </a>
+                        <a href="https://apps.apple.com/app/telegram-messenger/id686449807"
+                           target="_blank" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-apple me-1"></i> App Store
+                        </a>
+                        <a href="https://telegram.org/apps"
+                           target="_blank" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-pc-display me-1"></i> Desktop
+                        </a>
+                    </div>
+
+                    <h6>🤔 Le bot ne répond pas</h6>
+                    <p class="text-muted">
+                        Assurez-vous d'avoir bien cliqué sur START et partagé votre numéro avec le bouton proposé.
+                    </p>
+
+                    <h6>⏱️ Combien de temps prend l'inscription ?</h6>
+                    <p class="text-muted">
+                        L'inscription est instantanée une fois que vous partagez votre numéro.
+                    </p>
+
+                    <h6>🔒 Mes données sont-elles sécurisées ?</h6>
+                    <p class="text-muted mb-0">
+                        Oui, nous utilisons le cryptage de Telegram. Votre numéro est utilisé uniquement
+                        pour l'envoi de codes de vérification.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="~/Scripts/jquery-3.4.1.min.js"></script>
+    <script src="~/js/TelegramregisterUser.js"></script>
+    
+</body>
+</html>

@@ -1,0 +1,635 @@
+﻿@{ 
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Code-Barres - Démo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .scan-btn {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.2s;
+            font-weight: 600;
+        }
+
+        .scan-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .scan-btn:active {
+            transform: translateY(0);
+        }
+
+        .scan-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Modal Overlay */
+        .scanner-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999;
+            animation: fadeIn 0.3s;
+        }
+
+        .scanner-overlay.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .scanner-header {
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .scanner-header h2 {
+            color: white;
+            font-size: 20px;
+        }
+
+        .close-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .scanner-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #reader {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .scanner-info {
+            margin-top: 20px;
+            color: white;
+            text-align: center;
+        }
+
+        .scanner-info p {
+            margin: 5px 0;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        /* Product Display */
+        .product-result {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            animation: slideIn 0.5s;
+        }
+
+        .product-result.show {
+            display: block;
+        }
+
+        @@keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .product-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .product-icon {
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .product-info h3 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .product-info p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .product-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .detail-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-size: 18px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .success-message {
+            background: #4caf50;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            display: none;
+            animation: slideIn 0.5s;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        /* Simulation Mode */
+        .simulation-mode {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .simulation-mode h3 {
+            color: #856404;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .barcode-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .barcode-chip {
+            background: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid #ffc107;
+            font-size: 14px;
+            color: #856404;
+            font-weight: 600;
+        }
+
+        .barcode-chip:hover {
+            background: #ffc107;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @@keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .manual-input-option {
+            text-align: center;
+            margin-top: 15px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .manual-input-option a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .manual-input-option a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛒 Gestion de Stock</h1>
+        <p class="subtitle">Scannez un code-barres pour ajouter un produit</p>
+
+        <div class="success-message" id="successMessage">
+            ✓ Code-barres scanné avec succès !
+        </div>
+
+        <!-- Simulation Mode -->
+        <div class="simulation-mode">
+            <h3>🎮 Mode Simulation (Test)</h3>
+            <p style="font-size: 13px; color: #856404; margin-bottom: 10px;">
+                Cliquez sur un code-barres pour simuler un scan :
+            </p>
+            <div class="barcode-list">
+                <div class="barcode-chip" onclick="simulateScan('6044000164007')">6044000164007</div>
+                <div class="barcode-chip" onclick="simulateScan('8076809513838')">8076809513838</div>
+                <div class="barcode-chip" onclick="simulateScan('5449000000996')">5449000000996</div>
+                <div class="barcode-chip" onclick="simulateScan('4902430759335')">4902430759335</div>
+            </div>
+        </div>
+
+        <form id="productForm">
+            <div class="form-group">
+                <label for="barcode">Code-barres du produit</label>
+                <div class="input-wrapper">
+                    <input type="text"
+                           id="barcode"
+                           placeholder="Tapez ou scannez le code-barres"
+                           readonly>
+                    <button type="button" class="scan-btn" onclick="openScanner()">
+                        <svg class="scan-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path>
+                        </svg>
+                        Scanner
+                    </button>
+                </div>
+                <div class="manual-input-option">
+                    <a href="#" onclick="enableManualInput(); return false;">
+                        ou saisir manuellement
+                    </a>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="productName">Nom du produit</label>
+                <input type="text" id="productName" placeholder="Nom du produit" readonly>
+            </div>
+
+            <div class="form-group">
+                <label for="quantity">Quantité</label>
+                <input type="text" id="quantity" placeholder="Quantité en stock" readonly>
+            </div>
+        </form>
+
+        <!-- Product Result Display -->
+        <div class="product-result" id="productResult">
+            <div class="product-header">
+                <div class="product-icon">📦</div>
+                <div class="product-info">
+                    <h3 id="resultProductName">Nom du produit</h3>
+                    <p id="resultBarcode">Code: 123456789</p>
+                </div>
+            </div>
+            <div class="product-details">
+                <div class="detail-item">
+                    <div class="detail-label">Prix Unitaire</div>
+                    <div class="detail-value" id="resultPrice">0 FCFA</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Stock Disponible</div>
+                    <div class="detail-value" id="resultStock">0</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Catégorie</div>
+                    <div class="detail-value" id="resultCategory">-</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Fournisseur</div>
+                    <div class="detail-value" id="resultSupplier">-</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scanner Overlay -->
+    <div class="scanner-overlay" id="scannerOverlay">
+        <div class="scanner-header">
+            <h2>📷 Scanner le code-barres</h2>
+            <button class="close-btn" onclick="closeScanner()">Fermer</button>
+        </div>
+        <div class="scanner-body">
+            <div id="reader"></div>
+            <div class="scanner-info">
+                <p>Positionnez le code-barres devant la caméra</p>
+                <p>Le scan se fait automatiquement</p>
+            </div>
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p style="color: white;">Initialisation de la caméra...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Include HTML5 QR Code Scanner Library -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+    <script>
+        /* =========================
+           DATA SIMULATION
+        ========================= */
+        const productsDatabase = {
+            '6044000164007': { name: 'Nutella 750g', price: 4500, stock: 50, category: 'Épicerie', supplier: 'Ferrero' },
+            '8076809513838': { name: 'Pâtes Barilla 500g', price: 1200, stock: 120, category: 'Épicerie', supplier: 'Barilla' },
+            '5449000000996': { name: 'Coca-Cola 1.5L', price: 800, stock: 200, category: 'Boissons', supplier: 'Coca-Cola Company' },
+            '4902430759335': { name: 'Shampoo Head & Shoulders', price: 3200, stock: 35, category: 'Hygiène', supplier: 'Procter & Gamble' }
+        };
+
+        /* =========================
+           SCANNER STATE
+        ========================= */
+        let html5QrCode = null;
+        let isScanning = false;
+        let scanLocked = false;
+
+        /* =========================
+           OPEN SCANNER
+        ========================= */
+        function openScanner() {
+            scanLocked = false;
+
+            document.getElementById('scannerOverlay').classList.add('active');
+            document.getElementById('loading').classList.add('show');
+
+            setTimeout(startScanner, 300);
+        }
+
+        /* =========================
+           START SCANNER
+        ========================= */
+        function startScanner() {
+            if (isScanning) return;
+
+            html5QrCode = new Html5Qrcode("reader");
+
+            html5QrCode.start(
+                { facingMode: "environment" },
+                {
+                    fps: 12,
+                    qrbox: { width: 260, height: 180 },
+                    formatsToSupport: [
+                        Html5QrcodeSupportedFormats.EAN_13,
+                        Html5QrcodeSupportedFormats.EAN_8,
+                        Html5QrcodeSupportedFormats.UPC_A,
+                        Html5QrcodeSupportedFormats.CODE_128
+                    ]
+                },
+                onScanSuccess,
+                () => { }
+            ).then(() => {
+                document.getElementById('loading').classList.remove('show');
+                isScanning = true;
+            }).catch(err => {
+                alert("Erreur caméra : " + err);
+                closeScanner();
+            });
+        }
+
+        /* =========================
+           SCAN SUCCESS (FIX)
+        ========================= */
+        function onScanSuccess(decodedText) {
+            if (scanLocked) return;
+            scanLocked = true;
+
+            stopScanner().then(() => {
+                closeScanner();
+                setTimeout(() => processBarcode(decodedText), 150);
+            });
+        }
+
+        /* =========================
+           STOP SCANNER
+        ========================= */
+        function stopScanner() {
+            if (!html5QrCode || !isScanning) return Promise.resolve();
+
+            return html5QrCode.stop()
+                .then(() => {
+                    html5QrCode.clear();
+                    isScanning = false;
+                })
+                .catch(() => { });
+        }
+
+        /* =========================
+           CLOSE SCANNER
+        ========================= */
+        function closeScanner() {
+            document.getElementById('scannerOverlay').classList.remove('active');
+        }
+
+        /* =========================
+           PROCESS BARCODE
+        ========================= */
+        function processBarcode(barcode) {
+            document.getElementById('barcode').value = barcode;
+
+            const successMsg = document.getElementById('successMessage');
+            successMsg.classList.add('show');
+            setTimeout(() => successMsg.classList.remove('show'), 2500);
+
+            const product = productsDatabase[barcode];
+            if (product) displayProduct(barcode, product);
+            else displayUnknownProduct(barcode);
+        }
+
+        /* =========================
+           DISPLAY PRODUCT
+        ========================= */
+        function displayProduct(barcode, p) {
+            document.getElementById('productName').value = p.name;
+            document.getElementById('quantity').value = p.stock;
+
+            document.getElementById('resultProductName').textContent = p.name;
+            document.getElementById('resultBarcode').textContent = 'Code: ' + barcode;
+            document.getElementById('resultPrice').textContent = p.price.toLocaleString() + ' FCFA';
+            document.getElementById('resultStock').textContent = p.stock;
+            document.getElementById('resultCategory').textContent = p.category;
+            document.getElementById('resultSupplier').textContent = p.supplier;
+
+            document.getElementById('productResult').classList.add('show');
+        }
+
+        /* =========================
+           UNKNOWN PRODUCT
+        ========================= */
+        function displayUnknownProduct(barcode) {
+            document.getElementById('productName').value = 'Produit inconnu';
+            document.getElementById('quantity').value = '0';
+
+            document.getElementById('resultProductName').textContent = 'Produit inconnu';
+            document.getElementById('resultBarcode').textContent = 'Code: ' + barcode;
+            document.getElementById('resultPrice').textContent = '-';
+            document.getElementById('resultStock').textContent = '0';
+            document.getElementById('resultCategory').textContent = '-';
+            document.getElementById('resultSupplier').textContent = '-';
+
+            document.getElementById('productResult').classList.add('show');
+        }
+
+        /* =========================
+           SIMULATION
+        ========================= */
+        function simulateScan(barcode) {
+            processBarcode(barcode);
+        }
+
+        /* =========================
+           CLEANUP
+        ========================= */
+        window.addEventListener('beforeunload', stopScanner);
+    </script>
+
+</body>
+</html>

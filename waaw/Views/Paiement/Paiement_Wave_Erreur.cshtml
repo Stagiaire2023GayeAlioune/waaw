@@ -1,0 +1,398 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Erreur de Paiement - WAAW</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Éléments décoratifs de fond */
+        .background-decoration {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            pointer-events: none;
+        }
+
+        .bg-circle-1 {
+            top: 10%;
+            left: 10%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .bg-circle-2 {
+            bottom: 10%;
+            right: 10%;
+            animation: float 6s ease-in-out infinite reverse;
+        }
+
+        .bg-circle-3 {
+            top: 60%;
+            left: 5%;
+            width: 150px;
+            height: 150px;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .bg-circle-4 {
+            top: 20%;
+            right: 15%;
+            width: 100px;
+            height: 100px;
+            animation: float 7s ease-in-out infinite reverse;
+        }
+
+        @@keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        /* Header avec logo */
+        .header {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            z-index: 10;
+        }
+
+        .logo {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+        }
+
+        .documentation-btn {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+            .documentation-btn:hover {
+                background: rgba(255, 255, 255, 0.3);
+                transform: translateY(-2px);
+            }
+
+        /* Conteneur principal */
+        .container {
+            max-width: 500px;
+            width: 90%;
+            z-index: 5;
+        }
+
+        /* Carte d'erreur */
+        .error-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 60px 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transform: translateY(0);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @@keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Icône d'erreur */
+        .error-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #ff6b6b, #ff5252);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            animation: shake 0.5s ease-in-out;
+        }
+
+            .error-icon::after {
+                content: '✕';
+                color: white;
+                font-size: 40px;
+                font-weight: bold;
+            }
+
+        @@keyframes shake {
+            0%, 100% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            75% {
+                transform: translateX(5px);
+            }
+        }
+
+        /* Texte principal */
+        .error-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            letter-spacing: -0.5px;
+        }
+
+        .error-message {
+            font-size: 18px;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 40px;
+        }
+
+        /* Boutons d'action */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .retry-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ff5252);
+            color: white;
+            padding: 16px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.3);
+        }
+
+            .retry-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 12px 35px rgba(255, 107, 107, 0.4);
+            }
+
+        .home-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 16px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+            .home-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+            }
+
+        /* Section d'aide */
+        .help-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .help-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .help-list {
+            text-align: left;
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+            .help-list li {
+                margin-bottom: 8px;
+                padding-left: 20px;
+                position: relative;
+            }
+
+                .help-list li::before {
+                    content: '•';
+                    color: #ff6b6b;
+                    position: absolute;
+                    left: 0;
+                    font-weight: bold;
+                }
+
+        /* Responsive */
+        @@media (max-width: 768px) {
+            .header {
+                top: 20px;
+                left: 20px;
+            }
+
+            .logo {
+                font-size: 20px;
+                padding: 10px 20px;
+            }
+
+            .documentation-btn {
+                top: 20px;
+                right: 20px;
+                padding: 8px 16px;
+                font-size: 12px;
+            }
+
+            .error-card {
+                padding: 40px 30px;
+                margin: 20px;
+            }
+
+            .error-title {
+                font-size: 28px;
+            }
+
+            .error-message {
+                font-size: 16px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .retry-btn, .home-btn {
+                width: 100%;
+                max-width: 200px;
+            }
+
+            .background-decoration {
+                width: 150px;
+                height: 150px;
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .error-card {
+                padding: 30px 20px;
+            }
+
+            .error-title {
+                font-size: 24px;
+            }
+
+            .error-message {
+                font-size: 14px;
+            }
+
+            .error-icon {
+                width: 60px;
+                height: 60px;
+            }
+
+                .error-icon::after {
+                    font-size: 30px;
+                }
+
+            .retry-btn, .home-btn {
+                padding: 14px 24px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Éléments décoratifs de fond -->
+    <div class="background-decoration bg-circle-1"></div>
+    <div class="background-decoration bg-circle-2"></div>
+    <div class="background-decoration bg-circle-3"></div>
+    <div class="background-decoration bg-circle-4"></div>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">WAAW</div>
+    </div>
+
+    <!-- Bouton Documentation -->
+    <a href="#" hidden class="documentation-btn">📋 Documentation</a>
+
+    <!-- Conteneur principal -->
+    <div class="container">
+        <div class="error-card">
+            <div class="error-icon"></div>
+            <h1 class="error-title">Erreur de Paiement</h1>
+            <p class="error-message">
+                Désolé, votre paiement n'a pas pu être traité.<br>
+                Veuillez réessayer ou contacter notre support.
+            </p>
+
+            <div class="action-buttons">
+                <a href="@Url.Action("Logout", "Home")" class="home-btn">Retour à l'accueil</a>
+            </div>
+
+            <div class="help-section">
+                <h3 class="help-title">Causes possibles :</h3>
+                <ul class="help-list">
+                    <li>Solde insuffisant sur votre compte</li>
+                    <li>Problème de connexion réseau</li>
+                    <li>Limite de transaction dépassée</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

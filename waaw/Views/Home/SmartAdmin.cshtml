@@ -1,0 +1,2349 @@
+﻿@model waaw.Models.EmployeeModel
+@{
+    ViewBag.Title = "Page Admin Principale";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    if (@Session["idAUt"] == null && Session["idAUt_temp"] == null)
+    {
+        Response.Redirect("~/Home/Index");
+    }
+    int role = Convert.ToInt32(Session["RoleU"]);
+    long idAUt = Convert.ToInt64(Session["idAUt"]);
+    var date_actuel = DateTime.Now.ToString("yyyy-MM-dd 00:00:00.000");
+
+    var isSimulation = Session["idAUt_temp"] != null;
+    var nomUtilisateur = isSimulation ? Session["nom_completU_temp"] : Session["nom_completU"];
+}
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <div class="main-wrapper" style="margin-top: 60px">
+            <div style="visibility:hidden;">
+            </div>
+
+            <input type="hidden" name="roleUS" value="@role" id="roleUS" />
+            <input type="hidden" name="idAUtUS" value="@idAUt" id="idAUtUS" />
+            <div class="main-content">
+                @switch (role)
+                {
+                    case 5:
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="float-right">
+                                    <strong style="border:1px solid #000;padding:10px">
+                                        <span id="total-gain"></span>
+                                        <button onclick="detailDepense(@idAUt)" class="btn btn-sm btn-dark">
+                                            <i class="fa fa-circle-info"></i>
+                                        </button>
+                                    </strong>
+                                </div>
+                            </div>
+                        </div>
+                        <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" style="font-weight:bold" id="superviseur-home-tab"
+                                        data-bs-toggle="pill" data-bs-target="#superviseur-home" type="button"
+                                        role="tab" aria-controls="superviseur-home" aria-selected="true"
+                                        data-translate="admin.supervisor">
+                                    Superviseur(s)
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" style="font-weight:bold" id="vendeur-profile-tab"
+                                        data-bs-toggle="pill" data-bs-target="#vendeur-profile" type="button"
+                                        role="tab" aria-controls="vendeur-profile" aria-selected="false"
+                                        data-translate="admin.seller">
+                                    Vendeur(s)
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" style="font-weight:bold" id="pills-partenaire-tab"
+                                        data-bs-toggle="pill" data-bs-target="#pills-partenaire" type="button"
+                                        role="tab" aria-controls="pills-partenaire" aria-selected="false"
+                                        data-translate="admin.partner">
+                                    Partenaire(s)
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" style="font-weight:bold" id="pills-module-tab"
+                                        data-bs-toggle="pill" data-bs-target="#pills-module" type="button"
+                                        role="tab" aria-controls="pills-module" aria-selected="false"
+                                        data-translate="admin.module">
+                                    Module(s)
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" style="font-weight:bold" id="pills-synthese-tab"
+                                        data-bs-toggle="pill" data-bs-target="#pills-synthese" type="button"
+                                        role="tab" aria-controls="pills-synthese" aria-selected="false"
+                                        data-translate="admin.synthesis">
+                                    Synthèse
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" style="font-weight:bold" id="pills-boutik-tab"
+                                        data-bs-toggle="pill" data-bs-target="#pills-boutik" type="button"
+                                        role="tab" aria-controls="pills-boutik" aria-selected="false"
+                                        data-translate="admin.shop">
+                                    Boutique
+                                </button>
+                            </li>
+                        </ul>
+                        <div class="tab-content" id="pills-tabContent">
+                            <!-- TAB SUPERVISEUR -->
+                            <div class="tab-pane fade" id="superviseur-home" role="tabpanel" aria-labelledby="superviseur-home-tab">
+                                <div class="row" style="padding-bottom:10px;">
+                                    <div class="col-md-12">
+                                        <div class="float-left">
+                                            <h5><strong style="font-size:21px;" data-translate="admin.listsupervisor">Liste superviseur(s)</strong></h5>
+                                        </div>
+                                        <div class="float-right">
+                                            <button class="btn btn-success popup_add_partenaire"
+                                                    style="font-size:16px;font-weight:600;" id="AjoutSuperviseur"
+                                                    onclick="AddPartenaire()">
+                                                <i class="fa fa-plus"></i><span data-translate="button.add">Ajouter</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row justify-content-center" style="text-align:center">
+                                    <div class="col-md-12">
+                                        <div class="alert_Param hide">
+                                            <span class="fas fa-exclamation-circle"></span>
+                                            <span class="result_Param"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <table id="tabSuperviseur" class="tabData" style="width:100%">
+                                            <thead>
+                                                <tr>
+                                                    <th hidden>id</th>
+                                                    <th data-translate="table.fullname">Nom complet</th>
+                                                    <th data-translate="table.phone">Téléphone</th>
+                                                    <th data-translate="table.address">Adresse</th>
+                                                    <th data-translate="table.email">Email</th>
+                                                    <th hidden>pass</th>
+                                                    <th hidden>statut</th>
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB VENDEUR -->
+                            <div class="tab-pane fade" id="vendeur-profile" role="tabpanel" aria-labelledby="vendeur-profile-tab">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="float-left">
+                                            <h5><strong style="font-size:21px;" data-translate="admin.listseller">Liste Vendeur(s)</strong></h5>
+                                        </div>
+                                        <div class="float-right">
+                                            <button class="btn btn-success popup_add_partenaire"
+                                                    style="font-size:16px;font-weight:600;" id="AjoutSuperviseur"
+                                                    onclick="AddPartenaire()">
+                                                <i class="fa fa-plus"></i><span data-translate="button.add">Ajouter</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <table id="tabVendeur" class="tabData" style="width:100%">
+                                            <thead>
+                                                <tr>
+                                                    <th hidden>id</th>
+                                                    <th data-translate="table.fullname">Nom complet</th>
+                                                    <th data-translate="table.phone">Téléphone</th>
+                                                    <th data-translate="table.address">Adresse</th>
+                                                    <th data-translate="table.email">Email</th>
+                                                    <th hidden>pass</th>
+                                                    <th hidden>statut</th>
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB PARTENAIRE -->
+                            <div class="tab-pane fade show active" id="pills-partenaire" role="tabpanel" aria-labelledby="pills-partenaire-tab">
+                                <div class="row" style="padding-bottom:10px;">
+                                    <div class="col-md-12">
+                                        <div class="float-left">
+                                            <h5><strong style="font-size:21px;" data-translate="admin.listpartner">Liste Partenaire(s)</strong></h5>
+                                        </div>
+                                        <div class="float-right">
+                                            <button class="btn btn-success popup_add_partenaire"
+                                                    style="font-size:16px;font-weight:600;" id="AjoutPartenaire"
+                                                    onclick="AddPartenaire()">
+                                                <i class="fa fa-plus"></i><span data-translate="button.add">Ajouter</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row justify-content-center" style="text-align:center">
+                                    <div class="col-md-12">
+                                        <div class="alert_Param hide">
+                                            <span class="fas fa-exclamation-circle"></span>
+                                            <span class="result_Param"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <table class="tabData" style="width:100%" id="tabPartenaire">
+                                            <thead>
+                                                <tr>
+                                                    <th hidden>id</th>
+                                                    <th data-translate="table.fullname">Nom complet</th>
+                                                    <th data-translate="table.phone">Téléphone</th>
+                                                    <th data-translate="table.address">Adresse</th>
+                                                    <th data-translate="table.email">Email</th>
+                                                    <th hidden>passe</th>
+                                                    <th hidden>statut</th>
+                                                    <th width="2%" data-translate="admin.state">Etat</th>
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB MODULE -->
+                            <div class="tab-pane fade" id="pills-module" role="tabpanel" aria-labelledby="pills-module-tab">
+                                <h5><strong style="font-size:21px;" data-translate="admin.listmodule">Liste Module(s)</strong></h5>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <table class="tabData" style="width:100%" id="tabModule">
+                                            <thead>
+                                                <tr>
+                                                    <th hidden>id</th>
+                                                    <th data-translate="admin.designation">Désignation</th>
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB SYNTHESE -->
+                            <div class="tab-pane fade" id="pills-synthese" role="tabpanel" aria-labelledby="pills-synthese-tab">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <h1 data-translate="admin.synthesis">Synthèse</h1>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB BOUTIQUE -->
+                            <div class="tab-pane fade" id="pills-boutik" role="tabpanel" aria-labelledby="pills-boutik-tab">
+                                <h5><strong style="font-size:21px;" data-translate="admin.listshop">Liste Boutique(s)</strong></h5>
+                                <div class="row">
+                                    <div class="col-md-12" style="max-height: 600px; overflow-y: auto;overflow-x:auto">
+                                        <table class="tabData" style="width:100%" id="tabBoutique">
+                                            <thead class="sticky-top bg-white">
+                                                <tr>
+                                                    <th hidden rowspan="2">id</th>
+                                                    <th rowspan="2" data-translate="admin.partner">Partenaire</th>
+                                                    <th rowspan="2" data-translate="admin.designation">Désignation</th>
+                                                    <th rowspan="2" data-translate="table.address">Adresse</th>
+                                                    <th colspan="2" data-translate="table.date">Date</th>
+                                                    <th rowspan="2" width="4%"></th>
+                                                </tr>
+                                                <tr>
+                                                    <th data-translate="admin.startdate">Début</th>
+                                                    <th data-translate="admin.enddate">Fin</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        break;
+
+                    case 4:
+                        <div class="row">
+                            <div class="col-md-12">
+                                <button class="btn btn-success popup_add_partenaire"
+                                        style="font-size:16px;font-weight:600;" id="AjoutSuperviseur"
+                                        onclick="AddPartenaire()">
+                                    <i class="fa fa-plus"></i><span data-translate="button.add">Ajouter</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="float-left">
+                                    <h5><strong style="font-size:21px;" data-translate="admin.listpartner">Liste Partenaire(s)</strong></h5>
+                                </div>
+                                <div class="float-right">
+                                    <strong style="border:1px solid #000;padding:10px">
+                                        <span id="total-gain"></span>
+                                        <button onclick="detailDepense(@idAUt)" class="btn btn-sm btn-dark">
+                                            <i class="fa fa-circle-info"></i>
+                                        </button>
+                                    </strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <table class="tabData" style="width:100%" id="tabPartenaire">
+                                    <thead>
+                                        <tr>
+                                            <th hidden>id</th>
+                                            <th data-translate="table.fullname">Nom complet</th>
+                                            <th data-translate="table.phone">Téléphone</th>
+                                            <th data-translate="table.address">Adresse</th>
+                                            <th data-translate="table.email">Email</th>
+                                            <th hidden>passe</th>
+                                            <th hidden>statut</th>
+                                            <th data-translate="admin.state">Etat</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        break;
+
+                    case 6:
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="float-right">
+                                    <strong style="border:1px solid #000;padding:10px">
+                                        <span id="total-gain"></span>
+                                        <button onclick="detailDepense(@idAUt)" class="btn btn-sm btn-dark">
+                                            <i class="fa fa-circle-info"></i>
+                                        </button>
+                                    </strong>
+                                </div>
+                            </div>
+                        </div>
+                        <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" style="font-weight:bold" id="pills-partenaire-tab"
+                                        data-bs-toggle="pill" data-bs-target="#pills-partenaire" type="button"
+                                        role="tab" aria-controls="pills-partenaire" aria-selected="false"
+                                        data-translate="admin.partner">
+                                    Partenaire(s)
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" style="font-weight:bold" id="vendeur-profile-tab"
+                                        data-bs-toggle="pill" data-bs-target="#vendeur-profile" type="button"
+                                        role="tab" aria-controls="vendeur-profile" aria-selected="false"
+                                        data-translate="admin.seller">
+                                    Vendeur(s)
+                                </button>
+                            </li>
+                        </ul>
+                        <div class="tab-content" id="pills-tabContent">
+                            <div class="tab-pane fade show active" id="pills-partenaire" role="tabpanel" aria-labelledby="pills-partenaire-tab">
+                                <div class="row" style="padding-bottom:10px;">
+                                    <div class="col-md-12">
+                                        <div class="float-right">
+                                            <button class="btn btn-success popup_add_partenaire"
+                                                    style="font-size:16px;font-weight:600;" id="AjoutPartenaire"
+                                                    onclick="AddPartenaire()">
+                                                <i class="fa fa-plus"></i><span data-translate="button.add">Ajouter</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="float-left">
+                                            <h5><strong style="font-size:21px;" data-translate="admin.listpartner">Liste Partenaire(s)</strong></h5>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row justify-content-center" style="text-align:center">
+                                    <div class="col-md-12">
+                                        <div class="alert_Param hide">
+                                            <span class="fas fa-exclamation-circle"></span>
+                                            <span class="result_Param"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-2">
+                                        <label for="listCommercial" data-translate="admin.commercial">Commercial</label>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <select id="listCommercial" class="input_focus selectChoix" style="width:100%">
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <table class="tabData" style="width:100%" id="tabPartenaire">
+                                            <thead>
+                                                <tr>
+                                                    <th hidden>id</th>
+                                                    <th data-translate="table.fullname">Nom complet</th>
+                                                    <th data-translate="table.phone">Téléphone</th>
+                                                    <th data-translate="table.address">Adresse</th>
+                                                    <th data-translate="table.email">Email</th>
+                                                    <th hidden>passe</th>
+                                                    <th hidden>statut</th>
+                                                    <th data-translate="admin.state">Etat</th>
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="vendeur-profile" role="tabpanel" aria-labelledby="vendeur-profile-tab">
+                                <div class="row" style="padding-bottom:15px">
+                                    <div class="col-md-12">
+                                        <div class="float-left">
+                                            <h5><strong style="font-size:21px;" data-translate="admin.listseller">Liste Vendeur(s)</strong></h5>
+                                        </div>
+                                        <div class="float-right">
+                                            <button class="btn btn-success popup_add_partenaire"
+                                                    style="font-size:16px;font-weight:600;" id="AjoutSuperviseur"
+                                                    onclick="AddPartenaire()">
+                                                <i class="fa fa-plus"></i><span data-translate="button.add">Ajouter</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <table id="tabVendeur" class="tabData" style="width:100%">
+                                            <thead>
+                                                <tr>
+                                                    <th hidden>id</th>
+                                                    <th data-translate="table.fullname">Nom complet</th>
+                                                    <th data-translate="table.phone">Téléphone</th>
+                                                    <th data-translate="table.address">Adresse</th>
+                                                    <th data-translate="table.email">Email</th>
+                                                    <th hidden>pass</th>
+                                                    <th hidden>statut</th>
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        break;
+                }
+            </div>
+        </div>
+
+        <!-- MODAL SIMULATION ADMIN -->
+        <div class="modal fade" id="modalSmartAdmin" tabindex="-1" aria-hidden="true" style="z-index: 3000; background: rgba(0,0,0,0.85);">
+            <div class="modal-dialog modal-lg modal-fullscreen">
+                <div class="modal-content" style="height: 100vh;width:100%;">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title" data-translate="admin.simulation">Simulation de l'utilisateur</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    <div class="modal-body p-0">
+                        <iframe id="iframeSmartAdmin" style="width: 100%; height: 100%; border: none;"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL GESTION PARTENAIRE/VENDEUR -->
+        <div id="fullscreen_popupPartVendeur" style="display:none;overflow-y:hidden">
+            <div class="row justify-content-center" style="text-align:center">
+                <div class="col-md-11" style="background-color:#d2c8c8;margin-top:6%">
+                    <div class="row" style="padding:15px">
+                        <div class="col-md-12">
+                            <div class="float-left">
+                                <strong id="titleVendeurGestion"></strong>
+                            </div>
+                            <div class="float-right">
+                                <button class="btn btn-sm btn-danger" onclick="closePartVendeur()">
+                                    &times;<span data-translate="button.close">Fermer</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12" style="max-height: 400px; overflow-y: auto">
+                            <table class="tabData" style="width:100%" id="tabPartenaireVendeur">
+                                <thead class="sticky-top bg-white">
+                                    <tr>
+                                        <th hidden>id</th>
+                                        <th data-translate="table.fullname">Nom complet</th>
+                                        <th data-translate="table.phone">Téléphone</th>
+                                        <th data-translate="table.address">Adresse</th>
+                                        <th data-translate="table.email">Email</th>
+                                        <th hidden>passe</th>
+                                        <th hidden>statut</th>
+                                        <th width="2%" data-translate="admin.state">Etat</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL AJOUT/EDITION PARTENAIRE -->
+        <div id="fullscreen_popup" style="display:none;overflow-y:hidden">
+            <div class="row justify-content-center" style="text-align:center">
+                <div class="col-md-8" style="background-color:#d2c8c8;margin-top:6%">
+                    <div id="fournisseur">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <input type="hidden" name="idPartEdit" value="" id="idPartEdit" />
+                            </div>
+                        </div>
+                        <div class="row justify-content-start" style="text-align:left">
+                            <div class="col-md-12">
+                                <h5 id="titleAddPart"></h5>
+                            </div>
+                        </div>
+                        <div class="row justify-content-center" style="text-align:center">
+                            <div class="col-md-12">
+                                <div class="alert_Param hide">
+                                    <span class="fas fa-exclamation-circle"></span>
+                                    <span class="result_Param"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="nom_complet_responsable">
+                                    <span data-translate="table.fullname">Nom complet</span>
+                                    <span style="color:red;font-weight:600;font-size:20px;">*</span>
+                                </label>
+                                <input type="text" name="name" value="" id="nom_complet_responsable" class="input_focus" style="text-align:left" />
+                                <span class="erreur"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="telephone_responsable">
+                                    <span data-translate="table.phone">Téléphone</span> (<span data-translate="admin.identifier">Identifiant</span>)
+                                    <span style="color:red;font-weight:600;font-size:20px;">*</span>
+                                </label>
+                                <input type="number" name="name" value="" id="telephone_responsable" class="input_focus" />
+                                <span class="erreur"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="password_responsable" class="form__label">
+                                    <span data-translate="admin.password">Mot de passe</span>
+                                    <span style="color:red;font-weight:600;font-size:20px;">*</span>
+                                    <i class="fa fa-eye showpwd" id="toggle_password"></i>
+                                </label>
+                                <input type="password" name="name" value="" id="password_responsable" class="input_focus" placeholder=" " />
+                                <span class="erreur"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="confirm_password_responsable" class="form__label">
+                                    <span data-translate="admin.confirmpassword">Confirmer mot de passe</span>
+                                    <span style="color:red;font-weight:600;font-size:20px;">*</span>
+                                </label>
+                                <input type="password" name="name" value="" id="confirm_password_responsable" class="input_focus" placeholder=" " />
+                                <span class="erreur"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6" style="display:none">
+                                <label for="login_responsable">
+                                    <strong style="font-weight:800;" data-translate="admin.identifier">Identifiant :</strong>
+                                </label>
+                                <input type="text" name="name" value="" id="login_responsable" class="input_focus" disabled="disabled" />
+                                <span class="erreur"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="adresse_responsable">
+                                    <span data-translate="table.address">Adresse</span>
+                                    <span style="color:red;font-weight:600;font-size:20px;">*</span>
+                                </label>
+                                <input type="text" name="name" value="" id="adresse_responsable" class="input_focus" />
+                                <span class="erreur"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="email_responsable">
+                                    <span data-translate="table.email">Email</span>
+                                    <span style="color:transparent;font-weight:600;font-size:20px;">*</span>
+                                    <i class="fas fa-check-circle" id="fa_check_circle" style="color:green;display:none;"></i>
+                                    <i class="fas fa-times-circle" id="fa_times_circle" style="color:red;display:none;"></i>
+                                </label>
+                                <input type="email" name="email" value="" id="email_responsable" class="input_focus" placeholder="Entrer Email" onkeydown="validation()" />
+                                <span class="erreur"></span>
+                            </div>
+                        </div>
+
+                        <div class="row" hidden>
+                            <div class="col-md-12">
+                                <label for="observation_user">
+                                    <span data-translate="admin.observation">Observation</span>
+                                    <span style="color:red;font-weight:600;font-size:20px;">*</span>
+                                </label>
+                                <select class="input_focus" id="observation_user">
+                                    <option value="0" data-translate="admin.chooseobservation">Choisir Observation</option>
+                                    <option value="Intéressé" data-translate="admin.interested">Intéressé</option>
+                                    <option value="pas Intéressé" data-translate="admin.notinterested">pas Intéressé</option>
+                                </select>
+                                <span class="erreur"></span>
+                            </div>
+                        </div>
+                    </div><br />
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="float-right">
+                                <span style="color:red;font-weight:600;font-size:18px;">*</span>&nbsp;
+                                <u style="font-size:15px;" data-translate="admin.requiredfields">Les champs qui sont obligatoires</u>
+                            </div>
+                        </div>
+                    </div><br />
+                    <div class="row justify-content-center" style="text-align:center;padding-bottom:10px">
+                        <div class="col-md-12">
+                            <button class="btn btn-sm btn-success" id="addPart" onclick="addPart()">
+                                <span data-translate="button.save">Enregistrer</span>
+                            </button>
+                            <button class="btn btn-sm btn-danger" id="fermerPart">
+                                <span data-translate="button.close">Fermer</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL DETAIL GAINS -->
+        <div id="gainModal" class="fullscreen-modal">
+            <div class="modal-container">
+                <div class="modal-header">
+                    <h2 class="modal-title">
+                        <i class="fas fa-box"></i>
+                        <span data-translate="admin.gains">Gestion des gains</span>
+                    </h2>
+                    <button class="modal-close" onclick="closeModal('gainModal')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-section">
+                        <div class="row justify-content-center" style="text-align:center">
+                            <div class="col-md-2">
+                                <label for="moisAnnee" data-translate="admin.period">Période :</label>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="month" id="moisAnnee" name="moisAnnee" lang="fr" class="input_focus" />
+                            </div>
+                        </div>
+                        <div class="row justify-content-center" style="text-align:center">
+                            <div class="col-md-3">
+                                <button class="btn btn-sm btn-primary" id="filterGain" onclick="filterGain()">
+                                    <span data-translate="button.filter">Filtrer</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="float-left">
+                                    <h5>
+                                        <i class="fas fa-list"></i>
+                                        <span data-translate="admin.gainslist">Liste des gains</span>: <u id="periodeGain"></u>
+                                    </h5>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12 table-responsive" id="conteneurDetailGain" style="max-height: 300px; overflow-y: auto;-webkit-overflow-scrolling:touch">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="overlay" class="overlay"></div>
+
+        <!-- MODAL BOUTIQUE -->
+        <div id="BoutiqueModal" class="fullscreen-modal" style="display:none">
+            <input type="hidden" name="idBt" value="" id="idBt" />
+            <div class="modal-container" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="modal-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <h2 class="modal-title">
+                        <span id="namePartenaire"></span>
+                        <button class="btn" onclick="reloadBoutique()" title="Actualiser">
+                            <i style="font-size:25px" class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </h2>
+                    <button class="modal-close" onclick="closeModal('BoutiqueModal')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div class="restaurants-grid" id="containerBoutique">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL COMPTE USER -->
+        <div id="CompteUserModal" class="fullscreen-modal" style="display:none;z-index:1500">
+            <input type="hidden" name="idUserVue" value="" id="idUserVue" />
+            <div class="modal-container">
+                <div class="modal-body">
+                    <div class="alert alert-warning d-flex justify-content-between align-items-center">
+                        <div>
+                            <span style="font-weight:bold">⚠️ <span data-translate="admin.simulationmode">Mode simulation activé</span> :</span>
+                            <span data-translate="admin.viewingaccount">Vous visualisez actuellement le compte de</span>
+                            <span style="color:#fff;font-weight:bold" id="nomSimuleCpte"></span>
+                        </div>
+                        <button type="button" onclick="closeModal('CompteUserModal')" class="btn btn-sm btn-outline-danger">
+                            🔙 <span data-translate="admin.backtoadmin">Revenir à mon espace admin</span>
+                        </button>
+                    </div>
+                    <ul class="nav nav-pills mb-3" id="pills-tabPartUse" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="pills-Partenaire-tab" data-bs-toggle="pill"
+                                    data-bs-target="#pills-Partenaire" type="button" role="tab"
+                                    aria-controls="pills-Partenaire" aria-selected="true"
+                                    data-translate="admin.partner">
+                                Partenaire
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="pills-Vendeur-tab" data-bs-toggle="pill"
+                                    data-bs-target="#pills-Vendeur" type="button" role="tab"
+                                    aria-controls="pills-Vendeur" aria-selected="false"
+                                    data-translate="admin.seller">
+                                Vendeurs
+                            </button>
+                        </li>
+                    </ul>
+                    <div class="tab-content" id="pills-tabContent">
+                        <div class="tab-pane fade show active" id="pills-Partenaire" role="tabpanel" aria-labelledby="pills-Partenaire-tab">
+                            <div class="row">
+                                <div class="col-md-2">
+                                    <label for="listCommercialSimul" data-translate="admin.commercial">Commercial</label>
+                                </div>
+                                <div class="col-md-4">
+                                    <select id="listCommercialSimul" class="input_focus selectChoix" style="width:100%">
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <table class="tabData" style="width:100%" id="tabPartenaireSimul">
+                                        <thead>
+                                            <tr>
+                                                <th hidden>id</th>
+                                                <th data-translate="table.fullname">Nom complet</th>
+                                                <th data-translate="table.phone">Téléphone</th>
+                                                <th data-translate="table.address">Adresse</th>
+                                                <th data-translate="table.email">Email</th>
+                                                <th hidden>passe</th>
+                                                <th hidden>statut</th>
+                                                <th data-translate="admin.state">Etat</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-pane fade" id="pills-Vendeur" role="tabpanel" aria-labelledby="pills-Vendeur-tab">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <table class="tabData" style="width:100%" id="tabCommercialSimul">
+                                        <thead>
+                                            <tr>
+                                                <th hidden>id</th>
+                                                <th data-translate="table.fullname">Nom complet</th>
+                                                <th data-translate="table.phone">Téléphone</th>
+                                                <th data-translate="table.address">Adresse</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL HISTORIE BOUTIQUE -->
+        <div class="iframe-modal" id="editIframeHistorie" style="width:700px;margin-top:6%">
+            <div class="row">
+                <div class="col-md-12">
+                    <input type="hidden" name="idBHistorie" value="" id="idBHistorie" />
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="float-left">
+                                <h5>
+                                    <i class="fas fa-address-book"></i>
+                                    <span data-translate="admin.history">Historie</span>
+                                </h5>
+                            </div>
+                            <div class="float-right">
+                                <button class="btn btn-sm btn-danger" id="FermerCategorie" onclick="FermerHistorieDet()">
+                                    &times;<span data-translate="button.close">Fermer</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12" style="max-height: 250px; overflow-y: auto">
+                            <table id="HistorieBoutikTable" class="tabData" style="width:100%">
+                                <thead class="sticky-top bg-white">
+                                    <tr>
+                                        <th data-translate="table.date">Date</th>
+                                        <th data-translate="admin.state">Etat</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL LISTE EMPLOYES -->
+        <div class="iframe-modal" id="editIframeListEmploye" style="width:700px;margin-top:6%">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="float-left">
+                                <h5>
+                                    <i class="fas fa-address-book"></i>
+                                    <span data-translate="admin.employeelist">Liste employé</span>
+                                </h5>
+                            </div>
+                            <div class="float-right">
+                                <button class="btn btn-sm btn-danger" id="FermerListerEmpl" onclick="FermerListerEmpl()">
+                                    &times;<span data-translate="button.close">Fermer</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row justify-content-center" style="text-align:center">
+                        <div class="col-md-12">
+                            <div class="alert_Param hide">
+                                <span class="fas fa-exclamation-circle"></span>
+                                <span class="result_Param"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12" style="width:100%;overflow-y:auto">
+                            <table id="EmployeBoutikTable" class="tabData" style="width:100%">
+                                <thead class="sticky-top bg-white">
+                                    <tr>
+                                        <th hidden>ID</th>
+                                        <th data-translate="table.fullname">Nom complet</th>
+                                        <th data-translate="table.phone">Téléphone</th>
+                                        <th data-translate="table.address">Adresse</th>
+                                        <th data-translate="table.email">Email</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL RENOUVELLEMENT -->
+        <div id="RenewPartModal" class="iframe-modal" style="width:500px">
+            <div class="row" style="border-bottom:1px solid rgba(255, 255, 255, 0.3)">
+                <div class="col-md-12">
+                    <h5 id="titleRenew"></h5>
+                </div>
+            </div><hr />
+            <div class="row justify-content-center" style="text-align:center">
+                <div class="col-md-12">
+                    <div class="alert_Param hide">
+                        <span class="fas fa-exclamation-circle"></span>
+                        <span class="result_Param"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="iframe-content">
+                <input type="hidden" id="RenewPartId">
+                <hr />
+                <div class="row justify-content-center" style="padding-bottom:10px;text-align:center">
+                    <div class="col-md-8">
+                        <input type="text" name="montantRenew" value="0" id="montantRenew" class="input_focus" />
+                        <span class="erreur"></span>
+                    </div>
+                </div>
+                <div class="row justify-content-center" style="text-align:center">
+                    <div class="col-md-6">
+                        <strong id="dureeRenew">0</strong>
+                    </div>
+                </div>
+                <div class="row justify-content-end" style="text-align:right">
+                    <div class="col-md-12">
+                        <button onclick="confirmRenewPart()" id="ouiRenewPart" class="btn btn-success">
+                            <span data-translate="admin.renew">Renouveler</span>
+                        </button>
+                        <button onclick="fermerRenewPartIframe()" id="nonSupPart" class="btn btn-secondary">
+                            <span data-translate="button.no">Non</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL SUPPRESSION PARTENAIRE -->
+        <div id="deletePartModal" class="iframe-modal" style="width:500px">
+            <div class="row" style="border-bottom:1px solid rgba(255, 255, 255, 0.3)">
+                <div class="col-md-12">
+                    <h5 data-translate="admin.deletepartner">Suppression Partenaire</h5>
+                </div>
+            </div><hr />
+            <div class="row justify-content-center" style="text-align:center">
+                <div class="col-md-12">
+                    <div class="alert_Param hide">
+                        <span class="fas fa-exclamation-circle"></span>
+                        <span class="result_Param"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="iframe-content">
+                <input type="hidden" id="deletePartId">
+                <p id="deleteProdMsgPart"></p><br />
+                <span id="bloquerSupPart" style="color:red"></span>
+                <hr />
+                <div class="row justify-content-end" style="text-align:right">
+                    <div class="col-md-12">
+                        <button onclick="confirmDeletePart()" id="ouiSupPart" class="btn btn-danger">
+                            <span data-translate="button.yes">Oui</span>
+                        </button>
+                        <button onclick="fermerSupPartIframe()" id="nonSupPart" class="btn btn-secondary">
+                            <span data-translate="button.no">Non</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL CONFIRMATION SUPPRESSION BOUTIQUE -->
+        <div class="modal-delete-confirm" id="modalDeleteConfirm">
+            <div class="modal-delete-content">
+                <div class="modal-delete-header">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h4 data-translate="delete.title">Confirmation de suppression</h4>
+                </div>
+
+                <div class="modal-delete-body">
+                    <div class="delete-store-info">
+                        <h5 id="deleteStoreName"></h5>
+                        <p id="deleteStoreAddress"></p>
+                    </div>
+
+                    <div class="delete-warning" id="deleteWarningStep1">
+                        <p data-translate="delete.warning1">
+                            Êtes-vous sûr de vouloir supprimer cette boutique ?
+                        </p>
+                    </div>
+
+                    <div class="delete-warning danger" id="deleteWarningStep2" style="display: none;">
+                        <p data-translate="delete.warning2">
+                            ⚠️ Cette opération est irréversible et toutes vos données seront supprimées définitivement sans possibilité de les retrouver !
+                        </p>
+                    </div>
+                </div>
+
+                <div class="modal-delete-footer">
+                    <button class="btn-delete-cancel" onclick="closeDeleteModal()">
+                        <i class="fas fa-times me-2"></i>
+                        <span data-translate="delete.cancel">Annuler</span>
+                    </button>
+                    <button class="btn-delete-confirm" id="btnConfirmDelete">
+                        <i class="fas fa-check me-2"></i>
+                        <span data-translate="delete.confirm">Oui, supprimer</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    @section scripts {
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+        <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+        <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+        <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+        <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+        @*<script src="~/js/popup_facture.js"></script>*@
+        <script src="~/js/activite/administration.js"></script>
+        <script>
+            // Traductions pour la page
+            const pageTranslations = {
+                fr: {
+                    // ... traductions existantes ...
+
+                    // Ajouts pour la page admin
+                    "admin.supervisor": "Superviseur(s)",
+                    "admin.seller": "Vendeur(s)",
+                    "admin.partner": "Partenaire(s)",
+                    "admin.module": "Module(s)",
+                    "admin.synthesis": "Synthèse",
+                    "admin.shop": "Boutique",
+                    "admin.listsupervisor": "Liste superviseur(s)",
+                    "admin.addsupervisor": "Ajouter un Superviseur",
+                    "admin.listseller": "Liste Vendeur(s)",
+                    "admin.listpartner": "Liste Partenaire(s)",
+                    "admin.addpartner": "Ajouter un partenaire",
+                    "admin.listmodule": "Liste Module(s)",
+                    "admin.listshop": "Liste Boutique(s)",
+                    "admin.state": "Etat",
+                    "admin.designation": "Désignation",
+                    "admin.startdate": "Début",
+                    "admin.enddate": "Fin",
+                    "admin.simulation": "Simulation de l'utilisateur",
+                    "admin.password": "Mot de passe",
+                    "admin.confirmpassword": "Confirmer mot de passe",
+                    "admin.identifier": "Identifiant",
+                    "admin.observation": "Observation",
+                    "admin.chooseobservation": "Choisir Observation",
+                    "admin.interested": "Intéressé",
+                    "admin.notinterested": "pas Intéressé",
+                    "admin.requiredfields": "Les champs qui sont obligatoires",
+                    "admin.gains": "Gestion des gains",
+                    "admin.period": "Période",
+                    "admin.gainslist": "Liste des gains",
+                    "admin.refresh": "Actualiser",
+                    "admin.simulationmode": "Mode simulation activé",
+                    "admin.viewingaccount": "Vous visualisez actuellement le compte de",
+                    "admin.backtoadmin": "Revenir à mon espace admin",
+                    "admin.commercial": "Commercial",
+                    "admin.history": "Historie",
+                    "admin.employeelist": "Liste employé",
+                    "admin.deletepartner": "Suppression Partenaire",
+                    "admin.renew": "Renouveler",
+                    "admin.expiresin": "Expire dans",
+                    "admin.days": "jour(s)",
+                    // === TABLEAUX ===
+                    "table.barcode": "Code-barre",
+                    "table.reference": "Référence",
+                    "table.productname": "Nom du Produit",
+                    "table.sellingprice": "Prix de vente",
+                    "table.categoryProd": "Visibilité boutique",
+                    "table.weight": "Poids",
+                    "table.position": "Position",
+                    "table.quantitysold": "Quantité vendue",
+                    "table.totalamount": "Montant total",
+                    "table.margin": "Marge",
+                    "table.fullname": "Nom complet",
+                    "table.phone": "Téléphone",
+                    "table.address": "Adresse",
+                    "table.dateadded": "Date d'ajout",
+                    "table.email": "E-mail",
+                    "table.customername": "Nom du Client",
+                    "table.suppliername": "Nom du Fournisseur",
+                    "table.amountpaid": "Montant payé",
+                    "table.remainingamount": "Montant restant",
+                    "table.invoiceno": "N° Facture",
+                    "table.customer": "Client",
+                    "table.phonenumber": "N° Téléphone",
+                    "table.amount": "Montant",
+                    "table.date": "Date",
+                    "table.ref": "Réf.",
+                    "table.article": "Article",
+                    "table.pu": "PU",
+                    "table.qty": "Qté",
+                    "table.subtotal": "Sous-total",
+                    "table.purchaseprice": "Prix d'achat",
+                    "table.saleprice": "Prix de vente",
+                    "table.qtyinstock": "Qté en stock",
+                    "table.totalincome": "Revenu total",
+                    "table.cumulative": "Cumulatif",
+                    "table.category": "Catégorie",
+                    "table.nature": "Nature",
+                    "table.addedby": "ajouté par",
+                    "table.payment": "Paiement",
+                    "table.remaining": "Restant",
+                    "table.unitprice": "Prix unitaire",
+                    "table.description": "Description",
+                    "table.bill": "Facture",
+                    "table.profitsales": "Bénéfice Ventes",
+                    "table.state": "État",
+                    "table.total": "Total",
+                    "table.paid": "payé",
+                    "table.wording": "libellé",
+                },
+                en: {
+                    // ... traductions existantes ...
+                    // === TABLES ===
+                    "table.barcode": "Barcode",
+                    "table.reference": "Reference",
+                    "table.productname": "Product Name",
+                    "table.sellingprice": "Selling price",
+                    "table.categoryProd": "Store visibility",
+                    "table.weight": "Weight",
+                    "table.position": "Position",
+                    "table.quantitysold": "Quantity sold",
+                    "table.totalamount": "Total amount",
+                    "table.margin": "Margin",
+                    "table.fullname": "Full Name",
+                    "table.phone": "Phone",
+                    "table.address": "Address",
+                    "table.dateadded": "Date added",
+                    "table.email": "E-mail",
+                    "table.customername": "Customer Name",
+                    "table.suppliername": "Supplier Name",
+                    "table.amountpaid": "Amount paid",
+                    "table.remainingamount": "Remaining amount",
+                    "table.invoiceno": "Invoice No.",
+                    "table.customer": "Customer",
+                    "table.phonenumber": "Phone Number",
+                    "table.amount": "Amount",
+                    "table.date": "Date",
+                    "table.ref": "Ref.",
+                    "table.article": "Article",
+                    "table.pu": "UP",
+                    "table.qty": "Qty",
+                    "table.subtotal": "Subtotal",
+                    "table.purchaseprice": "Purchase Price",
+                    "table.saleprice": "Sale Price",
+                    "table.qtyinstock": "Qty in stock",
+                    "table.totalincome": "Total Income",
+                    "table.cumulative": "Cumulative",
+                    "table.category": "Category",
+                    "table.nature": "Nature",
+                    "table.addedby": "added by",
+                    "table.payment": "Payment",
+                    "table.remaining": "Remaining",
+                    "table.unitprice": "Unit Price",
+                    "table.description": "Description",
+                    "table.bill": "Bill",
+                    "table.profitsales": "Profit Sales",
+                    "table.state": "State",
+                    "table.total": "Total",
+                    "table.paid": "paid",
+                    "table.wording": "wording",
+                    "admin.supervisor": "Supervisor(s)",
+                    "admin.seller": "Seller(s)",
+                    "admin.partner": "Partner(s)",
+                    "admin.module": "Module(s)",
+                    "admin.synthesis": "Synthesis",
+                    "admin.shop": "Shop",
+                    "admin.listsupervisor": "Supervisor list",
+                    "admin.addsupervisor": "Add Supervisor",
+                    "admin.listseller": "Seller list",
+                    "admin.listpartner": "Partner list",
+                    "admin.addpartner": "Add partner",
+                    "admin.listmodule": "Module list",
+                    "admin.listshop": "Shop list",
+                    "admin.state": "State",
+                    "admin.designation": "Designation",
+                    "admin.startdate": "Start",
+                    "admin.enddate": "End",
+                    "admin.simulation": "User simulation",
+                    "admin.password": "Password",
+                    "admin.confirmpassword": "Confirm password",
+                    "admin.identifier": "Identifier",
+                    "admin.observation": "Observation",
+                    "admin.chooseobservation": "Choose Observation",
+                    "admin.interested": "Interested",
+                    "admin.notinterested": "Not interested",
+                    "admin.requiredfields": "Required fields",
+                    "admin.gains": "Gains Management",
+                    "admin.period": "Period",
+                    "admin.gainslist": "Gains list",
+                    "admin.refresh": "Refresh",
+                    "admin.simulationmode": "Simulation mode activated",
+                    "admin.viewingaccount": "You are currently viewing the account of",
+                    "admin.backtoadmin": "Back to my admin area",
+                    "admin.commercial": "Sales rep",
+                    "admin.history": "History",
+                    "admin.employeelist": "Employee list",
+                    "admin.deletepartner": "Delete Partner",
+                    "admin.renew": "Renew",
+                    "admin.expiresin": "Expires in",
+                    "admin.days": "day(s)",
+                },
+                ar: {
+                    // ... traductions existantes ...
+                    // === TABLES ===
+                    "table.barcode": "الباركود",
+                    "table.reference": "المرجع",
+                    "table.productname": "اسم المنتج",
+                    "table.sellingprice": "سعر البيع",
+                    "table.categoryProd": "إمكانية رؤية المتجر",
+                    "table.weight": "الوزن",
+                    "table.position": "الموقع",
+                    "table.quantitysold": "الكمية المباعة",
+                    "table.totalamount": "المبلغ الإجمالي",
+                    "table.margin": "الهامش",
+                    "table.fullname": "الاسم الكامل",
+                    "table.phone": "الهاتف",
+                    "table.address": "العنوان",
+                    "table.dateadded": "تاريخ الإضافة",
+                    "table.email": "البريد الإلكتروني",
+                    "table.customername": "اسم العميل",
+                    "table.suppliername": "اسم المورد",
+                    "table.amountpaid": "المبلغ المدفوع",
+                    "table.remainingamount": "المبلغ المتبقي",
+                    "table.invoiceno": "رقم الفاتورة",
+                    "table.customer": "العميل",
+                    "table.phonenumber": "رقم الهاتف",
+                    "table.amount": "المبلغ",
+                    "table.date": "التاريخ",
+                    "table.ref": "المرجع",
+                    "table.article": "المقالة",
+                    "table.pu": "س.و",
+                    "table.qty": "الكمية",
+                    "table.subtotal": "المجموع الفرعي",
+                    "table.purchaseprice": "سعر الشراء",
+                    "table.saleprice": "سعر البيع",
+                    "table.qtyinstock": "الكمية في المخزون",
+                    "table.totalincome": "الدخل الإجمالي",
+                    "table.cumulative": "تراكمي",
+                    "table.category": "الفئة",
+                    "table.nature": "الطبيعة",
+                    "table.addedby": "أضيف بواسطة",
+                    "table.payment": "الدفع",
+                    "table.remaining": "المتبقي",
+                    "table.unitprice": "سعر الوحدة",
+                    "table.description": "الوصف",
+                    "table.bill": "الفاتورة",
+                    "table.profitsales": "أرباح المبيعات",
+                    "table.state": "الحالة",
+                    "table.total": "المجموع",
+                    "table.paid": "مدفوع",
+                    "table.wording": "صياغة",
+                    "admin.supervisor": "المشرف(ون)",
+                    "admin.seller": "البائع(ون)",
+                    "admin.partner": "الشريك(اء)",
+                    "admin.module": "الوحدة(ات)",
+                    "admin.synthesis": "التوليف",
+                    "admin.shop": "المتجر",
+                    "admin.listsupervisor": "قائمة المشرفين",
+                    "admin.addsupervisor": "إضافة مشرف",
+                    "admin.listseller": "قائمة البائعين",
+                    "admin.listpartner": "قائمة الشركاء",
+                    "admin.addpartner": "إضافة شريك",
+                    "admin.listmodule": "قائمة الوحدات",
+                    "admin.listshop": "قائمة المتاجر",
+                    "admin.state": "الحالة",
+                    "admin.designation": "التسمية",
+                    "admin.startdate": "البداية",
+                    "admin.enddate": "النهاية",
+                    "admin.simulation": "محاكاة المستخدم",
+                    "admin.password": "كلمة المرور",
+                    "admin.confirmpassword": "تأكيد كلمة المرور",
+                    "admin.identifier": "المعرف",
+                    "admin.observation": "ملاحظة",
+                    "admin.chooseobservation": "اختر الملاحظة",
+                    "admin.interested": "مهتم",
+                    "admin.notinterested": "غير مهتم",
+                    "admin.requiredfields": "الحقول المطلوبة",
+                    "admin.gains": "إدارة المكاسب",
+                    "admin.period": "الفترة",
+                    "admin.gainslist": "قائمة المكاسب",
+                    "admin.refresh": "تحديث",
+                    "admin.simulationmode": "وضع المحاكاة مفعل",
+                    "admin.viewingaccount": "أنت تشاهد حاليًا حساب",
+                    "admin.backtoadmin": "العودة إلى منطقة الإدارة",
+                    "admin.commercial": "مندوب مبيعات",
+                    "admin.history": "التاريخ",
+                    "admin.employeelist": "قائمة الموظفين",
+                    "admin.deletepartner": "حذف الشريك",
+                    "admin.renew": "تجديد",
+                    "admin.expiresin": "تنتهي في",
+                    "admin.days": "يوم(أيام)",
+                }
+            };
+
+
+            // Étendre les traductions globales
+            Object.keys(pageTranslations).forEach(lang => {
+                translations[lang] = { ...translations[lang], ...pageTranslations[lang] };
+            });
+
+            // Écouter les changements de langue
+            window.addEventListener('languageChanged', (e) => {
+                translator.translatePage();
+            });
+
+            // Traduire la page au chargement
+            translator.translatePage();
+
+
+        </script>
+    }
+
+
+    <style>
+        /* Modal de confirmation de suppression */
+        .modal-delete-confirm {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 3000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+            .modal-delete-confirm.show {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+        .modal-delete-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            animation: scaleIn 0.3s ease;
+        }
+
+        @@keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-delete-header {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            padding: 20px 25px;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+            .modal-delete-header i {
+                font-size: 2rem;
+            }
+
+            .modal-delete-header h4 {
+                margin: 0;
+                font-size: 1.3rem;
+                font-weight: 600;
+            }
+
+        .modal-delete-body {
+            padding: 30px;
+        }
+
+        .delete-store-info {
+            background: #fef2f2;
+            border-left: 4px solid #ef4444;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+            .delete-store-info h5 {
+                color: #991b1b;
+                font-weight: 600;
+                margin: 0 0 5px 0;
+                font-size: 1.1rem;
+            }
+
+            .delete-store-info p {
+                color: #7f1d1d;
+                margin: 0;
+                font-size: 0.9rem;
+            }
+
+        .delete-warning {
+            background: #fff7ed;
+            border: 2px solid #fb923c;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+            .delete-warning p {
+                color: #9a3412;
+                margin: 0;
+                font-size: 0.95rem;
+                line-height: 1.5;
+            }
+
+            .delete-warning.danger {
+                background: #fee2e2;
+                border-color: #ef4444;
+            }
+
+                .delete-warning.danger p {
+                    color: #991b1b;
+                    font-weight: 600;
+                }
+
+        .modal-delete-footer {
+            padding: 20px 30px;
+            background: #f9fafb;
+            border-radius: 0 0 20px 20px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        .btn-delete-cancel {
+            background: white;
+            color: #666;
+            border: 2px solid #e5e7eb;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+            .btn-delete-cancel:hover {
+                background: #f3f4f6;
+                border-color: #d1d5db;
+            }
+
+        .btn-delete-confirm {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+            .btn-delete-confirm:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+            }
+
+            .btn-delete-confirm:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+            }
+
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+            padding: 2px 8px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+            .btn-delete:hover {
+                transform: scale(1.05);
+                box-shadow: 0 4px 12px rgba(239, 68, 68, 0.5);
+                background: #dc2626;
+            }
+
+        /* Responsive pour le modal de suppression */
+        @@media (max-width: 576px) {
+            .modal-delete-content {
+                max-width: 100%;
+                margin: 10px;
+            }
+
+            .modal-delete-header {
+                padding: 15px 20px;
+            }
+
+                .modal-delete-header h4 {
+                    font-size: 1.1rem;
+                }
+
+            .modal-delete-body {
+                padding: 20px;
+            }
+
+            .modal-delete-footer {
+                padding: 15px 20px;
+                flex-direction: column;
+            }
+
+            .btn-delete-cancel,
+            .btn-delete-confirm {
+                width: 100%;
+            }
+        }
+
+
+
+        #fullscreen_popupPartVendeur {
+            display: none;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            overflow-y: scroll;
+            overflow-x: hidden;
+            z-index: 1000;
+        }
+
+        .statut-actif {
+            background-color: #d4edda; /* Vert clair */
+            color: #155724;
+            font-weight: bold;
+        }
+
+        .statut-inactif {
+            background-color: #f8d7da; /* Rouge clair */
+            color: #721c24;
+            font-weight: bold;
+        }
+
+        body {
+            overflow-x: hidden;
+        }
+
+        .select2-container {
+            z-index: 1500 !important; /* Même niveau que Bootstrap Modal */
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+            .header h1 {
+                font-size: 2.5rem;
+                font-weight: 700;
+                margin-bottom: 10px;
+                text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            }
+
+            .header p {
+                font-size: 1.1rem;
+                opacity: 0.9;
+            }
+
+        .restaurants-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        .restaurant-card {
+            background: white;
+            border-radius: 12px;
+            padding: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            min-width: 200px;
+            width: 300px;
+        }
+
+            .restaurant-card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 12px 48px rgba(0,0,0,0.15);
+            }
+
+            .restaurant-card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 4px;
+                background: linear-gradient(90deg, #FFD700, #FFA500);
+            }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .restaurant-icon {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 18px;
+        }
+
+        .restaurant-info h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 2px;
+        }
+
+        .restaurant-info .location {
+            font-size: 0.8rem;
+            color: #718096;
+        }
+
+        .status-info {
+            background: #f7fafc;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+            .status-dot.open {
+                background: #48bb78;
+            }
+
+            .status-dot.closed {
+                background: #f56565;
+            }
+
+        .status-text {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+            .status-text.open {
+                color: #48bb78;
+            }
+
+            .status-text.closed {
+                color: #f56565;
+            }
+
+        .remaining-time {
+            font-size: 0.85rem;
+            color: #718096;
+        }
+
+        .phone {
+            font-size: 0.9rem;
+            color: #4a5568;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn_action {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2px 3px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #fff;
+            background-color: #0d6efd;
+            border: 1px solid transparent;
+            border-radius: 0.375rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            text-align: center;
+            text-decoration: none;
+            min-width: 50px;
+            height: 35px;
+        }
+
+            .btn_action:hover {
+                background-color: #0b5ed7;
+                transform: translateY(-1px);
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            }
+
+        .dashboard-container {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            justify-content: left;
+            max-width: 2000px;
+        }
+
+        .module-section {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            min-width: 550px;
+        }
+
+        .module-header {
+            background: white;
+            color: #333;
+            padding: 0.8rem 1rem;
+            border: 1px solid #333;
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-weight: 500;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .module-button {
+            background: linear-gradient(135deg, #ff7b54 0%, #ff6b35 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 0.8rem 0.6rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(255, 107, 53, 0.3);
+        }
+
+            .module-button:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(255, 107, 53, 0.4);
+            }
+
+            .module-button:active {
+                transform: translateY(0);
+                box-shadow: 0 2px 4px rgba(255, 107, 53, 0.3);
+            }
+
+        /* Tous les boutons ont la même couleur orange comme dans l'image */
+        .module-button {
+            background: #ff7b54;
+        }
+
+            .module-button:hover {
+                background: #ff6b35;
+            }
+
+        /* Responsive Design */
+        @@media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            .dashboard-container {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+
+            .module-section {
+                min-width: unset;
+                width: 100%;
+                padding: 1rem;
+            }
+
+            .module-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.8rem;
+            }
+
+            .module-button {
+                padding: 0.8rem 0.4rem;
+                font-size: 0.85rem;
+                min-height: 45px;
+            }
+
+            .module-header {
+                font-size: 0.9rem;
+                padding: 0.6rem 0.8rem;
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .module-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .module-button {
+                padding: 0.7rem 0.3rem;
+                font-size: 0.8rem;
+                min-height: 40px;
+            }
+        }
+
+        /* Animation simple d'apparition */
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .module-section {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+            .module-section:nth-child(2) {
+                animation-delay: 0.1s;
+            }
+
+        .result_Param {
+            font-weight: bold;
+            color: #ce8500;
+        }
+
+        .alert_Param {
+            background: #ffdb9b;
+            padding: 3px 2px;
+            min-width: 420px;
+            border-radius: 4px;
+            border-left: 8px solid #ffa502;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+            .alert_Param.showAlert {
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            .alert_Param.show {
+                animation: show_slide 1s ease forwards;
+            }
+
+        @@keyframes show_slide {
+            0% {
+                transform: translateX(100%);
+            }
+
+            40% {
+                transform: translateX(-10%);
+            }
+
+            80% {
+                transform: translateX(0%);
+            }
+
+            100% {
+                transform: translateX(-10px);
+            }
+        }
+
+        .alert_Param.hide {
+            display: none;
+        }
+
+        .alert_Param.hide {
+            animation: hide_slide 1s ease forwards;
+        }
+
+        @@keyframes hide_slide {
+            0% {
+                transform: translateX(-10px);
+            }
+
+            40% {
+                transform: translateX(0%);
+            }
+
+            80% {
+                transform: translateX(-10%);
+            }
+
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .alert_Param span {
+            color: #000;
+        }
+
+        .alert_Param .fa-exclamation-circle {
+            font-size: 18px;
+            color: #ce8500;
+        }
+
+        .buttonAct {
+            border: 1px solid #808080;
+            border-radius: 4px;
+        }
+
+        .edit {
+            background-color: #57e655;
+        }
+
+        .sup {
+            background-color: red;
+        }
+
+        .overlay, .overlayCat {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.6); /* fond sombre semi-transparent */
+            backdrop-filter: blur(2px); /* effet de flou optionnel */
+            display: none;
+        }
+
+        .overlay {
+            z-index: 2005;
+        }
+
+        .overlayCat {
+            z-index: 2007;
+        }
+
+        .iframe-modal {
+            position: fixed;
+            top: 30%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.95);
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+            padding: 20px;
+            z-index: 2006;
+            max-width: 90%;
+            opacity: 0;
+            transition: all 0.3s ease-in-out;
+            display: none;
+        }
+
+            .iframe-modal.show {
+                display: block;
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+
+        @@media (max-width: 576px) {
+            .iframe-modal {
+                width: 95%;
+                top: 10%;
+                padding: 15px;
+                transform: translate(-50%, 0%) scale(1);
+                max-height: 90vh;
+                overflow-y: auto;
+            }
+
+                .iframe-modal h5 {
+                    font-size: 1rem;
+                }
+
+                .iframe-modal .btn {
+                    font-size: 0.8rem;
+                    padding: 4px 8px;
+                }
+
+            #EmployeBoutikTable th,
+            #EmployeBoutikTable td {
+                font-size: 0.85rem;
+                white-space: nowrap;
+            }
+        }
+
+        .fullscreen-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            overflow-y: auto;
+        }
+
+        .modal-container {
+            background: white;
+            margin: 20px;
+            border-radius: 15px;
+            min-height: calc(100vh - 40px);
+            position: relative;
+            animation: modalSlideIn 0.4s ease;
+        }
+
+        @@keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 20px 20px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .modal-close {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s ease;
+        }
+
+            .modal-close:hover {
+                background: rgba(255, 255, 255, 0.3);
+                transform: rotate(90deg);
+            }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .required::after {
+            content: ' *';
+            color: red;
+            margin-left: 4px;
+        }
+
+        .form-required-message {
+            font-size: 0.9em;
+            color: red;
+            text-align: right;
+            margin-top: 10px;
+        }
+
+
+        .forme {
+            opacity: 0;
+            transform: scale(0.9);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+            .forme.active {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            .forme.hidden {
+                display: none;
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+        .table-financial {
+            border: 2px solid #000;
+            font-family: Arial, sans-serif;
+        }
+
+            .table-financial th,
+            .table-financial td {
+                border: 1px solid #000;
+                padding: 12px;
+                vertical-align: middle;
+            }
+
+            .table-financial th {
+                background-color: #f8f9fa;
+                font-weight: bold;
+                text-align: center;
+            }
+
+        .highlight-row {
+            background-color: #ff8c00 !important;
+            font-weight: bold;
+        }
+
+        .amount-column {
+            text-align: right;
+            font-weight: bold;
+        }
+
+        .description-column {
+            background-color: #f8f9fa;
+        }
+
+        #overlay-loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /*background: linear-gradient(-45deg, #3498db, #9b59b6, #1abc9c, #f39c12);*/
+            background-color: rgba(30, 30, 30, 0.5);
+            background-size: 400% 400%;
+            animation: gradientMove 10s ease infinite;
+            flex-direction: column;
+        }
+
+        @@keyframes gradientMove {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .loader-wrapper {
+            text-align: center;
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .loader-logo {
+            width: 100px;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @@keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.05);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255,255,255,0.3);
+            border-top: 5px solid #fff;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            animation: spin 1s linear infinite;
+        }
+
+        @@keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loader-text {
+            font-size: 1.2rem;
+            font-weight: 500;
+            margin-top: 10px;
+        }
+
+        .input_focus {
+            border: 1px solid #808080;
+            font-weight: 600;
+            border-radius: 5px;
+            height: 28px;
+            width: 100%;
+            transition: border-color 0.3s ease;
+        }
+
+        th, td {
+            width: calc(var(--char-count, 5) * 1ch);
+            white-space: nowrap;
+        }
+
+        thead, tbody, tfoot, tr, td, th {
+            border: 1px solid #dad3d3;
+        }
+
+        .tabData thead tr th {
+            background-color: #77B5FE;
+            color: #fff;
+            text-align: center;
+            vertical-align: middle;
+            font-size: 12px;
+        }
+
+        .tabData tbody tr td {
+            font-size: 12px;
+        }
+
+        .tabData {
+            width: 100%;
+        }
+
+            .tabData tfoot {
+                position: sticky;
+                bottom: 0;
+                background: white;
+                z-index: 10;
+            }
+
+                .tabData tfoot th {
+                    bottom: 0;
+                }
+
+        #detail_part_act {
+            color: #574B90;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .table_raf tbody tr td table tr td {
+            border: none;
+        }
+
+        .table_raf thead tr th {
+            color: #fff;
+        }
+
+        .table_raf thead tr th, .table_raf tbody tr td {
+            border: 1px solid #000;
+        }
+
+
+        .noti-content {
+            position: fixed;
+            right: 100px;
+            background: #e5e5e5;
+            border-radius: 4px;
+            top: 47px;
+            width: 250px;
+            display: none;
+            border: 1px solid #9E988B;
+        }
+
+        ul#notiContent {
+            max-height: 200px;
+            overflow: auto;
+            padding: 0px;
+            margin: 0px;
+            padding-left: 20px;
+        }
+
+            ul#notiContent li {
+                margin: 3px;
+                padding: 6px;
+                background: #fff;
+            }
+
+        .noti-top-arrow {
+            border-color: transparent;
+            border-bottom-color: #F5DEB3;
+            border-style: dashed dashed solid;
+            border-width: 0 8.5px 8.5px;
+            position: absolute;
+            right: 32px;
+            top: -8px;
+        }
+
+        i.noti {
+            color: #FF2323;
+            margin: 15px;
+            /*position: fixed;*/
+            right: 100px;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        span.count {
+            position: relative;
+            top: -3px;
+        }
+    </style>
+</body>
+</html>

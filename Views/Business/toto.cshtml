@@ -1,0 +1,1631 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hôtel Royal - Réservation en ligne</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #d4af37;
+            --secondary-color: #1a1a1a;
+            --accent-color: #8b7355;
+            --light-bg: #f8f9fa;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Navigation fixe */
+        .navbar-custom {
+            background: rgba(26, 26, 26, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px 0;
+            transition: all 0.3s ease;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-custom.scrolled {
+            padding: 10px 0;
+            background: rgba(26, 26, 26, 0.98);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .navbar-brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-color) !important;
+            letter-spacing: 2px;
+        }
+
+        .nav-link {
+            color: #fff !important;
+            font-weight: 500;
+            margin: 0 15px;
+            padding: 8px 20px !important;
+            position: relative;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background: var(--primary-color);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::before,
+        .nav-link.active::before {
+            width: 80%;
+        }
+
+        .nav-link:hover {
+            color: var(--primary-color) !important;
+        }
+
+        .btn-connexion {
+            background: linear-gradient(135deg, var(--primary-color), #c9a227);
+            color: #fff !important;
+            border: none;
+            padding: 10px 30px !important;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+        }
+
+        .btn-connexion:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(212, 175, 55, 0.5);
+            background: linear-gradient(135deg, #c9a227, var(--primary-color));
+        }
+
+        /* Section Hero */
+        .hero-section {
+            height: 100vh;
+            background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)),
+                        url('https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=2000') center/cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #fff;
+            position: relative;
+            margin-top: 80px;
+        }
+
+        .hero-content {
+            animation: fadeInUp 1s ease;
+            max-width: 900px;
+            padding: 0 20px;
+        }
+
+        .hero-content h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 72px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.5);
+            line-height: 1.2;
+        }
+
+        .hero-content p {
+            font-size: 22px;
+            margin-bottom: 40px;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        /* Formulaire de recherche */
+        .search-form {
+            background: rgba(255, 255, 255, 0.98);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-top: 40px;
+            backdrop-filter: blur(10px);
+        }
+
+        .search-form .form-control,
+        .search-form .form-select {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .search-form .form-control:focus,
+        .search-form .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.25);
+        }
+
+        .btn-search {
+            background: linear-gradient(135deg, var(--primary-color), #c9a227);
+            color: #fff;
+            padding: 15px 50px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+        }
+
+        .btn-search:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(212, 175, 55, 0.5);
+        }
+
+        /* Section À propos */
+        .about-section {
+            padding: 100px 0;
+            background: #fff;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 80px;
+            height: 4px;
+            background: var(--primary-color);
+        }
+
+        .about-text {
+            font-size: 18px;
+            line-height: 1.8;
+            color: #555;
+            margin-bottom: 30px;
+        }
+
+        .feature-card {
+            background: #fff;
+            padding: 40px 30px;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid #f0f0f0;
+            height: 100%;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary-color);
+        }
+
+        .feature-icon {
+            font-size: 50px;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .feature-card h4 {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: var(--secondary-color);
+        }
+
+        /* Section Description */
+        .description-section {
+            padding: 100px 0;
+            background: var(--light-bg);
+        }
+
+        .room-card {
+            background: #fff;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+        }
+
+        .room-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+        }
+
+        .room-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+        }
+
+        .room-content {
+            padding: 30px;
+        }
+
+        .room-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+        }
+
+        .room-price {
+            font-size: 32px;
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .room-price span {
+            font-size: 18px;
+            color: #666;
+            font-weight: 400;
+        }
+
+        /* Modal de connexion */
+        .modal-content {
+            border-radius: 20px;
+            border: none;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--secondary-color), #2a2a2a);
+            color: #fff;
+            border: none;
+            padding: 30px;
+        }
+
+        .modal-header h5 {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            font-weight: 600;
+        }
+
+        .modal-body {
+            padding: 40px;
+        }
+
+        .login-form .form-control {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        .login-form .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.25);
+        }
+
+        .btn-login {
+            background: linear-gradient(135deg, var(--primary-color), #c9a227);
+            color: #fff;
+            padding: 15px;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.4);
+        }
+
+        /* Modal de disponibilité */
+        .modal-xl-custom {
+            max-width: 95%;
+            margin: 20px auto;
+        }
+
+        .availability-header {
+            background: linear-gradient(135deg, var(--primary-color), #c9a227);
+            color: #fff;
+            padding: 30px;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .search-summary {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .search-summary p {
+            margin: 5px 0;
+            font-size: 16px;
+        }
+
+        .table-responsive {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .availability-table {
+            margin: 0;
+        }
+
+        .availability-table thead {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: var(--secondary-color);
+            color: #fff;
+        }
+
+        .availability-table th {
+            padding: 15px;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 14px;
+            letter-spacing: 1px;
+            border: none;
+        }
+
+        .availability-table td {
+            padding: 15px;
+            vertical-align: middle;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .availability-table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .availability-table tbody tr:hover {
+            background-color: #f8f9fa;
+            transform: scale(1.01);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-badge {
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 14px;
+            display: inline-block;
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .status-available {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+
+        .status-occupied {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #dc3545;
+        }
+
+        .room-number {
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--secondary-color);
+        }
+
+        .room-type-badge {
+            background: var(--primary-color);
+            color: #fff;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .price-display {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .btn-reserve {
+            background: linear-gradient(135deg, #28a745, #218838);
+            color: #fff;
+            padding: 8px 25px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-reserve:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn-reserve:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .date-available {
+            font-size: 13px;
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        .legend {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 3px solid;
+        }
+
+        .legend-available {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .legend-occupied {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--secondary-color);
+            color: #fff;
+            padding: 50px 0 20px;
+        }
+
+        .footer-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .footer a {
+            color: #ccc;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer a:hover {
+            color: var(--primary-color);
+        }
+
+        /* Animations */
+        @@keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Loading spinner */
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 50px;
+        }
+
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            border-width: 0.4em;
+            color: var(--primary-color);
+        }
+
+        /* Styles pour le modal de réservation */
+        .send-option-card {
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .send-option-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .send-option .form-check-input {
+            display: none;
+        }
+
+        .reservation-summary {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @@media (max-width: 768px) {
+            .hero-content h1 {
+                font-size: 42px;
+            }
+
+            .hero-content p {
+                font-size: 18px;
+            }
+
+            .search-form {
+                padding: 20px;
+            }
+
+            .section-title {
+                font-size: 36px;
+            }
+
+            .navbar-brand {
+                font-size: 22px;
+            }
+
+            .modal-xl-custom {
+                max-width: 100%;
+                margin: 0;
+            }
+
+            .availability-table {
+                font-size: 12px;
+            }
+
+            .availability-table th,
+            .availability-table td {
+                padding: 10px 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-custom" id="mainNav">
+        <div class="container">
+            <a class="navbar-brand" href="#accueil">
+                <i class="fas fa-crown"></i> HÔTEL ROYAL
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon" style="filter: invert(1);"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#accueil">Accueil</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#apropos">À propos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#description">Description</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link btn-connexion" href="#" data-bs-toggle="modal" data-bs-target="#loginModal">
+                            <i class="fas fa-user-lock"></i> Connexion
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Section Hero -->
+    <section class="hero-section" id="accueil">
+        <div class="hero-content">
+            <h1>Bienvenue à l'Hôtel Royal</h1>
+            <p>Vivez une expérience luxueuse et inoubliable</p>
+
+            <!-- Formulaire de recherche -->
+            <div class="search-form">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label text-dark fw-bold">Arrivée</label>
+                        <input type="date" class="form-control" id="checkin" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-dark fw-bold">Départ</label>
+                        <input type="date" class="form-control" id="checkout" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-dark fw-bold">Adultes</label>
+                        <select class="form-select" id="adults">
+                            <option value="1">1 Adulte</option>
+                            <option value="2" selected>2 Adultes</option>
+                            <option value="3">3 Adultes</option>
+                            <option value="4">4 Adultes</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-dark fw-bold">Enfants</label>
+                        <select class="form-select" id="children">
+                            <option value="0" selected>0 Enfant</option>
+                            <option value="1">1 Enfant</option>
+                            <option value="2">2 Enfants</option>
+                            <option value="3">3 Enfants</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-search" id="searchBtn">
+                            <i class="fas fa-search me-2"></i> Rechercher des chambres
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section À propos -->
+    <section class="about-section" id="apropos">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-4 mb-lg-0">
+                    <img src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?q=80&w=1000"
+                         alt="Hôtel" class="img-fluid rounded shadow-lg">
+                </div>
+                <div class="col-lg-6">
+                    <h2 class="section-title">À propos de nous</h2>
+                    <p class="about-text mt-4">
+                        L'Hôtel Royal est un établissement de luxe situé au cœur de la ville,
+                        offrant une expérience unique alliant confort moderne et élégance intemporelle.
+                        Depuis plus de 20 ans, nous accueillons nos clients avec le plus grand soin.
+                    </p>
+                    <p class="about-text">
+                        Nos chambres spacieuses, notre service personnalisé et nos installations
+                        de première classe font de votre séjour un moment inoubliable.
+                    </p>
+                </div>
+            </div>
+
+            <div class="row mt-5 g-4">
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-concierge-bell"></i>
+                        </div>
+                        <h4>Service 24/7</h4>
+                        <p>Notre équipe est à votre disposition jour et nuit pour répondre à tous vos besoins.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-spa"></i>
+                        </div>
+                        <h4>Spa & Bien-être</h4>
+                        <p>Détendez-vous dans notre spa de luxe avec sauna, hammam et massages.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-utensils"></i>
+                        </div>
+                        <h4>Restaurant Gastronomique</h4>
+                        <p>Savourez une cuisine raffinée préparée par nos chefs étoilés.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Description -->
+    <section class="description-section" id="description">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="section-title">Nos Chambres</h2>
+                <p class="about-text mt-4">Découvrez nos différentes catégories de chambres</p>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-4 col-md-6">
+                    <div class="room-card">
+                        <img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?q=80&w=800"
+                             alt="Chambre Standard" class="room-image">
+                        <div class="room-content">
+                            <h3 class="room-title">Chambre Standard</h3>
+                            <div class="room-price">120€ <span>/ nuit</span></div>
+                            <p class="text-muted mb-3">
+                                <i class="fas fa-bed me-2"></i> 1 Grand lit
+                                <i class="fas fa-user-friends ms-3 me-2"></i> 2 Personnes
+                            </p>
+                            <p>Chambre confortable avec vue sur le jardin, équipée de tout le nécessaire pour un séjour agréable.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <div class="room-card">
+                        <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=800"
+                             alt="Suite Deluxe" class="room-image">
+                        <div class="room-content">
+                            <h3 class="room-title">Suite Deluxe</h3>
+                            <div class="room-price">250€ <span>/ nuit</span></div>
+                            <p class="text-muted mb-3">
+                                <i class="fas fa-bed me-2"></i> 1 Lit King Size
+                                <i class="fas fa-user-friends ms-3 me-2"></i> 2-3 Personnes
+                            </p>
+                            <p>Suite spacieuse avec salon séparé, balcon privé et vue panoramique sur la ville.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <div class="room-card">
+                        <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=800"
+                             alt="Suite Présidentielle" class="room-image">
+                        <div class="room-content">
+                            <h3 class="room-title">Suite Présidentielle</h3>
+                            <div class="room-price">500€ <span>/ nuit</span></div>
+                            <p class="text-muted mb-3">
+                                <i class="fas fa-bed me-2"></i> 2 Lits King Size
+                                <i class="fas fa-user-friends ms-3 me-2"></i> 4 Personnes
+                            </p>
+                            <p>Le summum du luxe avec jacuzzi privé, terrasse, et service de conciergerie dédié.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <h4 class="footer-title">Hôtel Royal</h4>
+                    <p>123 Avenue des Champs-Élysées<br>75008 Paris, France</p>
+                    <p>
+                        <i class="fas fa-phone me-2"></i> +33 1 23 45 67 89<br>
+                        <i class="fas fa-envelope me-2"></i> contact@hotelroyal.fr
+                    </p>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <h4 class="footer-title">Liens rapides</h4>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#accueil">Accueil</a></li>
+                        <li class="mb-2"><a href="#apropos">À propos</a></li>
+                        <li class="mb-2"><a href="#description">Nos chambres</a></li>
+                        <li class="mb-2"><a href="#">Conditions générales</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <h4 class="footer-title">Suivez-nous</h4>
+                    <div class="social-links">
+                        <a href="#" class="me-3"><i class="fab fa-facebook-f fa-2x"></i></a>
+                        <a href="#" class="me-3"><i class="fab fa-instagram fa-2x"></i></a>
+                        <a href="#" class="me-3"><i class="fab fa-twitter fa-2x"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in fa-2x"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr style="border-color: #444;">
+            <div class="text-center pt-3">
+                <p>&copy; 2024 Hôtel Royal. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal de connexion -->
+    <div class="modal fade" id="loginModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-user-shield me-2"></i> Connexion Personnel
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form class="login-form" id="loginForm">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-user me-2"></i> Identifiant
+                            </label>
+                            <input type="text" class="form-control" placeholder="Entrez votre identifiant" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-lock me-2"></i> Mot de passe
+                            </label>
+                            <input type="password" class="form-control" placeholder="Entrez votre mot de passe" required>
+                        </div>
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" id="rememberMe">
+                            <label class="form-check-label" for="rememberMe">
+                                Se souvenir de moi
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-login">
+                            <i class="fas fa-sign-in-alt me-2"></i> Se connecter
+                        </button>
+                        <div class="text-center mt-3">
+                            <a href="#" class="text-muted">Mot de passe oublié ?</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de disponibilité des chambres -->
+    <div class="modal fade" id="availabilityModal" tabindex="-1">
+        <div class="modal-dialog modal-xl-custom">
+            <div class="modal-content">
+                <div class="availability-header">
+                    <h3 class="mb-0">
+                        <i class="fas fa-calendar-check me-2"></i> Disponibilité des Chambres
+                    </h3>
+                    <div class="search-summary" id="searchSummary">
+                        <!-- Rempli dynamiquement -->
+                    </div>
+                </div>
+                <div class="modal-body p-0">
+                    <div class="loading-spinner" id="loadingSpinner">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">Chargement...</span>
+                        </div>
+                        <p class="mt-3">Recherche des chambres disponibles...</p>
+                    </div>
+                    <div class="table-responsive" id="availabilityTable" style="display: none;">
+                        <table class="table availability-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>N° Chambre</th>
+                                    <th>Type</th>
+                                    <th>Étage</th>
+                                    <th>Capacité</th>
+                                    <th>Prix/Nuit</th>
+                                    <th>Statut</th>
+                                    <th>Disponible le</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="roomsTableBody">
+                                <!-- Rempli dynamiquement -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="legend p-4">
+                        <div class="legend-item">
+                            <div class="legend-color legend-available"></div>
+                            <span><strong>Disponible</strong> - Chambre libre pour vos dates</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color legend-occupied"></div>
+                            <span><strong>Occupée</strong> - Chambre non disponible</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-2"></i> Fermer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de réservation -->
+    <div class="modal fade" id="reservationModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header" style="background: linear-gradient(135deg, var(--primary-color), #c9a227);">
+                    <h5 class="modal-title text-white">
+                        <i class="fas fa-clipboard-check me-2"></i> Confirmer votre réservation
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <!-- Récapitulatif de la réservation -->
+                    <div class="reservation-summary p-4 mb-4" style="background: linear-gradient(135deg, #f8f9fa, #e9ecef); border-radius: 15px; border-left: 5px solid var(--primary-color);">
+                        <h5 class="mb-3" style="color: var(--secondary-color);">
+                            <i class="fas fa-info-circle me-2"></i> Récapitulatif de la réservation
+                        </h5>
+                        <div id="reservationSummary">
+                            <!-- Rempli dynamiquement -->
+                        </div>
+                    </div>
+
+                    <!-- Formulaire d'envoi -->
+                    <form id="sendReservationForm">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold" style="color: var(--secondary-color);">
+                                <i class="fas fa-paper-plane me-2"></i> Choisissez le mode d'envoi
+                            </label>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="form-check send-option">
+                                        <input class="form-check-input" type="radio" name="sendMethod" id="sendEmail" value="email" checked>
+                                        <label class="form-check-label w-100" for="sendEmail" style="cursor: pointer;">
+                                            <div class="send-option-card p-3" style="border: 2px solid #e0e0e0; border-radius: 10px; transition: all 0.3s;">
+                                                <i class="fas fa-envelope fa-2x mb-2" style="color: var(--primary-color);"></i>
+                                                <h6 class="mb-0">Par Email</h6>
+                                                <small class="text-muted">Recevoir par e-mail</small>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check send-option">
+                                        <input class="form-check-input" type="radio" name="sendMethod" id="sendWhatsApp" value="whatsapp">
+                                        <label class="form-check-label w-100" for="sendWhatsApp" style="cursor: pointer;">
+                                            <div class="send-option-card p-3" style="border: 2px solid #e0e0e0; border-radius: 10px; transition: all 0.3s;">
+                                                <i class="fab fa-whatsapp fa-2x mb-2" style="color: #25D366;"></i>
+                                                <h6 class="mb-0">Par WhatsApp</h6>
+                                                <small class="text-muted">Recevoir par WhatsApp</small>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Champ Email -->
+                        <div id="emailField" class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-at me-2"></i> Adresse Email
+                            </label>
+                            <input type="email" class="form-control" id="emailInput" placeholder="exemple@email.com" style="padding: 15px; border: 2px solid #e0e0e0; border-radius: 10px;">
+                            <small class="text-muted">Nous enverrons la confirmation de réservation à cette adresse</small>
+                        </div>
+
+                        <!-- Champ WhatsApp -->
+                        <div id="whatsappField" class="mb-4" style="display: none;">
+                            <label class="form-label fw-bold">
+                                <i class="fab fa-whatsapp me-2"></i> Numéro WhatsApp
+                            </label>
+                            <div class="input-group" style="border: 2px solid #e0e0e0; border-radius: 10px; overflow: hidden;">
+                                <span class="input-group-text" style="background: var(--primary-color); color: white; border: none;">
+                                    <i class="fas fa-phone"></i>
+                                </span>
+                                <input type="tel" class="form-control" id="whatsappInput" placeholder="+221 77 123 45 67" style="padding: 15px; border: none;">
+                            </div>
+                            <small class="text-muted">Format: +221 77 123 45 67 (incluez l'indicatif du pays)</small>
+                        </div>
+
+                        <!-- Informations client supplémentaires -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-user me-2"></i> Nom complet
+                            </label>
+                            <input type="text" class="form-control" id="clientName" placeholder="Votre nom complet" required style="padding: 15px; border: 2px solid #e0e0e0; border-radius: 10px;">
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-phone me-2"></i> Téléphone de contact
+                            </label>
+                            <input type="tel" class="form-control" id="clientPhone" placeholder="+221 77 123 45 67" required style="padding: 15px; border: 2px solid #e0e0e0; border-radius: 10px;">
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-comment-alt me-2"></i> Demandes spéciales (optionnel)
+                            </label>
+                            <textarea class="form-control" id="specialRequests" rows="3" placeholder="Ex: Lit bébé, étage élevé, vue mer..." style="border: 2px solid #e0e0e0; border-radius: 10px;"></textarea>
+                        </div>
+
+                        <div class="alert alert-info" style="background: #e7f3ff; border: none; border-left: 4px solid #0056b3;">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Note:</strong> Vous recevrez un message de confirmation avec tous les détails de votre réservation.
+                        </div>
+
+                        <button type="submit" class="btn btn-search w-100">
+                            <i class="fas fa-check-circle me-2"></i> Confirmer et Envoyer
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Données fictives des chambres
+        const roomsData = [
+            // Chambres Standard (101-120)
+            { number: 101, type: 'Standard', floor: 1, capacity: 2, price: 120, status: 'available', availableFrom: null },
+            { number: 102, type: 'Standard', floor: 1, capacity: 2, price: 120, status: 'occupied', availableFrom: '2024-02-10' },
+            { number: 103, type: 'Standard', floor: 1, capacity: 2, price: 120, status: 'available', availableFrom: null },
+            { number: 104, type: 'Standard', floor: 1, capacity: 2, price: 120, status: 'occupied', availableFrom: '2024-02-08' },
+            { number: 105, type: 'Standard', floor: 1, capacity: 2, price: 120, status: 'available', availableFrom: null },
+            { number: 106, type: 'Standard', floor: 1, capacity: 2, price: 120, status: 'available', availableFrom: null },
+            { number: 107, type: 'Standard', floor: 1, capacity: 2, price: 120, status: 'occupied', availableFrom: '2024-02-12' },
+            { number: 108, type: 'Standard', floor: 1, capacity: 2, price: 120, status: 'available', availableFrom: null },
+            { number: 109, type: 'Standard', floor: 1, capacity: 2, price: 120, status: 'occupied', availableFrom: '2024-02-15' },
+            { number: 110, type: 'Standard', floor: 1, capacity: 2, price: 120, status: 'available', availableFrom: null },
+
+            { number: 201, type: 'Standard', floor: 2, capacity: 2, price: 120, status: 'available', availableFrom: null },
+            { number: 202, type: 'Standard', floor: 2, capacity: 2, price: 120, status: 'available', availableFrom: null },
+            { number: 203, type: 'Standard', floor: 2, capacity: 2, price: 120, status: 'occupied', availableFrom: '2024-02-09' },
+            { number: 204, type: 'Standard', floor: 2, capacity: 2, price: 120, status: 'available', availableFrom: null },
+            { number: 205, type: 'Standard', floor: 2, capacity: 2, price: 120, status: 'occupied', availableFrom: '2024-02-14' },
+
+            // Suites Deluxe (301-315)
+            { number: 301, type: 'Suite Deluxe', floor: 3, capacity: 3, price: 250, status: 'available', availableFrom: null },
+            { number: 302, type: 'Suite Deluxe', floor: 3, capacity: 3, price: 250, status: 'occupied', availableFrom: '2024-02-11' },
+            { number: 303, type: 'Suite Deluxe', floor: 3, capacity: 3, price: 250, status: 'available', availableFrom: null },
+            { number: 304, type: 'Suite Deluxe', floor: 3, capacity: 3, price: 250, status: 'available', availableFrom: null },
+            { number: 305, type: 'Suite Deluxe', floor: 3, capacity: 3, price: 250, status: 'occupied', availableFrom: '2024-02-13' },
+            { number: 306, type: 'Suite Deluxe', floor: 3, capacity: 3, price: 250, status: 'available', availableFrom: null },
+            { number: 307, type: 'Suite Deluxe', floor: 3, capacity: 3, price: 250, status: 'occupied', availableFrom: '2024-02-16' },
+            { number: 308, type: 'Suite Deluxe', floor: 3, capacity: 3, price: 250, status: 'available', availableFrom: null },
+
+            { number: 401, type: 'Suite Deluxe', floor: 4, capacity: 3, price: 250, status: 'available', availableFrom: null },
+            { number: 402, type: 'Suite Deluxe', floor: 4, capacity: 3, price: 250, status: 'available', availableFrom: null },
+            { number: 403, type: 'Suite Deluxe', floor: 4, capacity: 3, price: 250, status: 'occupied', availableFrom: '2024-02-10' },
+            { number: 404, type: 'Suite Deluxe', floor: 4, capacity: 3, price: 250, status: 'available', availableFrom: null },
+
+            // Suites Présidentielles (501-505)
+            { number: 501, type: 'Suite Présidentielle', floor: 5, capacity: 4, price: 500, status: 'available', availableFrom: null },
+            { number: 502, type: 'Suite Présidentielle', floor: 5, capacity: 4, price: 500, status: 'occupied', availableFrom: '2024-02-20' },
+            { number: 503, type: 'Suite Présidentielle', floor: 5, capacity: 4, price: 500, status: 'available', availableFrom: null },
+            { number: 504, type: 'Suite Présidentielle', floor: 5, capacity: 4, price: 500, status: 'occupied', availableFrom: '2024-02-18' },
+            { number: 505, type: 'Suite Présidentielle', floor: 5, capacity: 4, price: 500, status: 'available', availableFrom: null }
+        ];
+
+        // Navigation sticky
+        window.addEventListener('scroll', function () {
+            const nav = document.getElementById('mainNav');
+            if (window.scrollY > 50) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const href = this.getAttribute('href');
+                if (href !== '#' && !this.hasAttribute('data-bs-toggle')) {
+                    e.preventDefault();
+                    const target = document.querySelector(href);
+                    if (target) {
+                        const offsetTop = target.offsetTop - 80;
+                        window.scrollTo({
+                            top: offsetTop,
+                            behavior: 'smooth'
+                        });
+                    }
+                }
+            });
+        });
+
+        // Active link sur scroll
+        window.addEventListener('scroll', function () {
+            const sections = document.querySelectorAll('section[id]');
+            const scrollY = window.pageYOffset;
+
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 100;
+                const sectionHeight = section.offsetHeight;
+                const sectionId = section.getAttribute('id');
+
+                if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
+                    document.querySelectorAll('.nav-link').forEach(link => {
+                        link.classList.remove('active');
+                        if (link.getAttribute('href') === '#' + sectionId) {
+                            link.classList.add('active');
+                        }
+                    });
+                }
+            });
+        });
+
+        // Date minimale pour le formulaire
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('checkin').setAttribute('min', today);
+        document.getElementById('checkout').setAttribute('min', today);
+
+        // Mise à jour automatique de la date de départ
+        document.getElementById('checkin').addEventListener('change', function () {
+            const checkinDate = new Date(this.value);
+            checkinDate.setDate(checkinDate.getDate() + 1);
+            const checkoutMin = checkinDate.toISOString().split('T')[0];
+            document.getElementById('checkout').setAttribute('min', checkoutMin);
+            if (!document.getElementById('checkout').value || document.getElementById('checkout').value <= this.value) {
+                document.getElementById('checkout').value = checkoutMin;
+            }
+        });
+
+        // Bouton rechercher des chambres
+        document.getElementById('searchBtn').addEventListener('click', function () {
+            const checkin = document.getElementById('checkin').value;
+            const checkout = document.getElementById('checkout').value;
+            const adults = document.getElementById('adults').value;
+            const children = document.getElementById('children').value;
+
+            if (!checkin || !checkout) {
+                alert('Veuillez sélectionner les dates d\'arrivée et de départ');
+                return;
+            }
+
+            if (new Date(checkout) <= new Date(checkin)) {
+                alert('La date de départ doit être après la date d\'arrivée');
+                return;
+            }
+
+            // Afficher le modal
+            const modal = new bootstrap.Modal(document.getElementById('availabilityModal'));
+            modal.show();
+
+            // Afficher le résumé de recherche
+            const checkinDate = new Date(checkin);
+            const checkoutDate = new Date(checkout);
+            const nights = Math.ceil((checkoutDate - checkinDate) / (1000 * 60 * 60 * 24));
+
+            document.getElementById('searchSummary').innerHTML = `
+                    <div class="row">
+                        <div class="col-md-3">
+                            <p><i class="fas fa-calendar-alt me-2"></i> <strong>Arrivée:</strong> ${formatDate(checkinDate)}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p><i class="fas fa-calendar-alt me-2"></i> <strong>Départ:</strong> ${formatDate(checkoutDate)}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p><i class="fas fa-moon me-2"></i> <strong>Nuits:</strong> ${nights}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <p><i class="fas fa-users me-2"></i> <strong>Personnes:</strong> ${adults} adulte(s), ${children} enfant(s)</p>
+                        </div>
+                    </div>
+                `;
+
+            // Afficher le spinner
+            document.getElementById('loadingSpinner').style.display = 'block';
+            document.getElementById('availabilityTable').style.display = 'none';
+
+            // Simuler un délai de chargement
+            setTimeout(() => {
+                loadRooms(checkin, checkout);
+                document.getElementById('loadingSpinner').style.display = 'none';
+                document.getElementById('availabilityTable').style.display = 'block';
+            }, 1500);
+        });
+
+        // Charger les chambres
+        function loadRooms(checkin, checkout) {
+            const tableBody = document.getElementById('roomsTableBody');
+            tableBody.innerHTML = '';
+
+            roomsData.forEach(room => {
+                const isAvailableForDates = checkAvailability(room, checkin, checkout);
+                const row = document.createElement('tr');
+
+                const statusClass = isAvailableForDates ? 'status-available' : 'status-occupied';
+                const statusText = isAvailableForDates ? 'Disponible' : 'Occupée';
+                const statusIcon = isAvailableForDates ? 'fa-check-circle' : 'fa-times-circle';
+
+                let availabilityInfo = '';
+                if (!isAvailableForDates && room.availableFrom) {
+                    const availDate = new Date(room.availableFrom);
+                    availabilityInfo = `<div class="date-available"><i class="fas fa-calendar-day me-1"></i>${formatDate(availDate)}</div>`;
+                } else if (isAvailableForDates) {
+                    availabilityInfo = '<span class="text-success"><i class="fas fa-check me-1"></i>Maintenant</span>';
+                } else {
+                    availabilityInfo = '<span class="text-muted">-</span>';
+                }
+
+                const reserveButton = isAvailableForDates
+                    ? `<button class="btn btn-reserve" onclick="reserveRoom(${room.number})">
+                             <i class="fas fa-check me-1"></i> Réserver
+                           </button>`
+                    : `<button class="btn btn-reserve" disabled>
+                             <i class="fas fa-lock me-1"></i> Indisponible
+                           </button>`;
+
+                row.innerHTML = `
+                        <td><span class="room-number">#${room.number}</span></td>
+                        <td><span class="room-type-badge">${room.type}</span></td>
+                        <td><i class="fas fa-building me-1"></i>${room.floor}er étage</td>
+                        <td><i class="fas fa-users me-1"></i>${room.capacity} pers.</td>
+                        <td><span class="price-display">${room.price}€</span></td>
+                        <td>
+                            <span class="status-badge ${statusClass}">
+                                <i class="fas ${statusIcon} me-1"></i>${statusText}
+                            </span>
+                        </td>
+                        <td>${availabilityInfo}</td>
+                        <td>${reserveButton}</td>
+                    `;
+
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Vérifier la disponibilité pour les dates sélectionnées
+        function checkAvailability(room, checkin, checkout) {
+            if (room.status === 'available') {
+                return true;
+            }
+
+            if (room.availableFrom) {
+                const availDate = new Date(room.availableFrom);
+                const checkinDate = new Date(checkin);
+                return availDate <= checkinDate;
+            }
+
+            return false;
+        }
+
+        // Formater la date
+        function formatDate(date) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return date.toLocaleDateString('fr-FR', options);
+        }
+
+        // Variables globales pour la réservation
+        let currentReservation = null;
+
+        // Réserver une chambre
+        function reserveRoom(roomNumber) {
+            const room = roomsData.find(r => r.number === roomNumber);
+            const checkin = document.getElementById('checkin').value;
+            const checkout = document.getElementById('checkout').value;
+            const adults = document.getElementById('adults').value;
+            const children = document.getElementById('children').value;
+
+            const checkinDate = new Date(checkin);
+            const checkoutDate = new Date(checkout);
+            const nights = Math.ceil((checkoutDate - checkinDate) / (1000 * 60 * 60 * 24));
+            const totalPrice = room.price * nights;
+
+            // Stocker les informations de réservation
+            currentReservation = {
+                room: room,
+                checkin: checkin,
+                checkout: checkout,
+                checkinDate: checkinDate,
+                checkoutDate: checkoutDate,
+                nights: nights,
+                adults: adults,
+                children: children,
+                totalPrice: totalPrice
+            };
+
+            // Remplir le récapitulatif
+            document.getElementById('reservationSummary').innerHTML = `
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <p class="mb-2"><i class="fas fa-door-open me-2" style="color: var(--primary-color);"></i>
+                                <strong>Chambre:</strong> #${room.number} - ${room.type}
+                            </p>
+                            <p class="mb-2"><i class="fas fa-building me-2" style="color: var(--primary-color);"></i>
+                                <strong>Étage:</strong> ${room.floor}er étage
+                            </p>
+                            <p class="mb-2"><i class="fas fa-users me-2" style="color: var(--primary-color);"></i>
+                                <strong>Capacité:</strong> ${room.capacity} personnes
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-2"><i class="fas fa-calendar-check me-2" style="color: var(--primary-color);"></i>
+                                <strong>Arrivée:</strong> ${formatDate(checkinDate)}
+                            </p>
+                            <p class="mb-2"><i class="fas fa-calendar-times me-2" style="color: var(--primary-color);"></i>
+                                <strong>Départ:</strong> ${formatDate(checkoutDate)}
+                            </p>
+                            <p class="mb-2"><i class="fas fa-moon me-2" style="color: var(--primary-color);"></i>
+                                <strong>Nuits:</strong> ${nights} nuit(s)
+                            </p>
+                        </div>
+                        <div class="col-12">
+                            <p class="mb-2"><i class="fas fa-user-friends me-2" style="color: var(--primary-color);"></i>
+                                <strong>Personnes:</strong> ${adults} adulte(s), ${children} enfant(s)
+                            </p>
+                        </div>
+                        <div class="col-12">
+                            <hr>
+                            <h4 class="mb-0" style="color: var(--primary-color);">
+                                <i class="fas fa-coins me-2"></i> Prix Total: ${totalPrice}€
+                            </h4>
+                            <small class="text-muted">(${room.price}€ × ${nights} nuit(s))</small>
+                        </div>
+                    </div>
+                `;
+
+            // Ouvrir le modal de réservation
+            const reservationModal = new bootstrap.Modal(document.getElementById('reservationModal'));
+            reservationModal.show();
+        }
+
+        // Gestion du changement de méthode d'envoi
+        document.querySelectorAll('input[name="sendMethod"]').forEach(radio => {
+            radio.addEventListener('change', function () {
+                const emailField = document.getElementById('emailField');
+                const whatsappField = document.getElementById('whatsappField');
+                const emailInput = document.getElementById('emailInput');
+                const whatsappInput = document.getElementById('whatsappInput');
+
+                if (this.value === 'email') {
+                    emailField.style.display = 'block';
+                    whatsappField.style.display = 'none';
+                    emailInput.required = true;
+                    whatsappInput.required = false;
+
+                    // Mettre à jour le style de la carte sélectionnée
+                    document.querySelectorAll('.send-option-card').forEach(card => {
+                        card.style.borderColor = '#e0e0e0';
+                        card.style.background = 'white';
+                    });
+                    document.querySelector('label[for="sendEmail"] .send-option-card').style.borderColor = 'var(--primary-color)';
+                    document.querySelector('label[for="sendEmail"] .send-option-card').style.background = '#fffbf0';
+                } else {
+                    emailField.style.display = 'none';
+                    whatsappField.style.display = 'block';
+                    emailInput.required = false;
+                    whatsappInput.required = true;
+
+                    // Mettre à jour le style de la carte sélectionnée
+                    document.querySelectorAll('.send-option-card').forEach(card => {
+                        card.style.borderColor = '#e0e0e0';
+                        card.style.background = 'white';
+                    });
+                    document.querySelector('label[for="sendWhatsApp"] .send-option-card').style.borderColor = '#25D366';
+                    document.querySelector('label[for="sendWhatsApp"] .send-option-card').style.background = '#f0fff4';
+                }
+            });
+        });
+
+        // Style initial pour la carte Email (sélectionnée par défaut)
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelector('label[for="sendEmail"] .send-option-card').style.borderColor = 'var(--primary-color)';
+            document.querySelector('label[for="sendEmail"] .send-option-card').style.background = '#fffbf0';
+        });
+
+        // Soumettre le formulaire de réservation
+        document.getElementById('sendReservationForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const sendMethod = document.querySelector('input[name="sendMethod"]:checked').value;
+            const clientName = document.getElementById('clientName').value;
+            const clientPhone = document.getElementById('clientPhone').value;
+            const specialRequests = document.getElementById('specialRequests').value;
+
+            if (!currentReservation) {
+                alert('Erreur: Aucune réservation en cours');
+                return;
+            }
+
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Envoi en cours...';
+            submitBtn.disabled = true;
+
+            // Préparer le message de réservation
+            const reservationMessage = formatReservationMessage(currentReservation, clientName, clientPhone, specialRequests);
+
+            setTimeout(() => {
+                if (sendMethod === 'email') {
+                    const email = document.getElementById('emailInput').value;
+                    if (!email) {
+                        alert('Veuillez entrer une adresse email');
+                        submitBtn.innerHTML = originalText;
+                        submitBtn.disabled = false;
+                        return;
+                    }
+                    sendByEmail(email, reservationMessage);
+                } else {
+                    const whatsapp = document.getElementById('whatsappInput').value;
+                    if (!whatsapp) {
+                        alert('Veuillez entrer un numéro WhatsApp');
+                        submitBtn.innerHTML = originalText;
+                        submitBtn.disabled = false;
+                        return;
+                    }
+                    sendByWhatsApp(whatsapp, reservationMessage);
+                }
+
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }, 1500);
+        });
+
+        // Formater le message de réservation
+        function formatReservationMessage(reservation, clientName, clientPhone, specialRequests) {
+            const { room, checkinDate, checkoutDate, nights, adults, children, totalPrice } = reservation;
+
+            let message = `🏨 RÉSERVATION HÔTEL ROYAL\n\n`;
+            message += `👤 Client: ${clientName}\n`;
+            message += `📱 Téléphone: ${clientPhone}\n\n`;
+            message += `🏠 Chambre: #${room.number} - ${room.type}\n`;
+            message += `🏢 Étage: ${room.floor}er étage\n`;
+            message += `👥 Capacité: ${room.capacity} personnes\n\n`;
+            message += `📅 Arrivée: ${formatDate(checkinDate)}\n`;
+            message += `📅 Départ: ${formatDate(checkoutDate)}\n`;
+            message += `🌙 Nombre de nuits: ${nights}\n`;
+            message += `👨‍👩‍👧‍👦 Personnes: ${adults} adulte(s), ${children} enfant(s)\n\n`;
+            message += `💰 Prix par nuit: ${room.price}€\n`;
+            message += `💵 PRIX TOTAL: ${totalPrice}€\n\n`;
+
+            if (specialRequests) {
+                message += `📝 Demandes spéciales:\n${specialRequests}\n\n`;
+            }
+
+            message += `✅ Réservation confirmée!\n`;
+            message += `Merci de votre confiance.\n\n`;
+            message += `📧 Contact: contact@hotelroyal.fr\n`;
+            message += `📞 Tél: +33 1 23 45 67 89`;
+
+            return message;
+        }
+
+        // Envoyer par Email
+        function sendByEmail(email, message) {
+            // Simuler l'envoi d'email
+            // Dans une vraie application, vous appelleriez votre API backend
+
+            console.log('Envoi email à:', email);
+            console.log('Message:', message);
+
+            alert(`✅ Réservation confirmée!\n\n📧 Un email de confirmation a été envoyé à:\n${email}\n\nVous recevrez les détails complets de votre réservation sous peu.`);
+
+            // Fermer les modals
+            const reservationModal = bootstrap.Modal.getInstance(document.getElementById('reservationModal'));
+            const availabilityModal = bootstrap.Modal.getInstance(document.getElementById('availabilityModal'));
+            reservationModal.hide();
+            availabilityModal.hide();
+
+            // Réinitialiser le formulaire
+            document.getElementById('sendReservationForm').reset();
+
+            // Dans une vraie application, vous feriez :
+            /*
+            fetch('/api/sendReservationEmail', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: email,
+                    message: message,
+                    reservation: currentReservation
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert('Email envoyé avec succès!');
+            })
+            .catch(error => {
+                alert('Erreur lors de l\'envoi de l\'email');
+            });
+            */
+        }
+
+        // Envoyer par WhatsApp
+        function sendByWhatsApp(phone, message) {
+            // Nettoyer le numéro de téléphone (enlever espaces et caractères spéciaux sauf +)
+            const cleanPhone = phone.replace(/[^\d+]/g, '');
+
+            // Encoder le message pour l'URL
+            const encodedMessage = encodeURIComponent(message);
+
+            // Créer l'URL WhatsApp
+            const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodedMessage}`;
+
+            console.log('Envoi WhatsApp au:', cleanPhone);
+            console.log('URL:', whatsappUrl);
+
+            // Ouvrir WhatsApp dans un nouvel onglet
+            window.open(whatsappUrl, '_blank');
+
+            alert(`✅ Réservation confirmée!\n\n📱 WhatsApp va s'ouvrir pour envoyer la confirmation au:\n${phone}\n\nCliquez sur "Envoyer" dans WhatsApp pour transmettre les détails de votre réservation.`);
+
+            // Fermer les modals
+            setTimeout(() => {
+                const reservationModal = bootstrap.Modal.getInstance(document.getElementById('reservationModal'));
+                const availabilityModal = bootstrap.Modal.getInstance(document.getElementById('availabilityModal'));
+                reservationModal.hide();
+                availabilityModal.hide();
+
+                // Réinitialiser le formulaire
+                document.getElementById('sendReservationForm').reset();
+            }, 1000);
+        }
+
+        // Formulaire de connexion
+        document.getElementById('loginForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Connexion...';
+            submitBtn.disabled = true;
+
+            setTimeout(() => {
+                alert('Connexion réussie ! Redirection vers le tableau de bord...');
+
+                const modal = bootstrap.Modal.getInstance(document.getElementById('loginModal'));
+                modal.hide();
+
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }, 1500);
+        });
+
+        // Animation au scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver(function (entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.feature-card, .room-card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'all 0.6s ease';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>

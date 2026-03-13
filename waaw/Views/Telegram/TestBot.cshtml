@@ -1,0 +1,220 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validation WhatsApp</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .validation-card {
+            max-width: 450px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .card-header-custom {
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .whatsapp-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .card-body-custom {
+            padding: 40px 30px;
+        }
+
+        .phone-input-group {
+            position: relative;
+        }
+
+            .phone-input-group .input-group-text {
+                background-color: #f8f9fa;
+                border-right: none;
+                font-weight: 600;
+            }
+
+            .phone-input-group .form-control {
+                border-left: none;
+                padding-left: 0;
+            }
+
+                .phone-input-group .form-control:focus {
+                    box-shadow: none;
+                    border-color: #25D366;
+                }
+
+        .btn-whatsapp {
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            border: none;
+            color: white;
+            padding: 12px;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+            .btn-whatsapp:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 20px rgba(37, 211, 102, 0.4);
+                color: white;
+            }
+
+            .btn-whatsapp:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+            }
+
+        .code-section {
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 2px dashed #dee2e6;
+        }
+
+        .verification-code-input {
+            font-size: 24px;
+            text-align: center;
+            letter-spacing: 10px;
+            font-weight: bold;
+        }
+
+        .countdown {
+            color: #6c757d;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .success-message {
+            background-color: #d1e7dd;
+            color: #0f5132;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .error-message {
+            background-color: #f8d7da;
+            color: #842029;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .info-text {
+            color: #6c757d;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    @{
+        ViewBag.Title = "Test Telegram Bot";
+    }
+
+    <div class="container mt-5">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h3>🤖 Test Telegram Bot</h3>
+            </div>
+            <div class="card-body">
+                <h5>Statut de la connexion:</h5>
+                <div class="alert @(ViewBag.BotStatus ? "alert-success" : "alert-danger")">
+                    @if (ViewBag.BotStatus)
+                    {
+                        <i class="bi bi-check-circle"></i> <span>Bot connecté avec succès!</span>
+                    }
+                    else
+                    {
+                        <i class="bi bi-x-circle"></i><span>Erreur de connexion au bot</span>
+                    }
+                </div>
+
+                <h5 class="mt-4">Dernières mises à jour (Updates):</h5>
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <pre style="max-height: 400px; overflow-y: auto;">@ViewBag.Updates</pre>
+                    </div>
+                </div>
+
+                <div class="alert alert-info mt-4">
+                    <h6>📝 Instructions pour obtenir votre chatId:</h6>
+                    <ol>
+                        <li>Ouvrez Telegram et cherchez votre bot</li>
+                        <li>Envoyez <code>/start</code> à votre bot</li>
+                        <li>Rafraîchissez cette page</li>
+                        <li>Cherchez <code>"chat":{"id":XXXXXXX</code> dans les updates ci-dessus</li>
+                        <li>Le nombre XXXXXXX est votre chatId</li>
+                    </ol>
+                </div>
+
+                <h5 class="mt-4">Envoyer un message de test:</h5>
+                <div class="input-group">
+                    <input type="number" class="form-control" id="testChatId" placeholder="Entrez votre chatId">
+                    <button class="btn btn-primary" onclick="sendTestMessage()">Envoyer</button>
+                </div>
+                <div id="testResult" class="mt-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/Scripts/jquery-3.4.1.min.js"></script>
+    <script>
+        function sendTestMessage() {
+            var chatId = $('#testChatId').val();
+            if (!chatId) {
+                $('#testResult').html('<div class="alert alert-warning">Veuillez entrer un chatId</div>');
+                return;
+            }
+
+            window.location.href = '/Telegram/TestSendMessage?chatId=' + chatId;
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

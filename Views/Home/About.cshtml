@@ -1,0 +1,2453 @@
+<div id="overlay" class="overlay"></div>
+<div id="overlayCat" class="overlayCat"></div>
+<div id="overlayCommade" class="overlayCommade"></div>
+
+<!-- Modal Marchandise -->
+<div id="marchandiseModal" class="fullscreen-modal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h2 class="modal-title">
+                <i class="fas fa-box"></i>
+                <span data-translate="modal.merchandise">Merchandise Management</span>
+            </h2>
+            <button class="modal-close" onclick="closeModal('marchandiseModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <ul class="nav nav-tabs" id="venteTab" role="tabData">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending" type="button" role="tab">
+                        <i class="fas fa-box"></i> <span data-translate="tab.goods">Goods</span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="paid-tab" data-bs-toggle="tab" data-bs-target="#paid" type="button" role="tab">
+                        <i class="fas fa-chart-line"></i> <span data-translate="tab.performances">Performances</span>
+                    </button>
+                </li>
+            </ul>
+            <div class="tab-content" id="venteTabContent">
+                <!-- Onglet Marchandises -->
+                <div class="tab-pane fade show active table-responsive" style="overflow-x:auto;-webkit-overflow-scrolling:touch" id="pending" role="tabpanel">
+                    <div class="table-section">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="float-left">
+                                    <h5><i class="fas fa-list"></i> <span data-translate="modal.productlist">Product List</span></h5>
+                                </div>
+                                <div class="float-right">
+                                    <button class="btn btn-sm btn-primary" id="Importation" onclick="Importation()"><i class="fa fa-file-import"></i> <span data-translate="button.import">Import</span></button>
+                                    <button class="btn btn-sm btn-success" id="AjourProduit" onclick="AjourProduit()"><i class="fa fa-plus"></i> <span data-translate="button.addproduct">Add product</span></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12 table-responsive" style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+                                <table id="productsTable" class="tabData" style="width:100%">
+                                    <thead>
+                                        <tr>
+                                            <th hidden>ID</th>
+                                            <th data-translate="table.barcode">Barcode</th>
+                                            <th data-translate="table.reference">Reference</th>
+                                            <th data-translate="table.productname">Product Name</th>
+                                            <th hidden>Conditionnement</th>
+                                            <th data-translate="table.sellingprice">Selling price</th>
+                                            <th data-translate="table.weight">Weight</th>
+                                            <th hidden>Stock</th>
+                                            <th hidden>image1</th>
+                                            <th hidden>image2</th>
+                                            <th hidden>image3</th>
+                                            <th hidden>image4</th>
+                                            <th hidden>audio</th>
+                                            <th hidden>video</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Onglet Performances -->
+                <div class="tab-pane fade table-responsive" style="overflow-x:auto;-webkit-overflow-scrolling:touch" id="paid" role="tabpanel">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h4 class="mb-4" data-translate="performance.title">Ranking of Products Sold</h4>
+                            <div class="row mb-3">
+                                <div class="col-md-2">
+                                    <label for="dateDebutP" class="form-label" data-translate="label.startdate">Start date</label>
+                                    <input type="date" id="dateDebutP" class="input_focus">
+                                    <span class="erreur"></span>
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="dateFinP" class="form-label" data-translate="label.enddate">End date</label>
+                                    <input type="date" id="dateFinP" class="input_focus">
+                                    <span class="erreur"></span>
+                                </div>
+                                <div class="col-md-6 d-flex align-items-end">
+                                    <div class="form-check me-3">
+                                        <input class="form-check-input" checked name="checkPerformance" type="radio" id="byQuantite" style="cursor:pointer;border:1px solid #333">
+                                        <label class="form-check-label" for="byQuantite" style="cursor:pointer" data-translate="label.byquantity">By quantity</label>
+                                    </div>
+                                    <div class="form-check me-3">
+                                        <input class="form-check-input" name="checkPerformance" type="radio" id="byMarge" style="cursor:pointer;border:1px solid #333">
+                                        <label class="form-check-label" for="byMarge" style="cursor:pointer" data-translate="label.bymargin">By margin</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" name="checkPerformance" type="radio" id="byMontant" style="cursor:pointer;border:1px solid #333">
+                                        <label class="form-check-label" for="byMontant" style="cursor:pointer" data-translate="label.byamount">By amount</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 d-flex align-items-end">
+                                    <button class="btn btn-primary w-100" onclick="chargerClassement()"><span data-translate="button.search">Search</span></button>
+                                </div>
+                            </div>
+                            <div class="row justify-content-center">
+                                <div class="col-md-12">
+                                    <strong id="messageStructClass" style="color:red"></strong>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <table id="classementTable" class="tabData" style="width:100%">
+                                        <thead class="table-primary text-center">
+                                            <tr>
+                                                <th data-translate="table.position">Position</th>
+                                                <th hidden>Id Produit</th>
+                                                <th data-translate="table.productname">Product name</th>
+                                                <th data-translate="table.quantitysold">Quantity sold</th>
+                                                <th data-translate="table.totalamount">Total amount</th>
+                                                <th data-translate="table.margin">Margin</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                        <tfoot class="table-primary text-end" style="background-color:#77B5FE">
+                                            <tr>
+                                                <th colspan="2" style="text-align:center" data-translate="label.totals">TOTALS</th>
+                                                <th id="totalQuantite">0</th>
+                                                <th id="totalMontant">0</th>
+                                                <th id="totalMarge">0</th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Client -->
+<div id="clientModal" class="fullscreen-modal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h2 class="modal-title">
+                <i class="fas fa-users"></i>
+                <span data-translate="modal.customer">Customer Management</span>
+            </h2>
+            <button class="modal-close" onclick="closeModal('clientModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="pills-ListeClient-tab" data-bs-toggle="pill" data-bs-target="#pills-ListeClient" type="button" role="tab" aria-controls="pills-ListeClient" aria-selected="true"><span data-translate="tab.customerlist">Customer List</span></button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="pills-RapportClient-tab" data-bs-toggle="pill" data-bs-target="#pills-RapportClient" type="button" role="tab" aria-controls="pills-RapportClient" aria-selected="false"><span data-translate="tab.customerreport">Customer Report</span></button>
+                </li>
+            </ul>
+            <div class="tab-content" id="pills-tabContent">
+                <div class="tab-pane fade show active" id="pills-ListeClient" role="tabpanel" aria-labelledby="pills-ListeClient-tab">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="float-right">
+                                <button class="btn btn-sm btn-success" id="AjourClient" onclick="AjourClient()"><i class="fa fa-plus"></i> <span data-translate="button.addcustomer">Add a customer</span></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 table-section" style="overflow-y:auto">
+                            <table id="clientsTable" class="tabData" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th hidden>ID</th>
+                                        <th data-translate="table.fullname">Full Name</th>
+                                        <th data-translate="table.phone">Phone</th>
+                                        <th data-translate="table.address">Address</th>
+                                        <th data-translate="table.dateadded">Date added</th>
+                                        <th hidden>Observation</th>
+                                        <th data-translate="table.email">E-mail</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="pills-RapportClient" role="tabpanel" aria-labelledby="pills-RapportClient-tab">
+                    <div class="row">
+                        <div class="col-md-12 table-section" style="overflow-y:auto">
+                            <table id="tabRapportClient" class="tabData" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th data-translate="table.customername">Customer Name</th>
+                                        <th data-translate="table.totalamount">Total amount</th>
+                                        <th data-translate="table.amountpaid">Amount paid</th>
+                                        <th data-translate="table.remainingamount">Remaining amount</th>
+                                        <th width="4%"></th>
+                                    </tr>
+                                </thead>
+                                <tfoot>
+                                    <tr style="background-color:#77B5FE;text-align:right">
+                                        <th style="text-align:center" data-translate="label.totals">Totals</th>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                    </tr>
+                                </tfoot>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Fournisseur -->
+<div id="FournisseurModal" class="fullscreen-modal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h2 class="modal-title">
+                <i class="fas fa-users"></i>
+                <span data-translate="modal.supplier">Supplier Management</span>
+            </h2>
+            <button class="modal-close" onclick="closeModal('FournisseurModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="pills-ListeFournisseur-tab" data-bs-toggle="pill" data-bs-target="#pills-ListeFournisseur" type="button" role="tab" aria-controls="pills-ListeFournisseur" aria-selected="true"><span data-translate="tab.supplierlist">List of Suppliers</span></button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="pills-RapportFournisseur-tab" data-bs-toggle="pill" data-bs-target="#pills-RapportFournisseur" type="button" role="tab" aria-controls="pills-RapportFournisseur" aria-selected="false"><span data-translate="tab.supplierreport">Supplier Report</span></button>
+                </li>
+            </ul>
+            <div class="tab-content" id="pills-tabContent">
+                <div class="tab-pane fade show active" id="pills-ListeFournisseur" role="tabpanel" aria-labelledby="pills-ListeFournisseur-tab">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="float-right">
+                                <button class="btn btn-sm btn-success" id="AjourFournisseur" onclick="AjourFournisseur()"><i class="fa fa-plus"></i> <span data-translate="button.addsupplier">Add a Supplier</span></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 table-section" style="overflow-y:auto">
+                            <table id="FournisseursTable" class="tabData" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th hidden>ID</th>
+                                        <th data-translate="table.fullname">Full name</th>
+                                        <th data-translate="table.phone">Phone</th>
+                                        <th data-translate="table.address">Address</th>
+                                        <th data-translate="table.dateadded">Date added</th>
+                                        <th hidden>Observation</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="pills-RapportFournisseur" role="tabpanel" aria-labelledby="pills-RapportFournisseur-tab">
+                    <div class="row">
+                        <div class="col-md-12 table-section" style="overflow-y:auto">
+                            <table id="tabRapportFournisseur" class="tabData" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th data-translate="table.suppliername">Supplier Name</th>
+                                        <th data-translate="table.totalamount">Total amount</th>
+                                        <th data-translate="table.amountpaid">Amount paid</th>
+                                        <th data-translate="table.remainingamount">Remaining amount</th>
+                                        <th width="4%"></th>
+                                    </tr>
+                                </thead>
+                                <tfoot>
+                                    <tr style="background-color:#77B5FE;text-align:right">
+                                        <th style="text-align:center" data-translate="label.totals">Totals</th>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                    </tr>
+                                </tfoot>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DÉTAIL CLIENT -->
+<div class="modal fade" id="modalClientDetails" style="z-index:2008" tabindex="-1" aria-labelledby="modalClientLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h6 class="modal-title" id="modalClientLabel" data-translate="modal.customerdetails">Customer Details</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" onclick="CloseModalClientDetail()" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <div id="clientDetailsContent"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" onclick="CloseModalClientDetail()"><span data-translate="button.close">Close</span></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Détail Facture Client -->
+<div class="modal fade" id="modalDetailFacture" style="z-index: 2009; background: rgba(0, 0, 0, 0.6);" tabindex="-1" aria-labelledby="modalFactureLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h6 class="modal-title" id="modalFactureLabel" data-translate="modal.saledetails">Sale Details</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <div id="factureDetailsContent"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><span data-translate="button.close">Close</span></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Commande en cours -->
+<div id="CommandeModal" class="fullscreen-modal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h2 class="modal-title">
+                <i class="fas fa-shopping-cart"></i>
+                <span data-translate="modal.vieworders">View orders</span>
+            </h2>
+            <button class="modal-close" onclick="closeModal('CommandeModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="form-section">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="float-left">
+                            <h5><i class="fas fa-address-book"></i> <span data-translate="modal.orderslist">Orders List</span></h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card mt-4">
+                        <div class="card-header d-flex align-items-center justify-content-between">
+                            <h5 class="mb-0" data-translate="order.currentsales">Current sales</h5>
+                            <div class="d-flex gap-2">
+                                <input id="clientFilter" class="form-control form-control-sm" data-translate-placeholder="order.filterbycustomer" placeholder="Filter by customer..." />
+                                <button id="reloadPending" class="btn btn-sm btn-outline-primary" hidden>
+                                    <i class="fa fa-rotate"></i> <span data-translate="button.reload">Reload</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="tabData" style="width:100%" id="pendingOrdersTable">
+                                    <colgroup>
+                                        <col style="width:18%">
+                                        <col style="width:20%">
+                                        <col style="width:18%">
+                                        <col style="width:14%">
+                                        <col style="width:20%">
+                                        <col style="width:10%">
+                                    </colgroup>
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th data-translate="table.invoiceno">Invoice No.</th>
+                                            <th data-translate="table.customer">Customer</th>
+                                            <th data-translate="table.phonenumber">Phone Number</th>
+                                            <th data-translate="table.amount">Amount</th>
+                                            <th data-translate="table.date">Date</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="pendingOrdersBody">
+                                        <tr><td colspan="6" class="text-center text-muted py-4" data-translate="message.loading">Loading…</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Visualisation/Finalisation -->
+<div class="modal fade" id="orderViewModal" tabindex="-1" aria-hidden="true" style="z-index:2009">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header py-2">
+                <h5 class="modal-title">
+                    <span data-translate="order.finalizemyorder">Finalize my order</span> <small class="text-muted ms-2" id="ovmOrderNumber"></small>
+                </h5>
+                <button class="btn-close fermerCommande" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="ovmHeader" class="mb-3 small"></div>
+                <div class="table-responsive border rounded">
+                    <table class="tabList" style="width:100%">
+                        <thead class="table-light">
+                            <tr>
+                                <th data-translate="table.ref">Ref.</th>
+                                <th data-translate="table.article">Article</th>
+                                <th class="text-end" data-translate="table.pu">PU</th>
+                                <th class="text-end" data-translate="table.qty">Qty</th>
+                                <th class="text-end" data-translate="table.subtotal">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ovmItems">
+                            <tr><td colspan="5" class="text-center text-muted py-3" data-translate="message.loading">Loading…</td></tr>
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <th colspan="4" class="text-end" data-translate="label.totalht">Total HT</th>
+                                <th class="text-end" id="ovmHT">0</th>
+                            </tr>
+                            <tr hidden>
+                                <th colspan="4" class="text-end" data-translate="label.vat">TVA</th>
+                                <th class="text-end" id="ovmTVA">0</th>
+                            </tr>
+                            <tr hidden>
+                                <th colspan="4" class="text-end" data-translate="label.discount">Discount</th>
+                                <th class="text-end" id="ovmRemise">0</th>
+                            </tr>
+                            <tr>
+                                <th colspan="4" class="text-end" data-translate="label.total">Total</th>
+                                <th class="text-end fs-5" id="ovmTotal">0</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="confirmOrderBtn" class="btn btn-success">
+                    <i class="fa fa-check"></i> <span data-translate="button.confirmsale">Confirm sale</span>
+                </button>
+                <button class="btn btn-secondary fermerCommande" data-bs-dismiss="modal"><span data-translate="button.close">Close</span></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modals d'info/succès réutilisables -->
+<div class="modal fade" id="infoModal" tabindex="-1" aria-hidden="true" style="z-index:2009">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center p-4">
+                <div id="infoModalIcon" class="mb-3 fs-1">ℹ️</div>
+                <div id="infoModalText" class="mb-2"></div>
+                <button class="btn btn-primary mt-2 fermerCommande" data-bs-dismiss="modal">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Inventaire -->
+<div id="InventaireModal" class="fullscreen-modal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h2 class="modal-title">
+                <i class="fas fa-warehouse"></i>
+                <span data-translate="modal.inventory">Inventory Management</span>
+            </h2>
+            <button class="modal-close" onclick="closeModal('InventaireModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="form-section">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="float-left">
+                            <h5><i class="fas fa-list"></i> <span data-translate="modal.inventorylist">Inventory list</span></h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row justify-content-center" style="text-align:center">
+                <div class="col-md-12">
+                    <label style="cursor:pointer"><input style="cursor:pointer" type="radio" name="checkInventaire" checked id="chkPrixAchat"> <span data-translate="label.purchaseprice">Purchase price</span></label>
+                    <label style="cursor:pointer"><input style="cursor:pointer" type="radio" name="checkInventaire" id="chkPrixVente"> <span data-translate="label.saleprice">Sale price</span></label>
+                </div>
+            </div>
+            <div class="table-section" style="max-height: 600px; overflow-y: auto;overflow-x:auto">
+                <table id="inventaireTable" class="tabData" style="width:100%">
+                    <thead class="sticky-top bg-white">
+                        <tr>
+                            <th data-translate="table.reference">reference</th>
+                            <th data-translate="table.fullname">Full name</th>
+                            <th data-translate="table.purchaseprice">Purchase Price</th>
+                            <th data-translate="table.saleprice">Sale Price</th>
+                            <th data-translate="table.qtyinstock">Qty in stock</th>
+                            <th data-translate="table.totalincome">Total Income</th>
+                            <th data-translate="table.cumulative">Cumulative</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                    <tfoot class="table-primary text-end" style="background-color:#77B5FE">
+                        <tr>
+                            <th style="text-align:center" colspan="5" data-translate="label.totals">TOTALS</th>
+                            <th id="totalCell">0</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Depense -->
+<div id="DepenseModal" class="fullscreen-modal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h2 class="modal-title">
+                <i class="fas fa-money-bill-wave"></i>
+                <span data-translate="modal.expense">Expense Management</span>
+            </h2>
+            <button class="modal-close" onclick="closeModal('DepenseModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <p class="text-center mb-3" style="color:red;font-weight:500;"><span data-translate="expense.createcategoriesfirst">Il faut créer vos catégories de dépenses d'abord.</span></p>
+            <div class="form-section">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="float-left">
+                            <button class="btn btn-sm btn-success" id="AjoutCateogie" onclick="AjoutCateogie()"><span data-translate="button.addexpensecategory">Ajouter une catégorie de dépenses</span></button>
+                        </div>
+                        <div class="float-right">
+                            <button class="btn btn-sm btn-success" id="AjourDepense" onclick="AjourDepense()"><i class="fa fa-plus"></i> <span data-translate="button.addexpense">Add expense</span></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="float-left">
+                            <h5><i class="fas fa-list"></i> <span data-translate="modal.expenselist">List of expenses</span></h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row" style="padding:10px">
+                <div class="col-md-4">
+                    <label for="categorie" data-translate="label.category">Category</label>
+                    <select id="categorie" class="categorie input_focus selectChoix" style="width:100%">
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="Datedebut" data-translate="label.periodfrom">Period of :</label>
+                    <input type="date" name="Datedebut" value="" id="Datedebut" class="input_focus" />
+                    <span class="erreur"></span>
+                </div>
+                <div class="col-md-4">
+                    <label for="DateFin" data-translate="label.periodto">At </label>
+                    <input type="date" name="DateFin" value="" id="DateFin" class="input_focus" />
+                    <span class="erreur"></span>
+                </div>
+            </div>
+            <div class="row justify-content-center" style="text-align:center">
+                <div class="col-md-12">
+                    <span id="messageStruct" style="color:red"></span>
+                </div>
+            </div>
+            <div class="row justify-content-center" style="text-align:center;padding:15px">
+                <div class="col-md-3">
+                    <button class="btn btn-sm btn-primary" id="filterDepense" onclick="filterDepense()"><span data-translate="button.filter">Filter</span></button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="float-right" style="border:2px solid red;color:red">
+                        <h4><span data-translate="expense.totalexpenditure">Total expenditure :</span> <span id="totalDepense">0</span></h4>
+                    </div>
+                </div>
+            </div>
+            <div class="table-section">
+                <table id="depenseTable" class="tabData" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th hidden>ID</th>
+                            <th data-translate="table.category">Category</th>
+                            <th data-translate="table.nature">Nature</th>
+                            <th data-translate="table.amount">amount</th>
+                            <th data-translate="table.date">Date</th>
+                            <th data-translate="table.addedby">added by</th>
+                            <th hidden>IDcategorie</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Caisse -->
+<div id="CaisseModal" class="fullscreen-modal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h2 class="modal-title">
+                <i class="fas fa-cash-register"></i>
+                <span data-translate="modal.cashbox">Box</span>
+            </h2>
+            <button class="modal-close" onclick="closeModal('CaisseModal')">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="form-section">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="module-section">
+                            <div class="module-grid">
+                                <button class="module-button" onclick="navigateTo('VenteReel')" style="min-height: 30px;">
+                                    <span data-translate="cash.actualsales">Actual sales</span>
+                                </button>
+                                <button class="module-button" onclick="navigateTo('DetailVenteReel')" style="min-height: 30px;">
+                                    <span data-translate="cash.retailactualsales">Retail Actual Sales</span>
+                                </button>
+                                <button class="module-button" onclick="navigateTo('CaisseNet')" style="min-height: 30px;">
+                                    <span data-translate="cash.netcash">Net cash</span>
+                                </button>
+                                <button class="module-button" onclick="navigateTo('MargeBrute')" style="min-height: 30px;">
+                                    <span data-translate="cash.grossmargins">Gross Margins</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="forme" id="partieStructureVentesReel">
+                <h4><u data-translate="cash.actualsales">Actual Sales</u></h4>
+                <div class="row" style="padding:10px">
+                    <div class="col-md-3">
+                        <label for="debutVenteReel" data-translate="label.periodfrom">Period of :</label>
+                        <input type="datetime-local" name="debutVenteReel" value="" id="debutVenteReel" class="input_focus" />
+                        <span class="erreur"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="findVenteReel" data-translate="label.periodto">At </label>
+                        <input type="datetime-local" name="findVenteReel" value="" id="findVenteReel" class="input_focus" />
+                        <span class="erreur"></span>
+                    </div>
+                </div>
+                <div class="row justify-content-center" style="text-align:center">
+                    <div class="col-md-12">
+                        <span id="messageStructVenteReel" style="color:red"></span>
+                    </div>
+                </div>
+                <div class="row justify-content-center" style="text-align:center;padding:15px">
+                    <div class="col-md-3">
+                        <button class="btn btn-sm btn-primary" id="filterVenteReel" onclick="filterVenteReel()"><span data-translate="button.searchdetails">Search details</span></button>
+                    </div>
+                </div>
+                <div class="table-section">
+                    <table id="VenteReelTable" class="tabData" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th data-translate="table.date">Date</th>
+                                <th data-translate="table.invoiceno">Invoice No.</th>
+                                <th data-translate="table.customer">Customer</th>
+                                <th data-translate="table.totalamount">Total amount</th>
+                                <th data-translate="table.payment">Payment</th>
+                                <th data-translate="table.remaining">Remaining</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                        <tfoot class="table-primary text-end" style="background-color:#77B5FE">
+                            <tr>
+                                <th style="text-align:center" colspan="3" data-translate="label.totals">TOTALS</th>
+                                <th id="totalMontantVenteReel">0</th>
+                                <th id="totalMontantPaiementReel">0</th>
+                                <th id="totalMontantRestantReel">0</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+            <div class="forme" id="partieStructureDetailVentesReel">
+                <h4><u data-translate="cash.actualsalesdetails">Actual Sales Details</u></h4>
+                <div class="row" style="padding:10px">
+                    <div class="col-md-3">
+                        <label for="debutDetailVenteReel" data-translate="label.periodfrom">Period of :</label>
+                        <input type="datetime-local" name="debutDetailVenteReel" value="" id="debutDetailVenteReel" class="input_focus" />
+                        <span class="erreur"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="findDetailVenteReel" data-translate="label.periodto">At </label>
+                        <input type="datetime-local" name="findDetailVenteReel" value="" id="findDetailVenteReel" class="input_focus" />
+                        <span class="erreur"></span>
+                    </div>
+                </div>
+                <div class="row justify-content-center" style="text-align:center">
+                    <div class="col-md-12">
+                        <span id="messageStructDetailVenteReel" style="color:red"></span>
+                    </div>
+                </div>
+                <div class="row justify-content-center" style="text-align:center;padding:15px">
+                    <div class="col-md-3">
+                        <button class="btn btn-sm btn-primary" id="filterDetailVenteReel" onclick="filterVenteReelDetail()"><span data-translate="button.searchdetails">Search details</span></button>
+                    </div>
+                </div>
+                <div class="table-section">
+                    <table id="VenteDetailReelTable" class="tabData" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th data-translate="table.reference">Reference</th>
+                                <th data-translate="table.productname">Product name</th>
+                                <th data-translate="table.unitprice">Unit Price</th>
+                                <th data-translate="table.qty">Qty</th>
+                                <th data-translate="table.amount">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                        <tfoot class="table-primary text-end" style="background-color:#77B5FE">
+                            <tr>
+                                <th style="text-align:center" colspan="4" data-translate="label.totals">TOTALS</th>
+                                <th id="totalMontantDetailReel">0</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+            <div class="forme" id="partieStructureCaisseNette">
+                <h4><u data-translate="cash.netcash">Net Cash</u></h4>
+                <div class="row" style="padding:10px">
+                    <div class="col-md-3">
+                        <label for="debutCaisseNet" data-translate="label.periodfrom">Period of :</label>
+                        <input type="datetime-local" name="debutCaisseNet" value="" id="debutCaisseNet" class="input_focus" />
+                        <span class="erreur"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="finCaisseNet" data-translate="label.periodto">At </label>
+                        <input type="datetime-local" name="finCaisseNet" value="" id="finCaisseNet" class="input_focus" />
+                        <span class="erreur"></span>
+                    </div>
+                </div>
+                <div class="row justify-content-center" style="text-align:center">
+                    <div class="col-md-12">
+                        <span id="messageStructCaisseNet" style="color:red"></span>
+                    </div>
+                </div>
+                <div class="row justify-content-center" style="text-align:center;padding:15px">
+                    <div class="col-md-3">
+                        <button class="btn btn-sm btn-primary" id="filterCaisseNet" onclick="filterCaisseNet()"><span data-translate="button.searchdetails">Search details</span></button>
+                    </div>
+                </div>
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <table class="table-bordered table-financial mb-0" style="width:100%" id="table-caisse">
+                            <thead>
+                                <tr>
+                                    <th class="description-column" style="width: 70%;" data-translate="table.description">Description</th>
+                                    <th class="amount-column" style="width: 30%;" data-translate="table.amount">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="forme" id="partieStructureMargeBrute">
+                <h4><u data-translate="cash.grossmargins">Gross Margins</u></h4>
+                <div class="row" style="padding:10px">
+                    <div class="col-md-3">
+                        <label for="debutMarge" data-translate="label.periodfrom">Period of :</label>
+                        <input type="datetime-local" name="debutMarge" value="" id="debutMarge" class="input_focus" />
+                        <span class="erreur"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="finMarge" data-translate="label.periodto">At </label>
+                        <input type="datetime-local" name="finMarge" value="" id="finMarge" class="input_focus" />
+                        <span class="erreur"></span>
+                    </div>
+                </div>
+                <div class="row justify-content-center" style="text-align:center">
+                    <div class="col-md-12">
+                        <span id="messageStructMarge" style="color:red"></span>
+                    </div>
+                </div>
+                <div class="row justify-content-center" style="text-align:center;padding:15px">
+                    <div class="col-md-3">
+                        <button class="btn btn-sm btn-primary" id="filterMarge" onclick="filterMarge()"><span data-translate="button.searchdetails">Search details</span></button>
+                    </div>
+                </div>
+                <div class="table-section" style="max-height: 350px; overflow-y: auto">
+                    <table id="table-benefice" class="tabData" style="width:100%">
+                        <thead class="sticky-top bg-white">
+                            <tr>
+                                <th data-translate="table.bill">Bill</th>
+                                <th data-translate="table.date">Date</th>
+                                <th data-translate="table.customer">Customer</th>
+                                <th data-translate="table.totalamount">Total amount</th>
+                                <th data-translate="table.profitsales">Profit Sales</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Historie Client -->
+<div class="iframe-modal" id="HistorieClientModal" style="width:80%;margin-top:8%">
+    <input type="hidden" name="HistorieID" value="" id="HistorieID" />
+    <div class="form-section">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="float-left">
+                    <h5><i class="fas fa-history"></i><span data-translate="history.title">History</span> <span id="nameClient"></span></h5>
+                </div>
+                <div class="float-right">
+                    <button class="btn btn-sm btn-danger" onclick="FermerHistDep()" id="FermerHistDep"><span data-translate="button.close">Close</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-2">
+            <label for="DatedebutH" data-translate="label.periodfrom">Period of :</label>
+        </div>
+        <div class="col-md-3">
+            <input type="date" name="DatedebutH" value="" id="DatedebutH" class="input_focus" />
+            <span class="erreur"></span>
+        </div>
+        <div class="col-md-2">
+            <label for="DateFinH" data-translate="label.periodto">A </label>
+        </div>
+        <div class="col-md-3">
+            <input type="date" name="DateFinH" value="" id="DateFinH" class="input_focus" />
+            <span class="erreur"></span>
+        </div>
+    </div>
+    <div class="row justify-content-center" style="text-align:center">
+        <div class="col-md-12">
+            <span id="messageStructH" style="color:red"></span>
+        </div>
+    </div>
+    <div class="row justify-content-center" style="text-align:center">
+        <div class="col-md-3">
+            <button class="btn btn-sm btn-success" id="filterTabH" onclick="filterTabH()"><span data-translate="button.filter">Filter</span></button>
+        </div>
+    </div>
+    <div class="row" style="padding-top:10px">
+        <div class="col-md-12">
+            <ul class="nav nav-tabs" id="venteTabClient" role="tabData">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="pendingClient-tab" data-bs-toggle="tab" data-bs-target="#pendingClient" type="button" role="tab">
+                        <i class="fas fa-clock"></i> <span data-translate="tab.remaining">Remaining Bills</span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="paidClient-tab" data-bs-toggle="tab" data-bs-target="#paidClient" type="button" role="tab">
+                        <i class="fas fa-check-circle"></i> <span data-translate="tab.paid">Paid Invoices</span>
+                    </button>
+                </li>
+            </ul>
+            <div class="tab-content" id="venteTabClientContent">
+                <div class="tab-pane fade show active table-responsive" style="-webkit-overflow-scrolling:touch" id="pendingClient" role="tabpanel">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <table id="tabImpaye" class="tabData" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th hidden rowspan="2">ID</th>
+                                        <th rowspan="2" data-translate="table.invoiceno">Invoice No.</th>
+                                        <th colspan="3" data-translate="table.amount">Amount</th>
+                                        <th rowspan="2" data-translate="table.date">Date</th>
+                                        <th rowspan="2" data-translate="table.state">State</th>
+                                    </tr>
+                                    <tr>
+                                        <th data-translate="table.total">Total</th>
+                                        <th data-translate="table.remaining">Remaining</th>
+                                        <th data-translate="table.paid">paid</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                                <tfoot class="table-primary text-end" style="background-color:#77B5FE">
+                                    <tr>
+                                        <th style="text-align:center" data-translate="label.totals">TOTALS</th>
+                                        <th id="totalMontantTotal">0</th>
+                                        <th id="totalMontantRestant">0</th>
+                                        <th id="totalMontantVerse">0</th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-pane fade table-responsive" style="-webkit-overflow-scrolling:touch" id="paidClient" role="tabpanel">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <table id="tabPaye" class="tabData" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th hidden>ID</th>
+                                        <th data-translate="table.invoiceno">Invoice No.</th>
+                                        <th data-translate="table.amount">Amount</th>
+                                        <th data-translate="table.date">Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                                <tfoot class="table-primary text-end" style="background-color:#77B5FE">
+                                    <tr>
+                                        <th style="text-align:center" data-translate="label.totals">TOTALS</th>
+                                        <th id="totalMontantPaye">0</th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL PRODUIT-->
+<div class="iframe-modal" id="editIframe" style="width:1200px;margin-top:10%">
+    <h5 id="titleProd"></h5>
+    <div class="row justify-content-center" style="text-align:center">
+        <div class="col-md-12">
+            <div class="alert_Param hide">
+                <span class="fas fa-exclamation-circle"></span>
+                <span class="result_Param"></span>
+            </div>
+        </div>
+    </div>
+    <form id="editForm">
+        <input type="hidden" id="editId">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="row mb-1">
+                    <div class="col-md-12">
+                        <label class="form-label required" data-translate="label.productname">Product Name</label>
+                        <input type="text" class="input_focus" id="productName">
+                        <span class="erreur"></span>
+                    </div>
+                </div>
+                <div class="row mb-1">
+                    <div class="col-md-6">
+                        <label class="form-label" data-translate="label.barcode">Barcode</label>
+                        <input type="text" class="input_focus" id="productBarcode" maxlength="14">
+                        <span class="erreur"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="reference" data-translate="label.reference">Reference</label>
+                        <input type="text" class="input_focus" id="reference">
+                        <span class="erreur"></span>
+                    </div>
+                </div>
+                <div class="row mb-1">
+                    <div class="col-md-6">
+                        <label class="form-label required" data-translate="label.sellingprice">Selling price</label>
+                        <input type="text" class="input_focus" id="productPrice" min="0">
+                        <span class="erreur"></span>
+                    </div>
+                    <div class="col-md-6" hidden>
+                        <label class="form-label" data-translate="label.weight">Weight (grams)</label>
+                        <input type="text" class="input_focus" id="productWeight" min="0" max="6">
+                        <span class="erreur"></span>
+                    </div>
+                </div>
+                <div class="row mb-1">
+                    <div class="col-md-12">
+                        <label class="form-label" for="condition" data-translate="label.description">Description</label>
+                        <input type="text" name="condition" id="condition" class="input_focus" />
+                        <span class="erreur"></span>
+                    </div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6" style="border:1px solid #bdb7b7;">
+                        <label class="form-label" data-translate="label.audiofile">Audio file (will be limited to 30 seconds)</label>
+                        <input type="file" id="audioInput" accept="audio/*" class="form-control">
+                        <small id="audioInfo" class="text-muted d-block mt-1"></small>
+                        <div id="audioProcess" class="mt-2" style="display:none;">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <small class="text-muted" data-translate="message.audioprocessing">Audio processing...</small>
+                                <small class="text-muted"><span id="audioProgress">0</span>%</small>
+                            </div>
+                            <div class="progress" style="height: 6px;">
+                                <div id="audioProgressBar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div id="audioPreviewWrap" class="mt-2" style="display:none;">
+                            <audio id="audioPreview" controls class="w-100"></audio>
+                            <div class="text-end mt-1">
+                                <button type="button" id="audioClear" class="btn btn-link btn-sm" data-translate="button.removeaudio">Remove audio</button>
+                            </div>
+                        </div>
+                        <input type="hidden" id="audioRemoved" value="1">
+                    </div>
+                    <div class="col-md-6" style="border: 1px solid #bdb7b7; border-left: none">
+                        <label class="form-label" data-translate="label.videofile">Video file (will be limited to 30 seconds)</label>
+                        <input type="file" id="videoInput" accept="video/*" class="form-control">
+                        <small id="videoInfo" class="text-muted d-block mt-1"></small>
+                        <div id="videoProcess" class="mt-2" style="display:none;">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <small class="text-muted" data-translate="message.videoprocessing">Video processing...</small>
+                                <small class="text-muted"><span id="videoProgress">0</span>%</small>
+                            </div>
+                            <div class="progress" style="height: 6px;">
+                                <div id="videoProgressBar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div id="videoPreviewWrap" class="mt-2" style="display:none;">
+                            <video id="videoPreview" controls class="w-100 rounded" style="max-height:300px;"></video>
+                            <div class="text-end mt-1">
+                                <button type="button" id="videoClear" class="btn btn-link btn-sm" data-translate="button.removevideo">Remove video</button>
+                            </div>
+                        </div>
+                        <input type="hidden" id="videoRemoved" value="1">
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="row">
+                    <div class="d-flex align-items-center justify-content-between mb-2" style="display:none">
+                        <strong data-translate="label.productimages">Product images</strong>
+                        <span id="openMediaModal"></span>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label" data-translate="label.image1">image 1</label>
+                        <input type="file" id="productImage1" accept="image/*" style="display:none;">
+                        <button type="button" id="imgTrigger1" class="img-picker" aria-label="Choisir une image 1">
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                                <path d="M9 3l-1.5 2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2.5L15 3H9zm3 14a4 4 0 1 1 0-8 4 4 0 0 1 0 8z" />
+                            </svg>
+                            <img id="imgPreview1" alt="Aperçu image 1" hidden />
+                        </button>
+                        <div class="small text-muted mt-1" id="imgInfo1" data-translate="message.clickicon">Click the icon to choose…</div>
+                        <div class="text-danger" id="imgError1"></div>
+                        <button type="button" id="imgReset1" class="btn btn-link p-0" hidden data-translate="button.removeimage">Remove image</button>
+                        <input type="hidden" id="imgRemoved1" value="1">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label" data-translate="label.image2">image 2</label>
+                        <input type="file" id="productImage2" accept="image/*" style="display:none;">
+                        <button type="button" id="imgTrigger2" class="img-picker" aria-label="Choose one image 2">
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                                <path d="M9 3l-1.5 2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2.5L15 3H9zm3 14a4 4 0 1 1 0-8 4 4 0 0 1 0 8z" />
+                            </svg>
+                            <img id="imgPreview2" alt="Aperçu image 2" hidden />
+                        </button>
+                        <div class="small text-muted mt-1" id="imgInfo2" data-translate="message.clickicon">Click the icon to choose…</div>
+                        <div class="text-danger" id="imgError2"></div>
+                        <button type="button" id="imgReset2" class="btn btn-link p-0" hidden data-translate="button.removeimage">Remove image</button>
+                        <input type="hidden" id="imgRemoved2" value="1">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-6">
+                        <label class="form-label" data-translate="label.image3">image 3</label>
+                        <input type="file" id="productImage3" accept="image/*" style="display:none;">
+                        <button type="button" id="imgTrigger3" class="img-picker" aria-label="Choose one image 3">
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                                <path d="M9 3l-1.5 2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2.5L15 3H9zm3 14a4 4 0 1 1 0-8 4 4 0 0 1 0 8z" />
+                            </svg>
+                            <img id="imgPreview3" alt="Aperçu image 3" hidden />
+                        </button>
+                        <div class="small text-muted mt-1" id="imgInfo3" data-translate="message.clickicon">Click the icon to choose…</div>
+                        <div class="text-danger" id="imgError3"></div>
+                        <button type="button" id="imgReset3" class="btn btn-link p-0" hidden data-translate="button.removeimage">Remove image</button>
+                        <input type="hidden" id="imgRemoved3" value="1">
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label" data-translate="label.image4">image 4</label>
+                        <input type="file" id="productImage4" accept="image/*" style="display:none;">
+                        <button type="button" id="imgTrigger4" class="img-picker" aria-label="Choose an image 4">
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                                <path d="M9 3l-1.5 2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2.5L15 3H9zm3 14a4 4 0 1 1 0-8 4 4 0 0 1 0 8z" />
+                            </svg>
+                            <img id="imgPreview4" alt="Aperçu image 4" hidden />
+                        </button>
+                        <div class="small text-muted mt-1" id="imgInfo4" data-translate="message.clickicon">Click the icon to choose…</div>
+                        <div class="text-danger" id="imgError4"></div>
+                        <button type="button" id="imgReset4" class="btn btn-link p-0" hidden data-translate="button.removeimage">Remove image</button>
+                        <input type="hidden" id="imgRemoved4" value="1">
+                    </div>
+                </div>
+                <div class="mt-3" hidden>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <strong data-translate="label.existingimages">Existing images</strong>
+                        <div>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="imgPrev">◀</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="imgNext">▶</button>
+                        </div>
+                    </div>
+                    <div id="imageGallery" class="mt-2 d-flex flex-wrap gap-2"></div>
+                    <div class="small text-muted" id="imgPageInfo"></div>
+                </div>
+            </div>
+        </div>
+        <div class="row justify-content-end" style="text-align:right">
+            <div class="col-md-12">
+                <div class="form-required-message">
+                    <span data-translate="message.required">Fields marked with an asterisk</span> <span style="color: red;">*</span> <span data-translate="message.arerequired">are required.</span>
+                </div>
+            </div>
+        </div>
+        <div class="row justify-content-center mt-3" style="text-align:center">
+            <div class="col-md-6">
+                <button type="button" class="btn btn-sm btn-success" id="SaveProd" onclick="EnregistrerModifProduit()"><span data-translate="button.save">Save</span></button>
+                <button type="button" class="btn btn-sm btn-danger" id="CloseProd" onclick="fermerEditIframe()"><span data-translate="button.close">Close</span></button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- MODAL AJOUT EDIT DEPENSE-->
+<div class="iframe-modal" id="editIframeDepense" style="width:700px">
+    <div class="row">
+        <div class="col-md-12">
+            <h5 id="titleDepense"></h5>
+            <div class="row justify-content-center" style="text-align:center">
+                <div class="col-md-12">
+                    <div class="alert_Param hide">
+                        <span class="fas fa-exclamation-circle"></span>
+                        <span class="result_Param"></span>
+                    </div>
+                </div>
+            </div>
+            <form id="editForm">
+                <input type="hidden" id="editIdDep">
+                <div class="row mb-1">
+                    <div class="col-md-3">
+                        <label class="form-label required" for="categorieAdd" data-translate="label.category">Category</label>
+                    </div>
+                    <div class="col-md-9">
+                        <select id="categorieAdd" class="categorie input_focus selectChoix" style="width:100%">
+                        </select>
+                        <span class="erreur"></span>
+                    </div>
+                </div>
+                <div class="row mb-1">
+                    <div class="col-md-3">
+                        <label class="form-label required" for="nature" data-translate="label.nature">Nature</label>
+                    </div>
+                    <div class="col-md-9">
+                        <input type="text" name="nature" value="" id="nature" class="input_focus" />
+                        <span class="erreur"></span>
+                    </div>
+                </div>
+                <div class="row mb-1">
+                    <div class="col-md-3">
+                        <label class="form-label required" for="montant" data-translate="label.amount">Amount</label>
+                    </div>
+                    <div class="col-md-9">
+                        <input type="text" name="montant" value="" id="montant" class="input_focus" />
+                        <span class="erreur"></span>
+                    </div>
+                </div>
+                <div class="row mb-1">
+                    <div class="col-md-3">
+                        <label class="form-label required" for="dateDep" data-translate="label.date">Date</label>
+                    </div>
+                    <div class="col-md-9">
+                        <input type="date" name="dateDep" value="" id="dateDep" class="input_focus" />
+                        <span class="erreur"></span>
+                    </div>
+                </div>
+                <div class="row justify-content-end" style="text-align:right">
+                    <div class="col-md-12">
+                        <div class="form-required-message">
+                            <span data-translate="message.required">Fields marked with</span> <span style="color: red;">*</span> <span data-translate="message.arerequired">are required.</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row justify-content-center mt-3" style="text-align:center">
+                    <div class="col-md-6">
+                        <button type="button" class="btn btn-sm btn-success" id="SaveDep" onclick="EnregistrerModifDep()"><span data-translate="button.save">Save</span></button>
+                        <button type="button" class="btn btn-sm btn-danger" id="CloseDep" onclick="fermerEditDepIframe()"><span data-translate="button.close">Close</span></button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL LISTER CATEGORIE-->
+<div class="iframe-modal" id="editIframeCategorie" style="width:700px">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="float-left">
+                        <h5><i class="fas fa-list"></i> <span data-translate="category.listofcategories">List of categories</span></h5>
+                    </div>
+                    <div class="float-right">
+                        <button class="btn btn-sm btn-success" id="AjourCategorie" onclick="AjourCategorie()"><i class="fa fa-plus"></i> <span data-translate="button.addcategory">Add Category</span></button>
+                        <button class="btn btn-sm btn-danger" id="FermerCategorie" onclick="FermerCategorie()"><span data-translate="button.close">&times;Close</span></button>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="table-responsive">
+                        <table id="CategorieTable" class="tabData w-100" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th hidden width="4%">ID</th>
+                                    <th data-translate="table.wording">wording</th>
+                                    <th data-translate="table.dateadded">Date added</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL SUPPRESSION PRODUIT-->
+<div id="deleteProdModal" class="iframe-modal" style="width:400px">
+    <div class="row" style="border-bottom:1px solid rgba(255, 255, 255, 0.3)">
+        <div class="col-md-12">
+            <h5 data-translate="modal.deleteproduct">Delete Product</h5>
+        </div>
+    </div>
+    <div class="row justify-content-center" style="text-align:center">
+        <div class="col-md-12">
+            <div class="alert_Param hide">
+                <span class="fas fa-exclamation-circle"></span>
+                <span class="result_Param"></span>
+            </div>
+        </div>
+    </div>
+    <div class="iframe-content">
+        <input type="hidden" id="deleteProdId">
+        <p id="deleteProdMsg"></p><br />
+        <span id="bloquerSup" style="color:red"></span>
+        <hr />
+        <div class="row justify-content-end" style="text-align:right">
+            <div class="col-md-12">
+                <button onclick="confirmDeleteProd()" id="ouiSup" class="btn btn-danger"><span data-translate="button.yes">Yes</span></button>
+                <button onclick="fermerSupIframe()" id="nonSup" class="btn btn-secondary"><span data-translate="button.no">No</span></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL SUPPRESSION DEPENSE-->
+<div id="deleteDepenseModal" class="iframe-modal" style="width:400px">
+    <div class="row" style="border-bottom:1px solid rgba(255, 255, 255, 0.3)">
+        <div class="col-md-12">
+            <h5 data-translate="modal.deleteexpense">Deletion of expenses</h5>
+        </div>
+    </div><br />
+    <div class="row justify-content-center" style="text-align:center">
+        <div class="col-md-12">
+            <div class="alert_Param hide">
+                <span class="fas fa-exclamation-circle"></span>
+                <span class="result_Param"></span>
+            </div>
+        </div>
+    </div>
+    <div class="iframe-content">
+        <input type="hidden" id="deleteDepId">
+        <p id="deleteProdMsgDep"></p><br />
+        <span id="bloquerSupDep" style="color:red"></span>
+        <hr />
+        <div class="row justify-content-end" style="text-align:right">
+            <div class="col-md-12">
+                <button onclick="confirmDeleteDepense()" id="ouiSupDepense" class="btn btn-danger"><span data-translate="button.yes">Yes</span></button>
+                <button onclick="fermerSupDepenseIframe()" id="nonSupDepense" class="btn btn-secondary"><span data-translate="button.no">No</span></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL SUPPRESSION Categorie-->
+<div id="deleteCategorieModal" class="iframe-modal" style="width:400px; z-index: 2008">
+    <div class="row" style="border-bottom:1px solid rgba(255, 255, 255, 0.3)">
+        <div class="col-md-12">
+            <h5 data-translate="modal.deletecategory">Delete Category</h5>
+        </div>
+    </div><br />
+    <div class="row justify-content-center" style="text-align:center">
+        <div class="col-md-12">
+            <div class="alert_Param hide">
+                <span class="fas fa-exclamation-circle"></span>
+                <span class="result_Param"></span>
+            </div>
+        </div>
+    </div>
+    <div class="iframe-content">
+        <input type="hidden" id="deleteCatId">
+        <p id="deleteProdMsgCat"></p><br />
+        <span id="bloquerSupCat" style="color:red"></span>
+        <hr />
+        <div class="row justify-content-end" style="text-align:right">
+            <div class="col-md-12">
+                <button onclick="confirmDeleteCat()" id="ouiSupCat" class="btn btn-danger"><span data-translate="button.yes">Yes</span></button>
+                <button onclick="fermerSupCatIframe()" id="nonSupCat" class="btn btn-secondary"><span data-translate="button.no">No</span></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL Ajout EDIT Categorie-->
+<div id="CategorieModalAddEdit" class="iframe-modal" style="width:600px; z-index: 2008">
+    <div class="row">
+        <div class="col-md-12">
+            <h5 id="titleCategorie"></h5>
+            <div class="row justify-content-center" style="text-align:center">
+                <div class="col-md-12">
+                    <div class="alert_Param hide">
+                        <span class="fas fa-exclamation-circle"></span>
+                        <span class="result_Param"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <input type="hidden" id="editIdCate">
+                    <div class="row mb-1">
+                        <div class="col-md-3">
+                            <label class="form-label required" for="libelleCat" data-translate="label.wording">Wording</label>
+                        </div>
+                        <div class="col-md-9">
+                            <input type="text" name="libelleCat" value="" id="libelleCat" class="input_focus" />
+                            <span class="erreur"></span>
+                        </div>
+                    </div>
+                    <div class="row justify-content-end" style="text-align:right">
+                        <div class="col-md-12">
+                            <div class="form-required-message">
+                                <span data-translate="message.required">Fields marked with</span> <span style="color: red;">*</span> <span data-translate="message.arerequired">are required.</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row justify-content-center mt-3" style="text-align:center">
+                        <div class="col-md-12">
+                            <button type="button" class="btn btn-sm btn-success" id="SaveCat" onclick="EnregistrerModifCategorie()"><span data-translate="button.save">Save</span></button>
+                            <button type="button" class="btn btn-sm btn-danger" id="CloseCat" onclick="fermerEditCatIframe()"><span data-translate="button.close">Close</span></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL MODIFCATION CLIENT-->
+<div class="iframe-modal" id="editIframeClient">
+    <h5 id="titleCl"></h5>
+    <div class="row justify-content-center" style="text-align:center">
+        <div class="col-md-12">
+            <div class="alert_Param hide">
+                <span class="fas fa-exclamation-circle"></span>
+                <span class="result_Param"></span>
+            </div>
+        </div>
+    </div>
+    <form id="editFormCl">
+        <input type="hidden" id="editIdCl">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-1">
+                    <label class="form-label required" data-translate="label.fullname">Full name</label>
+                    <input type="text" class="input_focus" id="nomComplet">
+                    <span class="erreur"></span>
+                </div>
+                <div class="mb-1">
+                    <label class="form-label" data-translate="label.email">E-mail</label>
+                    <input type="text" class="input_focus" id="email" maxlength="75">
+                    <span class="erreur"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-1">
+                    <label class="form-label" data-translate="label.phone">Phone</label>
+                    <input type="text" class="input_focus" id="phone" maxlength="15">
+                    <span class="erreur"></span>
+                </div>
+                <div class="mb-1">
+                    <label class="form-label" for="observation" data-translate="label.observation">Observation</label>
+                    <input type="text" name="observation" value="" id="observation" class="input_focus" maxlength="250" />
+                    <span class="erreur"></span>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="mb-1">
+                    <label class="form-label" data-translate="label.address">Address</label>
+                    <input type="text" class="input_focus" id="adresse" maxlength="250">
+                    <span class="erreur"></span>
+                </div>
+            </div>
+        </div>
+        <div class="row justify-content-end" style="text-align:right">
+            <div class="col-md-12">
+                <div class="form-required-message">
+                    <span data-translate="message.required">Fields marked with</span> <span style="color: red;">*</span> <span data-translate="message.arerequired">are required.</span>
+                </div>
+            </div>
+        </div>
+        <div class="row justify-content-center" style="text-align:center">
+            <div class="col-md-6">
+                <button type="button" class="btn btn-sm btn-success" id="SaveClient" onclick="EnregistrerModifClient()"><span data-translate="button.save">Save</span></button>
+                <button type="button" class="btn btn-sm btn-danger" id="CloseClient" onclick="fermerEditIframeClient()"><span data-translate="button.close">Close</span></button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- MODAL MODIFCATION FOURNISSEUR-->
+<div class="iframe-modal" id="editIframeFournisseur">
+    <h5 id="titleFourn"></h5>
+    <div class="row justify-content-center" style="text-align:center">
+        <div class="col-md-12">
+            <div class="alert_Param hide">
+                <span class="fas fa-exclamation-circle"></span>
+                <span class="result_Param"></span>
+            </div>
+        </div>
+    </div>
+    <form>
+        <input type="hidden" id="editIdFourn">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-1">
+                    <label class="form-label required" data-translate="label.fullname">Full name</label>
+                    <input type="text" class="input_focus" id="nomCompletF">
+                    <span class="erreur"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-1">
+                    <label class="form-label" data-translate="label.phone">Phone</label>
+                    <input type="text" class="input_focus" id="phoneF" maxlength="15">
+                    <span class="erreur"></span>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="mb-1">
+                    <label class="form-label" data-translate="label.address">Address</label>
+                    <input type="text" class="input_focus" id="adresseF" maxlength="250">
+                    <span class="erreur"></span>
+                </div>
+            </div>
+        </div>
+        <div class="row justify-content-end" style="text-align:right">
+            <div class="col-md-12">
+                <div class="form-required-message">
+                    <span data-translate="message.required">Fields marked with</span> <span style="color: red;">*</span> <span data-translate="message.arerequired">are required.</span>
+                </div>
+            </div>
+        </div>
+        <div class="row justify-content-center" style="text-align:center">
+            <div class="col-md-6">
+                <button type="button" class="btn btn-sm btn-success" id="SaveF" onclick="EnregistrerModifFourn()"><span data-translate="button.save">Save</span></button>
+                <button type="button" class="btn btn-sm btn-danger" id="CloseF" onclick="fermerEditIframeFourn()"><span data-translate="button.close">Close</span></button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- MODAL SUPPRESSION CLIENT-->
+<div id="deleteProdModalCl" class="iframe-modal" style="width:400px">
+    <div class="row" style="border-bottom:1px solid rgba(255, 255, 255, 0.3)">
+        <div class="col-md-12">
+            <h5 data-translate="modal.deletecustomer">Customer Deletion</h5>
+        </div>
+    </div>
+    <hr />
+    <div class="row justify-content-center" style="text-align:center">
+        <div class="col-md-12">
+            <div class="alert_Param hide">
+                <span class="fas fa-exclamation-circle"></span>
+                <span class="result_Param"></span>
+            </div>
+        </div>
+    </div>
+    <div class="iframe-content">
+        <input type="hidden" id="deleteClId">
+        <p id="deleteProdMsgCl"></p><br />
+        <span id="bloquerSupCl" style="color:red"></span>
+        <hr />
+        <div class="row justify-content-end" style="text-align:right">
+            <div class="col-md-12">
+                <button onclick="confirmDeleteCl()" id="ouiSupCl" class="btn btn-danger"><span data-translate="button.yes">Yes</span></button>
+                <button onclick="fermerSupIframeCl()" id="nonSupCl" class="btn btn-secondary"><span data-translate="button.no">No</span></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL SUPPRESSION Fournisseur-->
+<div id="deleteProdModalFourn" class="iframe-modal" style="width:400px">
+    <div class="row" style="border-bottom:1px solid rgba(255, 255, 255, 0.3)">
+        <div class="col-md-12">
+            <h5 data-translate="modal.deletesupplier">Supplier Deletion</h5>
+        </div>
+    </div>
+    <hr />
+    <div class="row justify-content-center" style="text-align:center">
+        <div class="col-md-12">
+            <div class="alert_Param hide">
+                <span class="fas fa-exclamation-circle"></span>
+                <span class="result_Param"></span>
+            </div>
+        </div>
+    </div>
+    <div class="iframe-content">
+        <input type="hidden" id="deleteFournId">
+        <p id="deleteProdMsgFourn"></p><br />
+        <span id="bloquerSupFourn" style="color:red"></span>
+        <hr />
+        <div class="row justify-content-end" style="text-align:right">
+            <div class="col-md-12">
+                <button onclick="confirmDeleteFourn()" id="ouiSupFourn" class="btn btn-danger"><span data-translate="button.yes">Yes</span></button>
+                <button onclick="fermerSupIframeFournisseur()" id="nonSupFourn" class="btn btn-secondary"><span data-translate="button.no">No</span></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal d'importation -->
+<div class="iframe-modal" id="ImportModal" style="margin-top:120px;width:1200px;overflow-y:auto;">
+    <h5 class="text-center fw-bold text-primary" style="font-size: 1.5rem; text-decoration: underline;" id="titleProdImport"></h5>
+    <div class="row justify-content-center" style="text-align:center">
+        <div class="col-md-12">
+            <div class="alert_Param hide">
+                <span class="fas fa-exclamation-circle"></span>
+                <span class="result_Param"></span>
+            </div>
+        </div>
+    </div>
+    <form id="editForme">
+        <div class="print-settings-container">
+            <div class="container p-3 mt-4" style="max-width: 100%; border: 1px solid #ccc; border-radius: 8px; background-color: #fff;">
+                <div class="row justify-content-center" style="text-align:center">
+                    <div class="col-md-12">
+                        <span id="errorChoiceFeuille" style="color:red"></span>
+                    </div>
+                </div>
+                <fieldset class="border p-3 mb-3">
+                    <legend class="float-none w-auto px-2" style="font-size: 0.9rem;font-weight:bold" data-translate="import.excelfile">Excel file</legend>
+                    <div class="mb-2">
+                        <label class="form-label" data-translate="label.name">Name</label>
+                        <div class="input-group input-group-sm">
+                            <input type="text" class="form-control" id="nomFichierExcel" disabled style="height:28px" />
+                            <button class="btn btn-outline-secondary choiceFeuilleImport" type="button" style="height:28px">
+                                <i class="fas fa-file-excel"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" data-translate="label.sheets">sheets</label>
+                        <div class="input-group input-group-sm">
+                            <select class="form-select listFeuilleImport">
+                                <option>--</option>
+                            </select>
+                            <button class="btn btn-outline-success ListerFeuilleImport" type="button">
+                                <i class="fas fa-file-excel"></i> <span data-translate="button.listsheets">List sheets</span>
+                            </button>
+                        </div>
+                    </div>
+                    <fieldset class="border p-3 mb-3">
+                        <legend class="float-none w-auto px-2" style="font-size: 0.9rem;font-weight:bold" data-translate="import.matchcolumns">Match columns</legend>
+                        <div class="row mb-1">
+                            <div class="col-md-3">
+                                <label class="form-label" for="colCode" data-translate="label.productname">Product name :</label>
+                                <select id="colCode" class="TextRecherche input_focus selectChoix colonneFeuille" style="width:100%">
+                                </select>
+                                <span class="erreur"></span>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label" for="colLibelle" data-translate="label.sellingprice">selling price :</label>
+                                <select id="colLibelle" class="TextRecherche input_focus selectChoix colonneFeuille" style="width:100%">
+                                </select>
+                                <span class="erreur"></span>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label" for="colPrixAchat" data-translate="label.purchaseprice">Purchase price :</label>
+                                <select id="colPrixAchat" class="TextRecherche input_focus selectChoix colonneFeuille" style="width:100%">
+                                </select>
+                                <span class="erreur"></span>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label" for="colReference" data-translate="label.reference">Reference :</label>
+                                <select id="colReference" class="TextRecherche input_focus selectChoix colonneFeuille" style="width:100%">
+                                </select>
+                                <span class="erreur"></span>
+                            </div>
+                        </div>
+                        <div class="row mb-1">
+                            <div class="col-md-3">
+                                <label class="form-label" for="colBarre" data-translate="label.barcode">code barre :</label>
+                                <select id="colBarre" class="TextRecherche input_focus selectChoix colonneFeuille" style="width:100%">
+                                </select>
+                                <span class="erreur"></span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <span id="errorColonne" style="color:red"></span>
+                            </div>
+                        </div>
+                    </fieldset>
+                    <div class="row mb-2">
+                        <div class="col">
+                            <label class="form-label" for="ligneDu" data-translate="label.linefrom">Line of :</label>
+                            <input type="text" id="ligneDu" maxlength="4" class="form-control form-control-sm text-end input_focus champSaisiImport" value="0" />
+                            <span class="erreur"></span>
+                        </div>
+                        <div class="col">
+                            <label class="form-label" for="ligneAu" data-translate="label.lineto">to :</label>
+                            <input type="text" id="ligneAu" maxlength="4" class="form-control form-control-sm text-end input_focus champSaisiImport" value="0" />
+                            <span class="erreur"></span>
+                        </div>
+                    </div>
+                    <div class="row justify-content-center" style="text-align:center">
+                        <div class="col-md-12">
+                            <span id="errorLigne" style="color:red"></span>
+                        </div>
+                    </div>
+                </fieldset>
+                <input type="file" id="excelFileInput" accept=".xlsx, .xls" style="display: none;" />
+                <div class="d-flex justify-content-end gap-2">
+                    <button class="btn btn-sm btn-secondary" type="button" onclick="ImporterComptesPlan()">
+                        <i class="fas fa-file-import"></i> <span data-translate="button.import">Import</span>
+                    </button>
+                    <button class="btn btn-sm btn-danger" type="button" id="btnFermerModalImport">
+                        <i class="fas fa-times"></i> <span data-translate="button.close">Close</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="iframe-modal" style="z-index:2008;margin-top:120px;width:80%;" id="iframeImportPlan">
+    <div class="modal-header">
+        <h5 class="modal-title" data-translate="import.importedaccounts">Imported Accounts</h5>
+        <button class="btn-close" onclick="fermerIframeImport()"></button>
+    </div>
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-md-12">
+                <ul class="nav nav-tabs" id="venteTab" role="tabData">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="ListeProduit-tab" data-bs-toggle="tab" data-bs-target="#ListeProduit" type="button" role="tab">
+                            <i class="fas fa-list"></i> <span data-translate="import.productlist">Product List</span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="ListAnomalie-tab" data-bs-toggle="tab" data-bs-target="#ListAnomalie" type="button" role="tab">
+                            <i class="fas fa-exclamation-triangle"></i> <span data-translate="import.anomalies">Anomalies</span>
+                        </button>
+                    </li>
+                </ul>
+                <div class="tab-content" id="venteTabContent">
+                    <div class="tab-pane fade show active table-responsive" style="overflow-x:auto;-webkit-overflow-scrolling:touch" id="ListeProduit" role="tabpanel">
+                        <div class="row justify-content-center" style="text-align:center">
+                            <div class="col-md-12">
+                                <span id="messageErreurProduit" class="text-danger fw-bold mt-2"></span>
+                            </div>
+                        </div>
+                        <div class="row" style="padding-bottom:10px">
+                            <div class="col-md-12">
+                                <div class="float-right">
+                                    <button class="btn btn-sm btn-success" onclick="SaveProduit()" id="SaveProduit"><span data-translate="button.save">Save</span></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12" style="max-height: 400px; overflow-y: auto">
+                                <table class="tabList" id="tabComptesImportes" style="width:100%">
+                                    <thead class="sticky-top bg-white">
+                                        <tr>
+                                            <th data-translate="table.productname">Product name</th>
+                                            <th data-translate="table.sellingprice">Selling Price</th>
+                                            <th data-translate="table.purchaseprice">Purchase Price</th>
+                                            <th data-translate="table.reference">Reference</th>
+                                            <th data-translate="table.barcode">Barcode</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade table-responsive" style="overflow-x:auto;-webkit-overflow-scrolling:touch" id="ListAnomalie" role="tabpanel">
+                        <div class="text-end mt-2">
+                            <button id="btnExporterAnomalies" class="btn btn-outline-danger btn-sm" type="button">
+                                <i class="fas fa-file-excel"></i> <span data-translate="button.exportanomalies">Export Anomalies</span>
+                            </button>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12" style="max-height: 400px; overflow-y: auto">
+                                <table class="tabList" id="tabComptesImportesAnomalie" style="width:100%">
+                                    <thead class="sticky-top bg-white">
+                                        <tr>
+                                            <th data-translate="table.productname">Product name</th>
+                                            <th data-translate="table.sellingprice">Selling Price</th>
+                                            <th data-translate="table.purchaseprice">Purchase Price</th>
+                                            <th data-translate="table.reference">Reference</th>
+                                            <th data-translate="table.barcode">Barcode</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row mb-1">
+            <div class="col-md-1" style="background-color:#f44336"></div>
+            <div class="col">
+                <span style="font-weight:bold" data-translate="import.error1">Product name not filled</span>
+            </div>
+        </div>
+        <div class="row mb-1">
+            <div class="col-md-1" style="background-color:#ff9800"></div>
+            <div class="col">
+                <span style="font-weight:bold" data-translate="import.error2">Selling price not filled</span>
+            </div>
+        </div>
+        <div class="row mb-1">
+            <div class="col-md-1" style="background-color:#ffcc80"></div>
+            <div class="col">
+                <span style="font-weight:bold" data-translate="import.error3">Selling price must be valid number</span>
+            </div>
+        </div>
+        <div class="row mb-1">
+            <div class="col-md-1" style="background-color:#ffe082"></div>
+            <div class="col">
+                <span style="font-weight:bold" data-translate="import.error4">Purchase price must be valid number</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="overlay-loading" style="display: none;">
+    <div class="loader-wrapper">
+        <img src="~/images/waw1.png" alt="Chargement..." class="loader-logo" />
+        <div class="spinner"></div>
+        <div class="loader-text"><span data-translate="message.loading">Loading...</span> <span id="loading-percent">0%</span></div>
+    </div>
+</div>
+
+<script>
+    // ===== TRADUCTIONS COMPLÈTES POUR TOUS LES MODALS =====
+    const translations = {
+        fr: {
+            // === MODALS ===
+            "modal.merchandise": "Gestion de la Marchandise",
+            "modal.productlist": "Liste des Produits",
+            "modal.customer": "Gestion des Clients",
+            "modal.supplier": "Gestion des Fournisseurs",
+            "modal.customerdetails": "Détails du Client",
+            "modal.saledetails": "Détails de la Vente",
+            "modal.vieworders": "Voir les commandes",
+            "modal.orderslist": "Liste des Commandes",
+            "modal.inventory": "Gestion des Inventaires",
+            "modal.inventorylist": "Liste des inventaires",
+            "modal.expense": "Gestion des Dépenses",
+            "modal.expenselist": "Liste des dépenses",
+            "modal.cashbox": "Caisse",
+            "modal.deleteproduct": "Suppression de Produit",
+            "modal.deleteexpense": "Suppression de Dépense",
+            "modal.deletecategory": "Suppression de Catégorie",
+            "modal.deletecustomer": "Suppression Client",
+            "modal.deletesupplier": "Suppression Fournisseur",
+
+            // === ONGLETS ===
+            "tab.goods": "Marchandises",
+            "tab.performances": "Performances",
+            "tab.customerlist": "Liste des Clients",
+            "tab.customerreport": "Rapport Client",
+            "tab.supplierlist": "Liste des Fournisseurs",
+            "tab.supplierreport": "Rapport Fournisseur",
+            "tab.remaining": "Factures Restantes",
+            "tab.paid": "Factures Payées",
+
+            // === BOUTONS ===
+            "button.import": "Importer",
+            "button.addproduct": "Ajouter un produit",
+            "button.addcustomer": "Ajouter un client",
+            "button.addsupplier": "Ajouter un fournisseur",
+            "button.addexpense": "Ajouter une dépense",
+            "button.addcategory": "Ajouter une catégorie",
+            "button.categorylist": "Ajouter une catégorie de dépenses",
+            "button.search": "Rechercher",
+            "button.filter": "Filtrer",
+            "button.close": "Fermer",
+            "button.save": "Enregistrer",
+            "button.yes": "Oui",
+            "button.no": "Non",
+            "button.reload": "Recharger",
+            "button.confirmsale": "Confirmer la vente",
+            "button.searchdetails": "Rechercher détails",
+            "button.removeaudio": "Supprimer l'audio",
+            "button.removevideo": "Supprimer la vidéo",
+            "button.removeimage": "Supprimer l'image",
+            "button.listsheets": "Lister les feuilles",
+            "button.exportanomalies": "Exporter les anomalies",
+
+            // === LABELS ===
+            "label.startdate": "Date début",
+            "label.enddate": "Date fin",
+            "label.byquantity": "Par quantité",
+            "label.bymargin": "Par marge",
+            "label.byamount": "Par montant",
+            "label.totals": "TOTAUX",
+            "label.category": "Catégorie",
+            "label.periodfrom": "Période du :",
+            "label.periodto": "au ",
+            "label.purchaseprice": "Prix d'achat",
+            "label.saleprice": "Prix de vente",
+            "label.totalht": "Total HT",
+            "label.vat": "TVA",
+            "label.discount": "Remise",
+            "label.total": "Total",
+            "label.productname": "Nom du produit",
+            "label.barcode": "Code-barre",
+            "label.reference": "Référence",
+            "label.sellingprice": "Prix de vente",
+            "label.weight": "Poids (grammes)",
+            "label.description": "Description",
+            "label.audiofile": "Fichier audio (sera limité à 30 secondes)",
+            "label.videofile": "Fichier vidéo (sera limité à 30 secondes)",
+            "label.productimages": "Images du produit",
+            "label.image1": "image 1",
+            "label.image2": "image 2",
+            "label.image3": "image 3",
+            "label.image4": "image 4",
+            "label.existingimages": "Images existantes",
+            "label.fullname": "Nom complet",
+            "label.email": "E-mail",
+            "label.phone": "Téléphone",
+            "label.address": "Adresse",
+            "label.observation": "Observation",
+            "label.nature": "Nature",
+            "label.amount": "Montant",
+            "label.date": "Date",
+            "label.wording": "Libellé",
+            "label.name": "Nom",
+            "label.sheets": "feuilles",
+            "label.linefrom": "Ligne de :",
+            "label.lineto": "à :",
+
+            // === TABLEAUX ===
+            "table.barcode": "Code-barre",
+            "table.reference": "Référence",
+            "table.productname": "Nom du Produit",
+            "table.sellingprice": "Prix de vente",
+            "table.weight": "Poids",
+            "table.position": "Position",
+            "table.quantitysold": "Quantité vendue",
+            "table.totalamount": "Montant total",
+            "table.margin": "Marge",
+            "table.fullname": "Nom complet",
+            "table.phone": "Téléphone",
+            "table.address": "Adresse",
+            "table.dateadded": "Date d'ajout",
+            "table.email": "E-mail",
+            "table.customername": "Nom du Client",
+            "table.suppliername": "Nom du Fournisseur",
+            "table.amountpaid": "Montant payé",
+            "table.remainingamount": "Montant restant",
+            "table.invoiceno": "N° Facture",
+            "table.customer": "Client",
+            "table.phonenumber": "N° Téléphone",
+            "table.amount": "Montant",
+            "table.date": "Date",
+            "table.ref": "Réf.",
+            "table.article": "Article",
+            "table.pu": "PU",
+            "table.qty": "Qté",
+            "table.subtotal": "Sous-total",
+            "table.purchaseprice": "Prix d'achat",
+            "table.saleprice": "Prix de vente",
+            "table.qtyinstock": "Qté en stock",
+            "table.totalincome": "Revenu total",
+            "table.cumulative": "Cumulatif",
+            "table.category": "Catégorie",
+            "table.nature": "Nature",
+            "table.addedby": "ajouté par",
+            "table.payment": "Paiement",
+            "table.remaining": "Restant",
+            "table.unitprice": "Prix unitaire",
+            "table.description": "Description",
+            "table.bill": "Facture",
+            "table.profitsales": "Bénéfice Ventes",
+            "table.state": "État",
+            "table.total": "Total",
+            "table.paid": "payé",
+            "table.wording": "libellé",
+
+            // === PERFORMANCE ===
+            "performance.title": "Classement des Produits Vendus",
+
+            // === EXPENSE ===
+            "expense.totalexpenditure": "Total des dépenses :",
+            "expense.createcategoriesfirst": "Il faut créer vos catégories de dépenses d'abord.",
+
+            // === CASH ===
+            "cash.actualsales": "Ventes réelles",
+            "cash.retailactualsales": "Ventes réelles détail",
+            "cash.netcash": "Caisse nette",
+            "cash.grossmargins": "Marges brutes",
+            "cash.actualsalesdetails": "Détails des Ventes Réelles",
+
+            // === HISTORY ===
+            "history.title": "Historique",
+
+            // === ORDER ===
+            "order.currentsales": "Ventes en cours",
+            "order.filterbycustomer": "Filtrer par client...",
+            "order.finalizemyorder": "Finaliser ma commande",
+
+            // === CATEGORY ===
+            "category.listofcategories": "Liste des catégories",
+
+            // === IMPORT ===
+            "import.excelfile": "Fichier Excel",
+            "import.matchcolumns": "Correspondance des colonnes",
+            "import.importedaccounts": "Comptes Importés",
+            "import.productlist": "Liste des produits",
+            "import.anomalies": "Les anomalies",
+            "import.error1": "Le nom du produit n'est pas renseigné",
+            "import.error2": "Le Prix de vente du produit n'est pas renseigné",
+            "import.error3": "Le Prix de vente doit être un nombre valide (ex: 50 ou 50.75)",
+            "import.error4": "Le Prix d'achat doit être un nombre valide (ex: 50 ou 50.75)",
+
+            // === MESSAGES ===
+            "message.loading": "Chargement...",
+            "message.required": "Les champs marqués d'un",
+            "message.arerequired": "sont obligatoires.",
+            "message.clickicon": "Cliquez sur l'icône pour choisir…",
+            "message.audioprocessing": "Traitement audio...",
+            "message.videoprocessing": "Traitement vidéo..."
+        },
+        en: {
+            // === MODALS ===
+            "modal.merchandise": "Merchandise Management",
+            "modal.productlist": "Product List",
+            "modal.customer": "Customer Management",
+            "modal.supplier": "Supplier Management",
+            "modal.customerdetails": "Customer Details",
+            "modal.saledetails": "Sale Details",
+            "modal.vieworders": "View orders",
+            "modal.orderslist": "Orders List",
+            "modal.inventory": "Inventory Management",
+            "modal.inventorylist": "Inventory list",
+            "modal.expense": "Expense Management",
+            "modal.expenselist": "List of expenses",
+            "modal.cashbox": "Cash Box",
+            "modal.deleteproduct": "Delete Product",
+            "modal.deleteexpense": "Delete Expense",
+            "modal.deletecategory": "Delete Category",
+            "modal.deletecustomer": "Delete Customer",
+            "modal.deletesupplier": "Delete Supplier",
+
+            // === TABS ===
+            "tab.goods": "Goods",
+            "tab.performances": "Performances",
+            "tab.customerlist": "Customer List",
+            "tab.customerreport": "Customer Report",
+            "tab.supplierlist": "Supplier List",
+            "tab.supplierreport": "Supplier Report",
+            "tab.remaining": "Remaining Bills",
+            "tab.paid": "Paid Invoices",
+
+            // === BUTTONS ===
+            "button.import": "Import",
+            "button.addproduct": "Add product",
+            "button.addcustomer": "Add customer",
+            "button.addsupplier": "Add supplier",
+            "button.addexpense": "Add expense",
+            "button.addcategory": "Add category",
+            "button.categorylist": "Category lists",
+            "button.addexpensecategory": "Add an expense category",
+            "button.search": "Search",
+            "button.filter": "Filter",
+            "button.close": "Close",
+            "button.save": "Save",
+            "button.yes": "Yes",
+            "button.no": "No",
+            "button.reload": "Reload",
+            "button.confirmsale": "Confirm sale",
+            "button.searchdetails": "Search details",
+            "button.removeaudio": "Remove audio",
+            "button.removevideo": "Remove video",
+            "button.removeimage": "Remove image",
+            "button.listsheets": "List sheets",
+            "button.exportanomalies": "Export Anomalies",
+
+            // === LABELS ===
+            "label.startdate": "Start date",
+            "label.enddate": "End date",
+            "label.byquantity": "By quantity",
+            "label.bymargin": "By margin",
+            "label.byamount": "By amount",
+            "label.totals": "TOTALS",
+            "label.category": "Category",
+            "label.periodfrom": "Period from:",
+            "label.periodto": "to ",
+            "label.purchaseprice": "Purchase price",
+            "label.saleprice": "Sale price",
+            "label.totalht": "Total excl. tax",
+            "label.vat": "VAT",
+            "label.discount": "Discount",
+            "label.total": "Total",
+            "label.productname": "Product name",
+            "label.barcode": "Barcode",
+            "label.reference": "Reference",
+            "label.sellingprice": "Selling price",
+            "label.weight": "Weight (grams)",
+            "label.description": "Description",
+            "label.audiofile": "Audio file (will be limited to 30 seconds)",
+            "label.videofile": "Video file (will be limited to 30 seconds)",
+            "label.productimages": "Product images",
+            "label.image1": "image 1",
+            "label.image2": "image 2",
+            "label.image3": "image 3",
+            "label.image4": "image 4",
+            "label.existingimages": "Existing images",
+            "label.fullname": "Full name",
+            "label.email": "E-mail",
+            "label.phone": "Phone",
+            "label.address": "Address",
+            "label.observation": "Observation",
+            "label.nature": "Nature",
+            "label.amount": "Amount",
+            "label.date": "Date",
+            "label.wording": "Wording",
+            "label.name": "Name",
+            "label.sheets": "sheets",
+            "label.linefrom": "Line from:",
+            "label.lineto": "to:",
+
+            // === TABLES ===
+            "table.barcode": "Barcode",
+            "table.reference": "Reference",
+            "table.productname": "Product Name",
+            "table.sellingprice": "Selling price",
+            "table.weight": "Weight",
+            "table.position": "Position",
+            "table.quantitysold": "Quantity sold",
+            "table.totalamount": "Total amount",
+            "table.margin": "Margin",
+            "table.fullname": "Full Name",
+            "table.phone": "Phone",
+            "table.address": "Address",
+            "table.dateadded": "Date added",
+            "table.email": "E-mail",
+            "table.customername": "Customer Name",
+            "table.suppliername": "Supplier Name",
+            "table.amountpaid": "Amount paid",
+            "table.remainingamount": "Remaining amount",
+            "table.invoiceno": "Invoice No.",
+            "table.customer": "Customer",
+            "table.phonenumber": "Phone Number",
+            "table.amount": "Amount",
+            "table.date": "Date",
+            "table.ref": "Ref.",
+            "table.article": "Article",
+            "table.pu": "UP",
+            "table.qty": "Qty",
+            "table.subtotal": "Subtotal",
+            "table.purchaseprice": "Purchase Price",
+            "table.saleprice": "Sale Price",
+            "table.qtyinstock": "Qty in stock",
+            "table.totalincome": "Total Income",
+            "table.cumulative": "Cumulative",
+            "table.category": "Category",
+            "table.nature": "Nature",
+            "table.addedby": "added by",
+            "table.payment": "Payment",
+            "table.remaining": "Remaining",
+            "table.unitprice": "Unit Price",
+            "table.description": "Description",
+            "table.bill": "Bill",
+            "table.profitsales": "Profit Sales",
+            "table.state": "State",
+            "table.total": "Total",
+            "table.paid": "paid",
+            "table.wording": "wording",
+
+            // === PERFORMANCE ===
+            "performance.title": "Ranking of Products Sold",
+
+            // === EXPENSE ===
+            "expense.totalexpenditure": "Total expenditure:",
+            "expense.createcategoriesfirst": "You need to create your expense categories first.",
+
+            // === CASH ===
+            "cash.actualsales": "Actual sales",
+            "cash.retailactualsales": "Retail Actual Sales",
+            "cash.netcash": "Net cash",
+            "cash.grossmargins": "Gross Margins",
+            "cash.actualsalesdetails": "Actual Sales Details",
+
+            // === HISTORY ===
+            "history.title": "History",
+
+            // === ORDER ===
+            "order.currentsales": "Current sales",
+            "order.filterbycustomer": "Filter by customer...",
+            "order.finalizemyorder": "Finalize my order",
+
+            // === CATEGORY ===
+            "category.listofcategories": "List of categories",
+
+            // === IMPORT ===
+            "import.excelfile": "Excel file",
+            "import.matchcolumns": "Match columns",
+            "import.importedaccounts": "Imported Accounts",
+            "import.productlist": "Product List",
+            "import.anomalies": "Anomalies",
+            "import.error1": "Product name not filled",
+            "import.error2": "Selling price not filled",
+            "import.error3": "Selling price must be a valid number (e.g.: 50 or 50.75)",
+            "import.error4": "Purchase price must be a valid number (e.g.: 50 or 50.75)",
+
+            // === MESSAGES ===
+            "message.loading": "Loading...",
+            "message.required": "Fields marked with",
+            "message.arerequired": "are required.",
+            "message.clickicon": "Click the icon to choose…",
+            "message.audioprocessing": "Audio processing...",
+            "message.videoprocessing": "Video processing..."
+        },
+        ar: {
+            // === MODALS ===
+            "modal.merchandise": "إدارة البضائع",
+            "modal.productlist": "قائمة المنتجات",
+            "modal.customer": "إدارة العملاء",
+            "modal.supplier": "إدارة الموردين",
+            "modal.customerdetails": "تفاصيل العميل",
+            "modal.saledetails": "تفاصيل البيع",
+            "modal.vieworders": "عرض الطلبات",
+            "modal.orderslist": "قائمة الطلبات",
+            "modal.inventory": "إدارة المخزون",
+            "modal.inventorylist": "قائمة المخزون",
+            "modal.expense": "إدارة النفقات",
+            "modal.expenselist": "قائمة النفقات",
+            "modal.cashbox": "الصندوق",
+            "modal.deleteproduct": "حذف المنتج",
+            "modal.deleteexpense": "حذف المصروف",
+            "modal.deletecategory": "حذف الفئة",
+            "modal.deletecustomer": "حذف العميل",
+            "modal.deletesupplier": "حذف المورد",
+
+            // === TABS ===
+            "tab.goods": "البضائع",
+            "tab.performances": "الأداء",
+            "tab.customerlist": "قائمة العملاء",
+            "tab.customerreport": "تقرير العملاء",
+            "tab.supplierlist": "قائمة الموردين",
+            "tab.supplierreport": "تقرير الموردين",
+            "tab.remaining": "الفواتير المتبقية",
+            "tab.paid": "الفواتير المدفوعة",
+
+            // === BUTTONS ===
+            "button.import": "استيراد",
+            "button.addproduct": "إضافة منتج",
+            "button.addcustomer": "إضافة عميل",
+            "button.addsupplier": "إضافة مورد",
+            "button.addexpense": "إضافة مصروف",
+            "button.addcategory": "إضافة فئة",
+            "button.categorylist": "قوائم الفئات",
+            "button.addexpensecategory": "إضافة فئة نفقات",
+            "button.search": "بحث",
+            "button.filter": "تصفية",
+            "button.close": "إغلاق",
+            "button.save": "حفظ",
+            "button.yes": "نعم",
+            "button.no": "لا",
+            "button.reload": "إعادة تحميل",
+            "button.confirmsale": "تأكيد البيع",
+            "button.searchdetails": "البحث عن التفاصيل",
+            "button.removeaudio": "إزالة الصوت",
+            "button.removevideo": "إزالة الفيديو",
+            "button.removeimage": "إزالة الصورة",
+            "button.listsheets": "قائمة الأوراق",
+            "button.exportanomalies": "تصدير الحالات الشاذة",
+
+            // === LABELS ===
+            "label.startdate": "تاريخ البداية",
+            "label.enddate": "تاريخ النهاية",
+            "label.byquantity": "حسب الكمية",
+            "label.bymargin": "حسب الهامش",
+            "label.byamount": "حسب المبلغ",
+            "label.totals": "المجاميع",
+            "label.category": "الفئة",
+            "label.periodfrom": "الفترة من:",
+            "label.periodto": "إلى ",
+            "label.purchaseprice": "سعر الشراء",
+            "label.saleprice": "سعر البيع",
+            "label.totalht": "المجموع بدون ضريبة",
+            "label.vat": "ضريبة القيمة المضافة",
+            "label.discount": "خصم",
+            "label.total": "المجموع",
+            "label.productname": "اسم المنتج",
+            "label.barcode": "الباركود",
+            "label.reference": "المرجع",
+            "label.sellingprice": "سعر البيع",
+            "label.weight": "الوزن (جرام)",
+            "label.description": "الوصف",
+            "label.audiofile": "ملف صوتي (سيتم تقييده بـ 30 ثانية)",
+            "label.videofile": "ملف فيديو (سيتم تقييده بـ 30 ثانية)",
+            "label.productimages": "صور المنتج",
+            "label.image1": "صورة 1",
+            "label.image2": "صورة 2",
+            "label.image3": "صورة 3",
+            "label.image4": "صورة 4",
+            "label.existingimages": "الصور الموجودة",
+            "label.fullname": "الاسم الكامل",
+            "label.email": "البريد الإلكتروني",
+            "label.phone": "الهاتف",
+            "label.address": "العنوان",
+            "label.observation": "ملاحظة",
+            "label.nature": "الطبيعة",
+            "label.amount": "المبلغ",
+            "label.date": "التاريخ",
+            "label.wording": "الصياغة",
+            "label.name": "الاسم",
+            "label.sheets": "أوراق",
+            "label.linefrom": "السطر من:",
+            "label.lineto": "إلى:",
+
+            // === TABLES ===
+            "table.barcode": "الباركود",
+            "table.reference": "المرجع",
+            "table.productname": "اسم المنتج",
+            "table.sellingprice": "سعر البيع",
+            "table.weight": "الوزن",
+            "table.position": "الموقع",
+            "table.quantitysold": "الكمية المباعة",
+            "table.totalamount": "المبلغ الإجمالي",
+            "table.margin": "الهامش",
+            "table.fullname": "الاسم الكامل",
+            "table.phone": "الهاتف",
+            "table.address": "العنوان",
+            "table.dateadded": "تاريخ الإضافة",
+            "table.email": "البريد الإلكتروني",
+            "table.customername": "اسم العميل",
+            "table.suppliername": "اسم المورد",
+            "table.amountpaid": "المبلغ المدفوع",
+            "table.remainingamount": "المبلغ المتبقي",
+            "table.invoiceno": "رقم الفاتورة",
+            "table.customer": "العميل",
+            "table.phonenumber": "رقم الهاتف",
+            "table.amount": "المبلغ",
+            "table.date": "التاريخ",
+            "table.ref": "المرجع",
+            "table.article": "المقالة",
+            "table.pu": "س.و",
+            "table.qty": "الكمية",
+            "table.subtotal": "المجموع الفرعي",
+            "table.purchaseprice": "سعر الشراء",
+            "table.saleprice": "سعر البيع",
+            "table.qtyinstock": "الكمية في المخزون",
+            "table.totalincome": "الدخل الإجمالي",
+            "table.cumulative": "تراكمي",
+            "table.category": "الفئة",
+            "table.nature": "الطبيعة",
+            "table.addedby": "أضيف بواسطة",
+            "table.payment": "الدفع",
+            "table.remaining": "المتبقي",
+            "table.unitprice": "سعر الوحدة",
+            "table.description": "الوصف",
+            "table.bill": "الفاتورة",
+            "table.profitsales": "أرباح المبيعات",
+            "table.state": "الحالة",
+            "table.total": "المجموع",
+            "table.paid": "مدفوع",
+            "table.wording": "صياغة",
+
+            // === PERFORMANCE ===
+            "performance.title": "تصنيف المنتجات المباعة",
+
+            // === EXPENSE ===
+            "expense.totalexpenditure": "إجمالي النفقات:",
+            "expense.createcategoriesfirst": "يجب إنشاء فئات النفقات أولاً.",
+
+            // === CASH ===
+            "cash.actualsales": "المبيعات الفعلية",
+            "cash.retailactualsales": "المبيعات الفعلية بالتجزئة",
+            "cash.netcash": "النقد الصافي",
+            "cash.grossmargins": "الهوامش الإجمالية",
+            "cash.actualsalesdetails": "تفاصيل المبيعات الفعلية",
+
+            // === HISTORY ===
+            "history.title": "التاريخ",
+
+            // === ORDER ===
+            "order.currentsales": "المبيعات الحالية",
+            "order.filterbycustomer": "تصفية حسب العميل...",
+            "order.finalizemyorder": "إنهاء طلبي",
+
+            // === CATEGORY ===
+            "category.listofcategories": "قائمة الفئات",
+
+            // === IMPORT ===
+            "import.excelfile": "ملف Excel",
+            "import.matchcolumns": "مطابقة الأعمدة",
+            "import.importedaccounts": "الحسابات المستوردة",
+            "import.productlist": "قائمة المنتجات",
+            "import.anomalies": "الحالات الشاذة",
+            "import.error1": "لم يتم ملء اسم المنتج",
+            "import.error2": "لم يتم ملء سعر البيع",
+            "import.error3": "يجب أن يكون سعر البيع رقمًا صحيحًا (مثال: 50 أو 50.75)",
+            "import.error4": "يجب أن يكون سعر الشراء رقمًا صحيحًا (مثال: 50 أو 50.75)",
+
+            // === MESSAGES ===
+            "message.loading": "جاري التحميل...",
+            "message.required": "الحقول المميزة بـ",
+            "message.arerequired": "مطلوبة.",
+            "message.clickicon": "انقر على الأيقونة للاختيار…",
+            "message.audioprocessing": "معالجة الصوت...",
+            "message.videoprocessing": "معالجة الفيديو..."
+        }
+    };
+
+    // اللغات RTL
+    const rtlLanguages = ['ar'];
+
+    // مدير الترجمة
+    class Translator {
+        constructor() {
+            this.currentLang = localStorage.getItem('waaw_language') || 'fr';
+            this.init();
+        }
+
+        init() {
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    this.setLanguage(e.currentTarget.dataset.lang);
+                });
+            });
+            this.setLanguage(this.currentLang);
+        }
+
+        setLanguage(lang) {
+            this.currentLang = lang;
+            localStorage.setItem('waaw_language', lang);
+
+            document.documentElement.setAttribute('dir',
+                rtlLanguages.includes(lang) ? 'rtl' : 'ltr'
+            );
+            document.documentElement.setAttribute('lang', lang);
+
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.lang === lang);
+            });
+
+            this.translatePage();
+
+            window.dispatchEvent(new CustomEvent('languageChanged', { detail: { lang: lang } }));
+        }
+
+        translatePage() {
+            const lang = translations[this.currentLang];
+
+            // Traduire les éléments avec data-translate
+            document.querySelectorAll('[data-translate]').forEach(el => {
+                const key = el.dataset.translate;
+                if (lang && lang[key]) {
+                    el.textContent = lang[key];
+                }
+            });
+
+            // Traduire les placeholders
+            document.querySelectorAll('[data-translate-placeholder]').forEach(el => {
+                const key = el.dataset.translatePlaceholder;
+                if (lang && lang[key]) {
+                    el.placeholder = lang[key];
+                }
+            });
+
+            // Traduire les valeurs (pour textarea et input)
+            document.querySelectorAll('[data-translate-value]').forEach(el => {
+                const key = el.dataset.translateValue;
+                if (lang && lang[key]) {
+                    el.value = lang[key];
+                }
+            });
+        }
+
+        getCurrentLanguage() {
+            return this.currentLang;
+        }
+
+        translate(key) {
+            const lang = translations[this.currentLang];
+            return lang && lang[key] ? lang[key] : key;
+        }
+    }
+
+    // Initialiser traducteur
+    const translator = new Translator();
+
+    // Re-traduire après chargement dynamique de contenu
+    document.addEventListener('DOMContentLoaded', () => {
+        translator.translatePage();
+    });
+
+    // Observer pour traduire le contenu ajouté dynamiquement
+    const observer = new MutationObserver(() => {
+        translator.translatePage();
+    });
+
+    observer.observe(document.body, {
+        childList: true,
+        subtree: true
+    });
+</script>

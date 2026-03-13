@@ -1,0 +1,866 @@
+@{ 
+
+    if (@Session["idAUt"] == null)
+    {
+        Response.Redirect("~/Home/Index");
+    }
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0033cc">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="WAAW">
+    <title>@ViewBag.Title - WAAW</title>
+    <link rel="shortcut icon" href="~/images/waw1.png">
+    <link rel="apple-touch-icon" href="~/images/waw1.png">
+    <link rel="manifest" href="~/manifest.json">
+    <link rel="stylesheet" href="~/dist/modules/bootstrap/css/bootstrap.min.css">
+    @*<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">*@
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    @*<script src="https://www.paypal.com/sdk/js?client-id=BAAT9yW6lSvoJBYw94XDRsGr6Y77VNjD-_xOpuyALJLTJ5Gs4__f1NyFGnY22jsTDvsZb8i-6HCXMh9Df0&components=hosted-buttons&disable-funding=venmo&currency=CAD"></script>*@
+    <link href="~/Content/Site.css" rel="stylesheet" />
+    <link type="text/css" rel="stylesheet" href="//cdn.datatables.net/1.10.25/css/jquery.dataTables.min.css" />
+    <style>
+        .modal-container {
+            background: white;
+            margin: 20px;
+            border-radius: 15px;
+            min-height: calc(100vh - 40px);
+            position: relative;
+            animation: modalSlideIn 0.4s ease;
+        }
+
+        @@keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px 15px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .modal-close {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s ease;
+        }
+
+            .modal-close:hover {
+                background: rgba(255, 255, 255, 0.3);
+                transform: rotate(90deg);
+            }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --dark-color: #1e293b;
+            --light-color: #f8fafc;
+        }
+
+        body {
+            background: #ffffff;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-top: 70px;
+        }
+
+        /* Navbar */
+        .navbar-custom {
+            background: #0033cc;
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1030;
+        }
+
+        .user-profile-dropdown {
+            position: relative;
+        }
+
+        .user-name-btn {
+            background: white;
+            color: var(--primary-color);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+            .user-name-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            }
+
+            .user-name-btn i {
+                transition: transform 0.3s ease;
+            }
+
+            .user-name-btn.active i {
+                transform: rotate(180deg);
+            }
+
+        .dropdown-menu-custom {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            min-width: 220px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+            .dropdown-menu-custom.show {
+                opacity: 1;
+                visibility: visible;
+                transform: translateY(0);
+            }
+
+        .dropdown-item-custom {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--dark-color);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+            .dropdown-item-custom:last-child {
+                border-bottom: none;
+            }
+
+            .dropdown-item-custom:hover {
+                background: var(--light-color);
+                padding-left: 25px;
+            }
+
+            .dropdown-item-custom i {
+                width: 20px;
+                text-align: center;
+            }
+
+            .dropdown-item-custom.logout {
+                color: var(--danger-color);
+            }
+
+        /* Language Selector */
+        .lang-selector {
+            display: flex;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px;
+            border-radius: 10px;
+        }
+
+        .lang-btn {
+            padding: 8px 15px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.7);
+            transition: all 0.3s ease;
+        }
+
+            .lang-btn:hover {
+                background: rgba(255, 255, 255, 0.2);
+                color: white;
+            }
+
+            .lang-btn.active {
+                background: white;
+                color: var(--primary-color);
+            }
+
+        .logo-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+            margin: 0;
+            letter-spacing: 1px;
+        }
+
+        .btn-accueil-nav {
+            background: white;
+            color: var(--primary-color);
+            border: none;
+            padding: 10px 24px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 1rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+        }
+
+            .btn-accueil-nav:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 5px 20px rgba(0, 0, 0, 0.25);
+                color: var(--primary-color);
+            }
+
+        /* RTL Support */
+        [dir="rtl"] {
+            text-align: right;
+        }
+
+            [dir="rtl"] .dropdown-menu-custom {
+                right: auto;
+                left: 0;
+            }
+
+            [dir="rtl"] .dropdown-item-custom:hover {
+                padding-left: 20px;
+                padding-right: 25px;
+            }
+
+        /* Content */
+        .content-wrapper {
+            padding: 20px 0;
+        }
+
+        @@media (max-width: 768px) {
+            .navbar-custom .d-flex {
+                flex-direction: column;
+                gap: 10px;
+                align-items: stretch !important;
+            }
+
+            .lang-selector {
+                justify-content: center;
+            }
+        }
+
+        th, td {
+            width: calc(var(--char-count, 5) * 1ch);
+            white-space: nowrap;
+        }
+
+        thead, tbody, tfoot, tr, td, th {
+            border: 1px solid #dad3d3;
+        }
+
+        .tabList thead tr th {
+            background-color: #77B5FE;
+            color: #fff;
+            text-align: center;
+            vertical-align: middle;
+            font-size: 12px;
+        }
+
+        .tabList tbody tr td {
+            font-size: 12px;
+        }
+
+        .tabList tfoot {
+            position: sticky;
+            bottom: 0;
+            background: white;
+            z-index: 10;
+        }
+
+        .tabList tbody tr:hover.selected td {
+            background-color: #FFEFC6;
+            cursor: pointer;
+        }
+
+        .tabList tbody tr:hover td {
+            background-color: #FFEFC6;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Tableau commandes : colonnes alignées et encodage UTF-8 */
+        #pendingOrdersTable {
+            table-layout: fixed;
+            font-size: 11px;
+            width: 100%;
+            border-collapse: collapse;
+        }
+        #pendingOrdersTable th,
+        #pendingOrdersTable td {
+            padding: 6px 8px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            vertical-align: middle;
+            text-align: left;
+            box-sizing: border-box;
+        }
+        #pendingOrdersTable th:nth-child(1), #pendingOrdersTable td:nth-child(1) { width: 18% !important; min-width: 0; }
+        #pendingOrdersTable th:nth-child(2), #pendingOrdersTable td:nth-child(2) { width: 20% !important; min-width: 0; }
+        #pendingOrdersTable th:nth-child(3), #pendingOrdersTable td:nth-child(3) { width: 18% !important; min-width: 0; }
+        #pendingOrdersTable th:nth-child(4), #pendingOrdersTable td:nth-child(4) { width: 14% !important; min-width: 0; text-align: right; }
+        #pendingOrdersTable th:nth-child(5), #pendingOrdersTable td:nth-child(5) { width: 20% !important; min-width: 0; }
+        #pendingOrdersTable th:nth-child(6), #pendingOrdersTable td:nth-child(6) { width: 10% !important; min-width: 0; text-align: center; }
+        #pendingOrdersTable td:nth-child(6) { white-space: normal; }
+    </style>
+    
+    @RenderSection("styles", required: false)
+</head>
+<body>
+    <input type="hidden" name="droitAjout" value="@Session["DroitAjout"].ToString()" id="droitAjout" />
+    <input type="hidden" name="droitEdit" value="@Session["DroitEditer"].ToString()" id="droitEdit" />
+    <input type="hidden" name="droitSup" value="@Session["DroitSupprimer"].ToString()" id="droitSup" />
+    <!-- Navbar -->
+    <nav class="navbar-custom">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center w-100">
+                <div class="d-flex align-items-center gap-3">
+                    <h3 class="logo-text">WaaW</h3>
+                </div>
+
+                <div class="d-flex align-items-center justify-content-center flex-grow-1">
+                    <a href="@Url.Action("DetailAct", "Home", new { id = Session["idAUt"], Act = Session["idAct"] })" class="btn-accueil-nav" title="Accueil">
+                        <i class="fas fa-home me-2"></i>
+                        <span data-translate="nav.home">Accueil</span>
+                    </a>
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+                    <!-- Language Selector -->
+                    <div class="lang-selector">
+                        @*  <button class="lang-btn active" data-lang="fr">🇫🇷</button>
+                            <button class="lang-btn" data-lang="en">🇬🇧</button>
+                            <button class="lang-btn" data-lang="ar" title="العربية">🇸🇦</button>*@
+                        <button class="lang-btn active" data-lang="fr">FR</button>
+                        <button class="lang-btn" data-lang="en">EN</button>
+                        <button class="lang-btn" data-lang="ar" title="العربية">AR</button>
+                    </div>
+
+                    <!-- User Profile Dropdown -->
+                    <div class="user-profile-dropdown">
+                        <button class="user-name-btn" id="userMenuBtn">
+                            <span data-translate="user.name">@Session["nom_completU"]</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="dropdown-menu-custom" id="userDropdown">
+                            <a href="#" class="dropdown-item-custom" id="linkProfil">
+                                <i class="fas fa-user"></i>
+                                <span data-translate="dropdown.profile">Mon Profil</span>
+                            </a>
+                            <a href="@Url.Action("Logout", "Home")" class="dropdown-item-custom logout">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span data-translate="dropdown.logout">Se déconnecter</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content -->
+    <div class="content-wrapper">
+        @RenderBody()
+
+    </div>
+
+    <!-- Modal Changement de Mot de Passe -->
+    <div class="modal fade" id="modalChangePassword" tabindex="-1" aria-labelledby="modalChangePasswordLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalChangePasswordLabel">
+                        <i class="fas fa-key me-2"></i>Modifier Profil
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="formChangePassword">
+                        <div class="row">
+                            <div class="col-md-6" style="border-right:1px solid #808080">
+                                <div class="mb-1">
+                                    <label for="nomCompletUSS" class="form-label">
+                                        Nom complet <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                        <input type="text" name="nomCompletUSS" value="@Session["nom_completU"]" id="nomCompletUSS" class="form-control" required />
+
+                                    </div>
+                                </div>
+                                <div class="mb-1">
+                                    <label for="identifiant" class="form-label">
+                                        Identifiant
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-sign-in"></i></span>
+                                        <input type="text" disabled name="identifiant" value="@Session["loginUt"]" id="identifiant" class="form-control" />
+
+                                    </div>
+                                </div>
+                                <div class="mb-1">
+                                    <label for="nomComplet" class="form-label">
+                                        Adresse
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-home"></i></span>
+                                        <input type="text" name="adresseAcess" value="@Session["adresseUt"]" id="adresseAcess" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="mb-1">
+                                    <label for="nomComplet" class="form-label">
+                                        E-mail
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                        <input type="text" name="mailAcess" value="@Session["emailUt"]" id="mailAcess" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-1">
+                                    <label for="currentPassword" class="form-label">
+                                        Mot de passe actuel <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                        <input type="hidden" class="form-control" id="ActuelPassword" name="ActuelPassword" value="@Session["passwordActuel"].ToString()">
+                                        <input type="hidden" class="form-control" id="loginActuel" name="loginActuel" value="@Session["loginUt"].ToString()">
+                                        <input type="password" class="form-control" id="currentPassword" name="currentPassword" required>
+                                        <button class="btn btn-outline-secondary" type="button" id="toggleCurrentPassword">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="mb-1">
+                                    <label for="newPassword" class="form-label">
+                                        Nouveau mot de passe <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-key"></i></span>
+                                        <input type="password" class="form-control" id="newPassword" name="newPassword" required minlength="6">
+                                        <button class="btn btn-outline-secondary" type="button" id="toggleNewPassword">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                    <div class="form-text">Minimum 6 caractères</div>
+                                </div>
+
+                                <div class="mb-1">
+                                    <label for="confirmPassword" class="form-label">
+                                        Confirmer le mot de passe <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-check"></i></span>
+                                        <input type="password" class="form-control" id="confirmPassword" name="confirmPassword" required>
+                                        <button class="btn btn-outline-secondary" type="button" id="toggleConfirmPassword">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                    <div class="invalid-feedback" id="passwordMatchError">
+                                        Les mots de passe ne correspondent pas
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-danger d-none" id="alertError" role="alert">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <span id="errorMessage"></span>
+                        </div>
+
+                        <div class="alert alert-success d-none" id="alertSuccess" role="alert">
+                            <i class="fas fa-check-circle me-2"></i>
+                            Information modifiée avec succès
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i>Annuler
+                    </button>
+                    <button type="button" class="btn btn-primary" id="btnSavePassword">
+                        <i class="fas fa-save me-1"></i>Enregistrer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Scripts -->
+    <script src="~/Scripts/jquery-3.4.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+
+    <script type="text/javascript" src="//cdn.datatables.net/1.10.25/js/jquery.dataTables.min.js"></script>
+    <script>
+        $('#linkProfil').click(function (e) {
+            e.preventDefault();
+            $('#modalChangePassword').modal('show');
+            // Réinitialiser le formulaire
+            $('#formChangePassword')[0].reset();
+            $('#alertError, #alertSuccess').addClass('d-none');
+            $('#confirmPassword').removeClass('is-invalid');
+        });
+
+        // Toggle visibilité des mots de passe
+        $('#toggleCurrentPassword').click(function () {
+            togglePasswordVisibility('#currentPassword', this);
+        });
+
+        $('#toggleNewPassword').click(function () {
+            togglePasswordVisibility('#newPassword', this);
+        });
+
+        $('#toggleConfirmPassword').click(function () {
+            togglePasswordVisibility('#confirmPassword', this);
+        });
+
+        function togglePasswordVisibility(inputSelector, button) {
+            const input = $(inputSelector);
+            const icon = $(button).find('i');
+
+            if (input.attr('type') === 'password') {
+                input.attr('type', 'text');
+                icon.removeClass('fa-eye').addClass('fa-eye-slash');
+            } else {
+                input.attr('type', 'password');
+                icon.removeClass('fa-eye-slash').addClass('fa-eye');
+            }
+        }
+
+        // Validation en temps réel de la confirmation
+        $('#confirmPassword').on('input', function () {
+            const newPassword = $('#newPassword').val();
+            const confirmPassword = $(this).val();
+
+            if (confirmPassword && newPassword !== confirmPassword) {
+                $(this).addClass('is-invalid');
+            } else {
+                $(this).removeClass('is-invalid');
+            }
+        });
+
+        // Enregistrer le nouveau mot de passe
+        $('#btnSavePassword').click(function () {
+            const identifiant = $('#loginActuel').val();
+            const currentPassword = $('#currentPassword').val();
+            const ActuelPassword = $('#ActuelPassword').val();
+            const newPassword = $('#newPassword').val();
+            const confirmPassword = $('#confirmPassword').val();
+            const nomComplet = $("#nomCompletUSS").val();
+            const adresse = $("#adresseAcess").val();
+            const email = $("#mailAcess").val();
+            const emailRegex = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/;
+            // Validation
+            if (nomComplet.trim() == '') {
+                showErrorPass('Nom complet obligatoire');
+                return;
+            }
+            if (!emailRegex.test(email)) {
+                showErrorPass('E-mail non valide.');
+                return;
+            }
+            if (currentPassword != '') {
+                if (!currentPassword || !newPassword || !confirmPassword) {
+                    showErrorPass('Veuillez remplir les champs mot de passe');
+                    return;
+                }
+                if (ActuelPassword != currentPassword) {
+                    showErrorPass('Mot de passe actuel incorrect');
+                    return;
+                }
+
+                if (newPassword.length < 6) {
+                    showErrorPass('Le nouveau mot de passe doit contenir au moins 6 caractères');
+                    return;
+                }
+
+                if (newPassword !== confirmPassword) {
+                    showErrorPass('Les mots de passe ne correspondent pas');
+                    $('#confirmPassword').addClass('is-invalid');
+                    return;
+                }
+            }
+
+            // Désactiver le bouton
+            const $btn = $(this);
+            $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-1"></i>Enregistrement...');
+
+            // Envoi AJAX
+            $.ajax({
+                url: '/CRUD/ChangePassword',
+                type: 'POST',
+                data: {
+                    //CurrentPassword: currentPassword,
+                    nomComplet, adresse, email, identifiant,
+                    NewPassword: newPassword,
+                    //ConfirmPassword: confirmPassword
+                },
+                success: function (response) {
+                    if (response.success) {
+                        $('#alertError').addClass('d-none');
+                        $('#alertSuccess').removeClass('d-none');
+                        //$('#formChangePassword')[0].reset();
+
+                        if (currentPassword == '') {
+                            // Fermer le modal après 2 secondes
+                            setTimeout(function () {
+                                $('#modalChangePassword').modal('hide');
+                            }, 1000);
+                        } else {
+                            // Fermer le modal après 2 secondes
+                            setTimeout(function () {
+                                $('#modalChangePassword').modal('hide');
+                                $.ajax({
+                                    url: "/Home/LogoutAfterTimeout",
+                                    type: "GET",
+                                    success: function (res) {
+                                        if (res.success === false && res.redirectUrl) {
+                                            window.location.replace(res.redirectUrl);
+                                        }
+                                    }
+                                });
+                            }, 1000);
+                        }
+                    } else {
+                        showErrorPass(response.message || 'Une erreur est survenue');
+                    }
+                },
+                error: function (xhr) {
+                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                        showErrorPass(xhr.responseJSON.message);
+                    } else {
+                        showErrorPass('Une erreur est survenue lors du changement de mot de passe');
+                    }
+                },
+                complete: function () {
+                    $btn.prop('disabled', false).html('<i class="fas fa-save me-1"></i>Enregistrer');
+                }
+            });
+        });
+
+        function showErrorPass(message) {
+            $('#errorMessage').text(message);
+            $('#alertError').removeClass('d-none');
+            $('#alertSuccess').addClass('d-none');
+        }
+
+        // Réinitialiser les alertes quand le modal se ferme
+        $('#modalChangePassword').on('hidden.bs.modal', function () {
+            $('#formChangePassword')[0].reset();
+            $('#alertError, #alertSuccess').addClass('d-none');
+            $('#confirmPassword').removeClass('is-invalid');
+        });
+    </script>
+    <script>
+        // Traductions communes
+        const translations = {
+            fr: {
+                "user.name": "@ViewBag.UserName",
+                "dropdown.profile": "Mon Profil",
+                "dropdown.logout": "Se déconnecter",
+                "nav.home": "Accueil"
+            },
+            en: {
+                "user.name": "@ViewBag.UserName",
+                "dropdown.profile": "My Profile",
+                "dropdown.logout": "Log out",
+                "nav.home": "Home"
+            },
+            ar: {
+                "user.name": "@ViewBag.UserName",
+                "dropdown.profile": "ملفي الشخصي",
+                "dropdown.logout": "تسجيل الخروج",
+                "nav.home": "الرئيسية"
+            }
+        };
+
+        // Langues RTL
+        const rtlLanguages = ['ar'];
+
+        // Gestionnaire de traduction
+        class Translator {
+            constructor() {
+                this.currentLang = localStorage.getItem('waaw_language') || 'fr';
+                this.init();
+            }
+
+            init() {
+                document.querySelectorAll('.lang-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        this.setLanguage(e.currentTarget.dataset.lang);
+                    });
+                });
+                this.setLanguage(this.currentLang);
+            }
+
+            setLanguage(lang) {
+                this.currentLang = lang;
+                localStorage.setItem('waaw_language', lang);
+
+                document.documentElement.setAttribute('dir',
+                    rtlLanguages.includes(lang) ? 'rtl' : 'ltr'
+                );
+                document.documentElement.setAttribute('lang', lang);
+
+                document.querySelectorAll('.lang-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.lang === lang);
+                });
+
+                this.translatePage();
+
+                // Déclencher un événement personnalisé pour les pages
+                window.dispatchEvent(new CustomEvent('languageChanged', { detail: { lang: lang } }));
+            }
+
+            translatePage() {
+                const lang = translations[this.currentLang];
+                document.querySelectorAll('[data-translate]').forEach(el => {
+                    const key = el.dataset.translate;
+                    if (lang && lang[key]) {
+                        el.textContent = lang[key];
+                    }
+                });
+            }
+
+            getCurrentLanguage() {
+                return this.currentLang;
+            }
+        }
+
+        // Initialiser traducteur
+        const translator = new Translator();
+
+        // Menu dropdown utilisateur
+        const userMenuBtn = document.getElementById('userMenuBtn');
+        const userDropdown = document.getElementById('userDropdown');
+
+        if (userMenuBtn && userDropdown) {
+            userMenuBtn.addEventListener('click', () => {
+                userMenuBtn.classList.toggle('active');
+                userDropdown.classList.toggle('show');
+            });
+
+            // Fermer dropdown en cliquant ailleurs
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.user-profile-dropdown')) {
+                    userMenuBtn.classList.remove('active');
+                    userDropdown.classList.remove('show');
+                }
+            });
+        }
+    </script>
+    
+    
+    
+    
+    
+    <script>
+        (function () {
+            const path = window.location.pathname.toLowerCase();
+
+            // Si l'URL se termine par .txt ou .html
+            if (path.endsWith('.txt') || path.endsWith('.html')) {
+
+                // Supprimer l'extension
+                const cleanPath = path.replace(/(\.txt|\.html)$/, '');
+
+                // Redirection propre (sans recharger deux fois)
+                window.location.replace(cleanPath);
+            }
+        })();
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () { });
+        }
+    </script>
+    <script>
+        // Corriger le gel d'écran sur mobile au retour depuis réseaux sociaux ou boutique
+        (function () {
+            var hiddenAt = null;
+            document.addEventListener('visibilitychange', function () {
+                if (document.hidden) {
+                    hiddenAt = Date.now();
+                } else if (hiddenAt && (Date.now() - hiddenAt) > 90000) {
+                    hiddenAt = null;
+                    window.location.reload();
+                }
+            });
+            window.addEventListener('pageshow', function (event) {
+                if (event.persisted) {
+                    window.location.reload();
+                }
+            });
+        })();
+    </script>
+    <script>
+            setInterval(function () {
+                $.ajax({
+                    url: '@Url.Action("PayeWave", "Paiement")',
+                    type: 'GET',
+                    success: function (response) {
+                        console.log("PayeWave ->", response.message);
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Erreur PayeWave :", error);
+                    }
+                });
+            }, 240000); // 5 minutes
+
+    </script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

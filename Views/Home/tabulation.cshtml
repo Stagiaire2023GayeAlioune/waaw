@@ -1,0 +1,832 @@
+﻿
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Formulaire — Navigation Ordonnée</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet" />
+
+    <style>
+    :root {
+      --bg:      #0f1117;
+      --surface: #181c27;
+      --card:    #1e2333;
+      --border:  #2c3150;
+      --accent:  #4f8ef7;
+      --accent2: #a78bfa;
+      --ok:      #34d399;
+      --warn:    #fbbf24;
+      --text:    #e8eaf6;
+      --muted:   #6b7280;
+      --radius:  14px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 2rem 1rem;
+      background-image:
+        radial-gradient(ellipse 60% 40% at 20% 20%, rgba(79,142,247,.12) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 80% 80%, rgba(167,139,250,.10) 0%, transparent 60%);
+    }
+
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 2.5rem 2rem;
+      width: 100%; max-width: 540px;
+      box-shadow: 0 32px 80px rgba(0,0,0,.5);
+    }
+
+    .form-card-header { margin-bottom: 2rem; text-align: center; }
+    .form-card-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.75rem; color: #fff; letter-spacing: -.5px;
+    }
+    .form-card-header p { color: var(--muted); font-size: .875rem; margin-top: .4rem; }
+
+    /* Progress */
+    .progress-track { display: flex; gap: 5px; margin-bottom: 2rem; }
+    .progress-dot {
+      flex: 1; height: 4px; border-radius: 99px;
+      background: var(--border); transition: background .35s ease;
+    }
+    .progress-dot.filled { background: var(--ok); }
+    .progress-dot.active { background: var(--accent); }
+    .progress-dot.warned { background: var(--warn); }
+
+    /* Field row */
+    .field-row { display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+    .field-index {
+      min-width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .7rem; font-weight: 600;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--muted); transition: all .3s ease; flex-shrink: 0;
+    }
+    .field-index.filled { background: var(--ok);    border-color: var(--ok);    color: #fff; }
+    .field-index.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .field-index.warned { background: var(--warn);  border-color: var(--warn);  color: #000; }
+
+    .field-wrap { flex: 1; position: relative; }
+    .field-label {
+      font-size: .72rem; font-weight: 500;
+      letter-spacing: .8px; text-transform: uppercase;
+      color: var(--muted); margin-bottom: .35rem; display: block;
+    }
+
+    /* Text / email / tel / date inputs */
+    .smart-input {
+      width: 100%; background: var(--surface);
+      border: 1.5px solid var(--border); border-radius: var(--radius);
+      color: var(--text); font-family: 'DM Sans', sans-serif;
+      font-size: .95rem; padding: .65rem 1rem; outline: none;
+      transition: border-color .25s, box-shadow .25s, background .25s;
+    }
+    .smart-input::placeholder { color: #3d4460; }
+    .smart-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79,142,247,.18);
+      background: #1a2040;
+    }
+    .smart-input.is-filled  { border-color: rgba(52,211,153,.45); }
+    .smart-input.is-warned  {
+      border-color: var(--warn);
+      box-shadow: 0 0 0 3px rgba(251,191,36,.15);
+      animation: shake .35s ease;
+    }
+
+    /* ── Date input — custom dark calendar icon ── */
+    input[type="date"].smart-input {
+      color-scheme: dark;          /* tells browser to use dark picker */
+      cursor: text;
+    }
+    /* Show placeholder-like text when empty */
+    input[type="date"].smart-input:not(:focus):invalid,
+    input[type="date"].smart-input.empty-date {
+      color: #3d4460;
+    }
+    /* Calendar icon tint trick (webkit) */
+    input[type="date"].smart-input::-webkit-calendar-picker-indicator {
+      filter: invert(.6) sepia(1) saturate(3) hue-rotate(185deg) brightness(1.1);
+      cursor: pointer;
+      opacity: .8;
+      transition: opacity .2s;
+    }
+    input[type="date"].smart-input::-webkit-calendar-picker-indicator:hover {
+      opacity: 1;
+    }
+
+    /* Age badge shown beside date */
+    .age-badge {
+      display: inline-block;
+      background: rgba(79,142,247,.15);
+      border: 1px solid rgba(79,142,247,.3);
+      color: var(--accent);
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .5px;
+      padding: .18rem .6rem;
+      border-radius: 99px;
+      margin-left: .5rem;
+      vertical-align: middle;
+      opacity: 0;
+      transform: scale(.8);
+      transition: opacity .25s, transform .25s;
+    }
+    .age-badge.visible { opacity: 1; transform: scale(1); }
+
+    @@keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25%      { transform: translateX(-5px); }
+      75%      { transform: translateX(5px); }
+    }
+
+    /* ══ SELECT2 DARK THEME ══ */
+    .select2-container { width: 100% !important; }
+    .select2-container--default .select2-selection--single {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: var(--radius); height: auto;
+      padding: .63rem 2.6rem .63rem 1rem;
+      display: flex; align-items: center;
+      transition: border-color .25s, box-shadow .25s, background .25s;
+    }
+    .select2-container--default.select2-container--open .select2-selection--single,
+    .select2-container--default.select2-container--focus .select2-selection--single {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79,142,247,.18);
+      background: #1a2040; outline: none;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+      color: var(--text); font-family: 'DM Sans', sans-serif;
+      font-size: .95rem; line-height: 1.4; padding: 0;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__placeholder { color: #3d4460; }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+      top: 50%; transform: translateY(-50%); right: 12px; height: auto;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow b {
+      border-color: var(--muted) transparent transparent;
+    }
+    .select2-container--default.select2-container--open
+      .select2-selection--single .select2-selection__arrow b {
+      border-color: transparent transparent var(--accent);
+    }
+    .select2-container--default .select2-selection--single .select2-selection__clear {
+      color: var(--muted); font-size: 1.1rem; margin-right: 1.4rem; line-height: 1;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__clear:hover { color: var(--warn); }
+    .select2-dropdown {
+      background: #1a2040; border: 1.5px solid var(--accent);
+      border-radius: var(--radius); box-shadow: 0 16px 48px rgba(0,0,0,.65); overflow: hidden;
+    }
+    .select2-container--default .select2-search--dropdown {
+      padding: .6rem .7rem; background: #141829; border-bottom: 1px solid var(--border);
+    }
+    .select2-container--default .select2-search--dropdown .select2-search__field {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 8px; color: var(--text);
+      font-family: 'DM Sans', sans-serif; font-size: .875rem;
+      padding: .38rem .8rem; outline: none; transition: border-color .2s; width: 100%;
+    }
+    .select2-container--default .select2-search--dropdown .select2-search__field:focus { border-color: var(--accent); }
+    .select2-results__options { max-height: 230px; overflow-y: auto; padding: .35rem 0; }
+    .select2-results__options::-webkit-scrollbar { width: 5px; }
+    .select2-results__options::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+    .select2-container--default .select2-results__option {
+      color: var(--text); font-family: 'DM Sans', sans-serif;
+      font-size: .9rem; padding: .42rem 1rem; transition: background .12s;
+    }
+    .select2-container--default .select2-results__option--highlighted[aria-selected] {
+      background: rgba(79,142,247,.18); color: #a0c4ff;
+    }
+    .select2-container--default .select2-results__option[aria-selected="true"] {
+      background: rgba(79,142,247,.28); color: var(--accent); font-weight: 500;
+    }
+    .select2-wrap.is-filled .select2-container--default .select2-selection--single { border-color: rgba(52,211,153,.45); }
+    .select2-wrap.is-warned .select2-container--default .select2-selection--single {
+      border-color: var(--warn);
+      box-shadow: 0 0 0 3px rgba(251,191,36,.15);
+      animation: shake .35s ease;
+    }
+
+    /* Toast */
+    .tab-toast {
+      position: fixed; bottom: 90px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #252d47; border: 1px solid var(--warn);
+      color: var(--warn); padding: .55rem 1.3rem;
+      border-radius: 99px; font-size: .8rem; font-weight: 500;
+      opacity: 0; pointer-events: none;
+      transition: opacity .3s, transform .3s;
+      white-space: nowrap; z-index: 9999;
+    }
+    .tab-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Mobile button */
+    .mobile-tab-btn {
+      display: none;
+      position: fixed; bottom: 24px; right: 24px; z-index: 999;
+      width: 58px; height: 58px; border-radius: 50%; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 8px 28px rgba(79,142,247,.45);
+      align-items: center; justify-content: center;
+      transition: transform .18s ease, box-shadow .18s;
+    }
+    .mobile-tab-btn:active { transform: scale(.92); }
+    .mobile-tab-btn svg { pointer-events: none; }
+    .mobile-tab-btn::after {
+      content:''; position:absolute; inset:0; border-radius:50%;
+      background:rgba(255,255,255,.15); opacity:0; transition:opacity .2s;
+    }
+    .mobile-tab-btn:active::after { opacity:1; }
+
+    .btn-submit {
+      width: 100%; padding: .75rem; border-radius: var(--radius); border: none;
+      font-family: 'DM Sans', sans-serif; font-size: .95rem; font-weight: 600;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff; cursor: pointer; margin-top: .75rem; letter-spacing: .3px;
+      transition: opacity .2s, transform .15s;
+    }
+    .btn-submit:hover  { opacity: .9; transform: translateY(-1px); }
+    .btn-submit:active { transform: translateY(0); }
+
+    .hint-bar {
+      display: flex; align-items: center; gap: .5rem;
+      background: rgba(79,142,247,.08); border: 1px solid rgba(79,142,247,.2);
+      border-radius: 10px; padding: .55rem .9rem; margin-bottom: 1.75rem;
+      font-size: .78rem; color: #8ba7e8;
+    }
+    .hint-bar svg { flex-shrink: 0; }
+
+    @@media (max-width: 576px) {
+      .form-card { padding: 1.75rem 1.25rem; border-radius: 18px; }
+    }
+    </style>
+</head>
+<body>
+
+    <div class="tab-toast" id="tabToast"></div>
+
+    <button class="mobile-tab-btn" id="mobileTabBtn" aria-label="Champ suivant">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none"
+             stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6" />
+            <line x1="17" y1="6" x2="17" y2="18" />
+        </svg>
+    </button>
+
+    <div class="form-card">
+        <div class="form-card-header">
+            <h1>Saisie Ordonnée</h1>
+            <p>Naviguez champ par champ — aucune étape ne sera sautée</p>
+        </div>
+
+        <!-- 8 progress dots -->
+        <div class="progress-track" id="progressTrack">
+            <div class="progress-dot"></div>
+            <div class="progress-dot"></div>
+            <div class="progress-dot"></div>
+            <div class="progress-dot"></div>
+            <div class="progress-dot"></div>
+            <div class="progress-dot"></div>
+            <div class="progress-dot"></div>
+            <div class="progress-dot"></div>
+        </div>
+
+        <div class="hint-bar" id="hintBar">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="4" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <span>
+                Utilisez
+                <kbd style="background:#2c3a6e;padding:1px 6px;border-radius:5px;font-size:.78rem;color:#a0b4f0">Tab</kbd>
+                pour avancer — les champs vides ne peuvent pas être ignorés
+            </span>
+        </div>
+
+        <form id="smartForm" novalidate>
+
+            <!-- 1 · Nom -->
+            <div class="field-row">
+                <div class="field-index" id="idx1">1</div>
+                <div class="field-wrap">
+                    <label class="field-label" for="idl1">Nom</label>
+                    <input class="smart-input" id="idl1" type="text" placeholder="Votre nom" autocomplete="off" />
+                </div>
+            </div>
+
+            <!-- 2 · Prénom -->
+            <div class="field-row">
+                <div class="field-index" id="idx2">2</div>
+                <div class="field-wrap">
+                    <label class="field-label" for="idl2">Prénom</label>
+                    <input class="smart-input" id="idl2" type="text" placeholder="Votre prénom" autocomplete="off" />
+                </div>
+            </div>
+
+            <!-- 3 · Date de naissance -->
+            <div class="field-row">
+                <div class="field-index" id="idx3">3</div>
+                <div class="field-wrap">
+                    <label class="field-label" for="idl_ddn">
+                        Date de naissance
+                        <span class="age-badge" id="ageBadge"></span>
+                    </label>
+                    <input class="smart-input empty-date" id="idl_ddn" type="date"
+                           max="" autocomplete="off" />
+                </div>
+            </div>
+
+            <!-- 4 · Email -->
+            <div class="field-row">
+                <div class="field-index" id="idx4">4</div>
+                <div class="field-wrap">
+                    <label class="field-label" for="idl3">Email</label>
+                    <input class="smart-input" id="idl3" type="email" placeholder="exemple@mail.com" autocomplete="off" />
+                </div>
+            </div>
+
+            <!-- 5 · Téléphone -->
+            <div class="field-row">
+                <div class="field-index" id="idx5">5</div>
+                <div class="field-wrap">
+                    <label class="field-label" for="idl4">Téléphone</label>
+                    <input class="smart-input" id="idl4" type="tel" placeholder="+221 77 000 00 00" autocomplete="off" />
+                </div>
+            </div>
+
+            <!-- 6 · Pays — Select2 -->
+            <div class="field-row">
+                <div class="field-index" id="idx6">6</div>
+                <div class="field-wrap">
+                    <label class="field-label" for="idl_pays">Pays</label>
+                    <div class="select2-wrap" id="paysWrap">
+                        <select id="idl_pays" name="pays">
+                            <option value="">🌍 Choisir un pays…</option>
+                            <option value="DZ">🇩🇿 Algérie</option>
+                            <option value="DE">🇩🇪 Allemagne</option>
+                            <option value="SA">🇸🇦 Arabie Saoudite</option>
+                            <option value="AR">🇦🇷 Argentine</option>
+                            <option value="AU">🇦🇺 Australie</option>
+                            <option value="AT">🇦🇹 Autriche</option>
+                            <option value="BE">🇧🇪 Belgique</option>
+                            <option value="BJ">🇧🇯 Bénin</option>
+                            <option value="BR">🇧🇷 Brésil</option>
+                            <option value="BF">🇧🇫 Burkina Faso</option>
+                            <option value="BI">🇧🇮 Burundi</option>
+                            <option value="CM">🇨🇲 Cameroun</option>
+                            <option value="CA">🇨🇦 Canada</option>
+                            <option value="CF">🇨🇫 Centrafrique</option>
+                            <option value="CL">🇨🇱 Chili</option>
+                            <option value="CN">🇨🇳 Chine</option>
+                            <option value="CO">🇨🇴 Colombie</option>
+                            <option value="KM">🇰🇲 Comores</option>
+                            <option value="CG">🇨🇬 Congo</option>
+                            <option value="CD">🇨🇩 Congo (RDC)</option>
+                            <option value="KR">🇰🇷 Corée du Sud</option>
+                            <option value="CI">🇨🇮 Côte d'Ivoire</option>
+                            <option value="HR">🇭🇷 Croatie</option>
+                            <option value="DK">🇩🇰 Danemark</option>
+                            <option value="DJ">🇩🇯 Djibouti</option>
+                            <option value="EG">🇪🇬 Égypte</option>
+                            <option value="AE">🇦🇪 Émirats Arabes Unis</option>
+                            <option value="ES">🇪🇸 Espagne</option>
+                            <option value="US">🇺🇸 États-Unis</option>
+                            <option value="ET">🇪🇹 Éthiopie</option>
+                            <option value="FI">🇫🇮 Finlande</option>
+                            <option value="FR">🇫🇷 France</option>
+                            <option value="GA">🇬🇦 Gabon</option>
+                            <option value="GM">🇬🇲 Gambie</option>
+                            <option value="GH">🇬🇭 Ghana</option>
+                            <option value="GN">🇬🇳 Guinée</option>
+                            <option value="GW">🇬🇼 Guinée-Bissau</option>
+                            <option value="GQ">🇬🇶 Guinée Équatoriale</option>
+                            <option value="GR">🇬🇷 Grèce</option>
+                            <option value="IN">🇮🇳 Inde</option>
+                            <option value="ID">🇮🇩 Indonésie</option>
+                            <option value="IQ">🇮🇶 Irak</option>
+                            <option value="IR">🇮🇷 Iran</option>
+                            <option value="IE">🇮🇪 Irlande</option>
+                            <option value="IL">🇮🇱 Israël</option>
+                            <option value="IT">🇮🇹 Italie</option>
+                            <option value="JP">🇯🇵 Japon</option>
+                            <option value="JO">🇯🇴 Jordanie</option>
+                            <option value="KE">🇰🇪 Kenya</option>
+                            <option value="KW">🇰🇼 Koweït</option>
+                            <option value="LB">🇱🇧 Liban</option>
+                            <option value="LY">🇱🇾 Libye</option>
+                            <option value="MG">🇲🇬 Madagascar</option>
+                            <option value="MW">🇲🇼 Malawi</option>
+                            <option value="MY">🇲🇾 Malaisie</option>
+                            <option value="ML">🇲🇱 Mali</option>
+                            <option value="MA">🇲🇦 Maroc</option>
+                            <option value="MR">🇲🇷 Mauritanie</option>
+                            <option value="MX">🇲🇽 Mexique</option>
+                            <option value="MZ">🇲🇿 Mozambique</option>
+                            <option value="NA">🇳🇦 Namibie</option>
+                            <option value="NE">🇳🇪 Niger</option>
+                            <option value="NG">🇳🇬 Nigéria</option>
+                            <option value="NO">🇳🇴 Norvège</option>
+                            <option value="NZ">🇳🇿 Nouvelle-Zélande</option>
+                            <option value="UG">🇺🇬 Ouganda</option>
+                            <option value="PK">🇵🇰 Pakistan</option>
+                            <option value="NL">🇳🇱 Pays-Bas</option>
+                            <option value="PE">🇵🇪 Pérou</option>
+                            <option value="PH">🇵🇭 Philippines</option>
+                            <option value="PL">🇵🇱 Pologne</option>
+                            <option value="PT">🇵🇹 Portugal</option>
+                            <option value="QA">🇶🇦 Qatar</option>
+                            <option value="RO">🇷🇴 Roumanie</option>
+                            <option value="GB">🇬🇧 Royaume-Uni</option>
+                            <option value="RU">🇷🇺 Russie</option>
+                            <option value="RW">🇷🇼 Rwanda</option>
+                            <option value="SN">🇸🇳 Sénégal</option>
+                            <option value="SL">🇸🇱 Sierra Leone</option>
+                            <option value="SO">🇸🇴 Somalie</option>
+                            <option value="SD">🇸🇩 Soudan</option>
+                            <option value="SS">🇸🇸 Soudan du Sud</option>
+                            <option value="SE">🇸🇪 Suède</option>
+                            <option value="CH">🇨🇭 Suisse</option>
+                            <option value="TZ">🇹🇿 Tanzanie</option>
+                            <option value="TD">🇹🇩 Tchad</option>
+                            <option value="TH">🇹🇭 Thaïlande</option>
+                            <option value="TG">🇹🇬 Togo</option>
+                            <option value="TN">🇹🇳 Tunisie</option>
+                            <option value="TR">🇹🇷 Turquie</option>
+                            <option value="UA">🇺🇦 Ukraine</option>
+                            <option value="VN">🇻🇳 Viêt Nam</option>
+                            <option value="YE">🇾🇪 Yémen</option>
+                            <option value="ZM">🇿🇲 Zambie</option>
+                            <option value="ZW">🇿🇼 Zimbabwe</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7 · Ville -->
+            <div class="field-row">
+                <div class="field-index" id="idx7">7</div>
+                <div class="field-wrap">
+                    <label class="field-label" for="idl5">Ville</label>
+                    <input class="smart-input" id="idl5" type="text" placeholder="Dakar" autocomplete="off" />
+                </div>
+            </div>
+
+            <!-- 8 · Code Postal -->
+            <div class="field-row">
+                <div class="field-index" id="idx8">8</div>
+                <div class="field-wrap">
+                    <label class="field-label" for="idl6">Code Postal</label>
+                    <input class="smart-input" id="idl6" type="text" placeholder="BP 00001" autocomplete="off" />
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">Valider le formulaire →</button>
+        </form>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+$(function () {
+
+  /* ═══════════════════════════════════════
+     FIELD CONFIG
+     type: 'input'   → standard input
+     type: 'date'    → date input (special handling)
+     type: 'select2' → Select2 dropdown
+  ═══════════════════════════════════════ */
+  const FIELDS = [
+    { id: 'idl1',     type: 'input',   label: 'Nom' },
+    { id: 'idl2',     type: 'input',   label: 'Prénom' },
+    { id: 'idl_ddn',  type: 'date',    label: 'Date de naissance' },
+    { id: 'idl3',     type: 'input',   label: 'Email' },
+    { id: 'idl4',     type: 'input',   label: 'Téléphone' },
+    { id: 'idl_pays', type: 'select2', label: 'Pays' },
+    { id: 'idl5',     type: 'input',   label: 'Ville' },
+    { id: 'idl6',     type: 'input',   label: 'Code Postal' },
+  ];
+  const PAYS_IDX = 5;
+  const N = FIELDS.length;
+
+  /* ── Set max date = today for date field ── */
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('idl_ddn').setAttribute('max', today);
+
+  /* ── Utilities ── */
+  const el  = cfg => document.getElementById(cfg.id);
+  const $el = cfg => $('#' + cfg.id);
+
+  function getValue(cfg) {
+    if (cfg.type === 'select2') return $el(cfg).val() || '';
+    return el(cfg).value.trim();
+  }
+  function isEmpty(cfg) { return !getValue(cfg); }
+
+  function focusField(cfg) {
+    if (cfg.type === 'select2') $el(cfg).select2('open');
+    else { el(cfg).focus(); el(cfg).click(); }
+  }
+
+  function firstEmptyBefore(idx) {
+    for (let i = 0; i < idx; i++) if (isEmpty(FIELDS[i])) return i;
+    return -1;
+  }
+
+  /* ── Age badge ── */
+  function updateAgeBadge(dateVal) {
+    const badge = document.getElementById('ageBadge');
+    if (!dateVal) { badge.classList.remove('visible'); return; }
+    const birth = new Date(dateVal);
+    const now   = new Date();
+    let age = now.getFullYear() - birth.getFullYear();
+    const m = now.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && now.getDate() < birth.getDate())) age--;
+    if (age >= 0 && age < 130) {
+      badge.textContent = age + ' ans';
+      badge.classList.add('visible');
+    } else {
+      badge.classList.remove('visible');
+    }
+  }
+
+  /* ── Toast ── */
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('tabToast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  /* ── Visuals ── */
+  function updateVisuals(activeIdx) {
+    const dots = document.querySelectorAll('.progress-dot');
+    FIELDS.forEach((cfg, i) => {
+      const idxEl = document.getElementById('idx' + (i + 1));
+      const dot   = dots[i];
+      const filled = !isEmpty(cfg);
+      const active = i === activeIdx;
+
+      idxEl.classList.toggle('filled', filled && !active);
+      idxEl.classList.toggle('active', active);
+      idxEl.classList.toggle('warned', false);
+      idxEl.textContent = (filled && !active) ? '✓' : (i + 1);
+
+      dot.classList.toggle('filled', filled && !active);
+      dot.classList.toggle('active', active);
+
+      if (cfg.type === 'select2') {
+        document.getElementById('paysWrap').classList.toggle('is-filled', filled && !active);
+      } else {
+        const e = el(cfg);
+        e.classList.toggle('is-filled', filled && !active);
+        if (cfg.type === 'date') {
+          e.classList.toggle('empty-date', !filled);
+        }
+      }
+    });
+  }
+
+  function warnField(i) {
+    const cfg   = FIELDS[i];
+    const idxEl = document.getElementById('idx' + (i + 1));
+    idxEl.classList.add('warned');
+    idxEl.classList.remove('filled', 'active');
+
+    if (cfg.type === 'select2') {
+      const w = document.getElementById('paysWrap');
+      w.classList.add('is-warned');
+      setTimeout(() => { w.classList.remove('is-warned'); idxEl.classList.remove('warned'); }, 900);
+    } else {
+      const e = el(cfg);
+      e.classList.add('is-warned');
+      setTimeout(() => { e.classList.remove('is-warned'); idxEl.classList.remove('warned'); }, 900);
+    }
+  }
+
+  function guardEntry(targetIdx) {
+    if (targetIdx <= 0) { updateVisuals(targetIdx); return true; }
+    const emptyIdx = firstEmptyBefore(targetIdx);
+    if (emptyIdx !== -1) {
+      warnField(emptyIdx);
+      focusField(FIELDS[emptyIdx]);
+      showToast('⚠ Veuillez d\'abord remplir : ' + FIELDS[emptyIdx].label);
+      return false;
+    }
+    updateVisuals(targetIdx);
+    return true;
+  }
+
+  /* ═══════════════════════════════════════
+     DATE FIELD EVENTS
+  ═══════════════════════════════════════ */
+  const ddnEl = el(FIELDS[2]);
+
+  ddnEl.addEventListener('focus', () => guardEntry(2));
+
+  ddnEl.addEventListener('change', function () {
+    updateVisuals(2);
+    updateAgeBadge(this.value);
+    // validate: not in future, not absurd
+    if (this.value) {
+      const birth = new Date(this.value);
+      const now   = new Date();
+      if (birth > now) {
+        showToast('⚠ La date ne peut pas être dans le futur');
+        this.value = '';
+        updateVisuals(2);
+        updateAgeBadge('');
+      }
+    }
+  });
+
+  /* ═══════════════════════════════════════
+     SELECT2 INIT
+  ═══════════════════════════════════════ */
+  $el(FIELDS[PAYS_IDX]).select2({
+    placeholder: '🌍 Choisir un pays…',
+    allowClear: true,
+    language: { noResults: () => 'Aucun pays trouvé', searching: () => 'Recherche…' }
+  });
+
+  $el(FIELDS[PAYS_IDX]).on('select2:opening', function (e) {
+    const emptyBefore = firstEmptyBefore(PAYS_IDX);
+    if (emptyBefore !== -1) {
+      e.preventDefault();
+      setTimeout(() => {
+        warnField(emptyBefore);
+        focusField(FIELDS[emptyBefore]);
+        showToast('⚠ Veuillez d\'abord remplir : ' + FIELDS[emptyBefore].label);
+      }, 0);
+    }
+  });
+
+  $el(FIELDS[PAYS_IDX]).on('select2:open',  () => updateVisuals(PAYS_IDX));
+  $el(FIELDS[PAYS_IDX]).on('select2:close', () => updateVisuals(isEmpty(FIELDS[PAYS_IDX]) ? -1 : PAYS_IDX));
+
+  $el(FIELDS[PAYS_IDX]).on('select2:select', function () {
+    updateVisuals(PAYS_IDX);
+    setTimeout(() => { el(FIELDS[PAYS_IDX + 1]).focus(); updateVisuals(PAYS_IDX + 1); }, 100);
+  });
+
+  $(document).on('keydown', '.select2-search__field', function (e) {
+    if (e.key !== 'Tab') return;
+    e.preventDefault();
+    $el(FIELDS[PAYS_IDX]).select2('close');
+    if (!e.shiftKey) {
+      setTimeout(() => {
+        if (!isEmpty(FIELDS[PAYS_IDX])) { el(FIELDS[PAYS_IDX + 1]).focus(); updateVisuals(PAYS_IDX + 1); }
+      }, 60);
+    } else {
+      setTimeout(() => { el(FIELDS[PAYS_IDX - 1]).focus(); updateVisuals(PAYS_IDX - 1); }, 60);
+    }
+  });
+
+  /* ═══════════════════════════════════════
+     REGULAR + DATE INPUTS — focus & input
+  ═══════════════════════════════════════ */
+  FIELDS.forEach((cfg, i) => {
+    if (cfg.type === 'select2' || cfg.type === 'date') return;
+    el(cfg).addEventListener('focus', () => guardEntry(i));
+    el(cfg).addEventListener('input', () => updateVisuals(i));
+  });
+
+  /* ═══════════════════════════════════════
+     GLOBAL TAB KEY
+  ═══════════════════════════════════════ */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab') return;
+
+    const active = document.activeElement;
+    let ci = -1;
+    FIELDS.forEach((cfg, i) => {
+      if ((cfg.type === 'input' || cfg.type === 'date') && el(cfg) === active) ci = i;
+    });
+    if (ci === -1) return;
+
+    e.preventDefault();
+
+    if (!e.shiftKey) {
+      if (isEmpty(FIELDS[ci])) {
+        showToast('⚠ Ce champ est requis avant de continuer');
+        return;
+      }
+      const nextIdx = ci + 1;
+      if (nextIdx >= N) { active.blur(); return; }
+      const emptyIdx = firstEmptyBefore(nextIdx);
+      if (emptyIdx !== -1 && emptyIdx !== ci) {
+        warnField(emptyIdx);
+        focusField(FIELDS[emptyIdx]);
+        showToast('⚠ Veuillez d\'abord remplir : ' + FIELDS[emptyIdx].label);
+      } else {
+        focusField(FIELDS[nextIdx]);
+        updateVisuals(nextIdx);
+      }
+    } else {
+      const prevIdx = ci - 1;
+      if (prevIdx >= 0) { focusField(FIELDS[prevIdx]); updateVisuals(prevIdx); }
+    }
+  });
+
+  /* ═══════════════════════════════════════
+     MOBILE
+  ═══════════════════════════════════════ */
+  function detectMobile() {
+    const m = ('ontouchstart' in window) || window.innerWidth < 768;
+    document.getElementById('mobileTabBtn').style.display = m ? 'flex' : 'none';
+    document.getElementById('hintBar').style.display      = m ? 'none' : 'flex';
+  }
+  detectMobile();
+  window.addEventListener('resize', detectMobile);
+
+  document.getElementById('mobileTabBtn').addEventListener('click', function () {
+    const active = document.activeElement;
+    let ci = -1;
+    FIELDS.forEach((cfg, i) => {
+      if ((cfg.type === 'input' || cfg.type === 'date') && el(cfg) === active) ci = i;
+    });
+    if ($el(FIELDS[PAYS_IDX]).data('select2') && $el(FIELDS[PAYS_IDX]).select2('isOpen')) ci = PAYS_IDX;
+
+    if (ci !== -1 && isEmpty(FIELDS[ci])) {
+      showToast('⚠ Remplissez d\'abord : ' + FIELDS[ci].label);
+      focusField(FIELDS[ci]);
+      return;
+    }
+
+    let next = -1;
+    for (let i = ci + 1; i < N; i++) {
+      if (isEmpty(FIELDS[i])) { next = i; break; }
+    }
+    if (next === -1) {
+      for (let i = 0; i < N; i++) {
+        if (isEmpty(FIELDS[i])) { next = i; break; }
+      }
+    }
+
+    if (next !== -1) {
+      focusField(FIELDS[next]);
+      if (FIELDS[next].type !== 'select2') {
+        el(FIELDS[next]).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      updateVisuals(next);
+    } else {
+      showToast('✓ Tous les champs sont remplis !');
+    }
+  });
+
+  /* ═══════════════════════════════════════
+     SUBMIT
+  ═══════════════════════════════════════ */
+  document.getElementById('smartForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    const emptyIdx = firstEmptyBefore(N);
+    if (emptyIdx !== -1) {
+      focusField(FIELDS[emptyIdx]);
+      warnField(emptyIdx);
+      showToast('⚠ Champ requis : ' + FIELDS[emptyIdx].label);
+      return;
+    }
+    showToast('✅ Formulaire soumis avec succès !');
+    setTimeout(() => {
+      FIELDS.forEach(cfg => {
+        if (cfg.type === 'select2') {
+          $el(cfg).val(null).trigger('change');
+          document.getElementById('paysWrap').classList.remove('is-filled');
+        } else {
+          el(cfg).value = '';
+          el(cfg).classList.remove('is-filled');
+          if (cfg.type === 'date') el(cfg).classList.add('empty-date');
+        }
+      });
+      updateAgeBadge('');
+      updateVisuals(-1);
+      el(FIELDS[0]).focus();
+    }, 1800);
+  });
+
+  updateVisuals(-1);
+});
+    </script>
+</body>
+</html>
+

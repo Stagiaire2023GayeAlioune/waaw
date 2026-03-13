@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="9534a964251248eabc58758032701618" Name="Diagram1">
+        <EntityTypeShape EntityType="OctopusModel.Achat" Width="1.5" PointX="3" PointY="3.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Activite_Part" Width="1.5" PointX="0.75" PointY="8.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Affectation_Entreprise_paie" Width="1.5" PointX="5.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Aide" Width="1.5" PointX="7.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.All_User" Width="1.5" PointX="9.75" PointY="4.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Amortissement" Width="1.5" PointX="14.75" PointY="9.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Avance_GestionPaie" Width="1.5" PointX="13.75" PointY="14.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.avantage_employe_paie" Width="1.5" PointX="0.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Banque" Width="1.5" PointX="15.75" PointY="14.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Bareme_mensuel" Width="1.5" PointX="16.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Categorie_paie" Width="1.5" PointX="16.75" PointY="9.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Categories_conge" Width="1.5" PointX="2.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.classe_comptable" Width="1.5" PointX="8.75" PointY="15.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Client" Width="1.5" PointX="17.75" PointY="12.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Conge" Width="1.5" PointX="17.75" PointY="16.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Constante_paie" Width="1.5" PointX="5.75" PointY="17.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Convention_paie" Width="1.5" PointX="18.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Decaissement" Width="1.5" PointX="7.75" PointY="18.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Departement" Width="1.5" PointX="18.75" PointY="9.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Detail_Achat" Width="1.5" PointX="5.25" PointY="3.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Detail_Activite_Part" Width="1.5" PointX="9.75" PointY="18.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Detail_amortissement" Width="1.5" PointX="11.75" PointY="18.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Detail_Constantes_paie" Width="1.5" PointX="13.75" PointY="18.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Detail_operation_credit" Width="1.5" PointX="7.5" PointY="7.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Detail_operation_debit" Width="1.5" PointX="7.5" PointY="10.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Detail_Paie_Avantage" Width="1.5" PointX="19.75" PointY="3.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Detail_Paie_Heure_sup" Width="1.5" PointX="19.75" PointY="12.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Detail_Paie_Indemnite" Width="1.5" PointX="19.75" PointY="6.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Detail_Paie_Prime" Width="1.5" PointX="19.75" PointY="16.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Details_Ventes" Width="1.5" PointX="5.25" PointY="20.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Employe" Width="1.5" PointX="19.75" PointY="19.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Encaissement" Width="1.5" PointX="20.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Encaissement_Versement" Width="1.5" PointX="20.75" PointY="9.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Entreprise_paie" Width="1.5" PointX="15.75" PointY="20.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Etat_Avance" Width="1.5" PointX="12" PointY="1.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Etat_Depense" Width="1.5" PointX="12" PointY="5.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Exercice_compta" Width="1.5" PointX="3" PointY="8.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Fonction" Width="1.5" PointX="21.75" PointY="3.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Forme_juridique" Width="1.5" PointX="21.75" PointY="6.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Fournisseur" Width="1.5" PointX="3" PointY="13.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.gainEmploye" Width="1.5" PointX="21.75" PointY="12.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Historie_salariee" Width="1.5" PointX="21.75" PointY="16.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Historie_Versement" Width="1.5" PointX="21.75" PointY="19.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.HistorieBoutique" Width="1.5" PointX="7.75" PointY="22.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.History_Module" Width="1.5" PointX="22.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.indemnite_paie" Width="1.5" PointX="22.75" PointY="9.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.logModificationFacture" Width="1.5" PointX="9.75" PointY="22.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.logModificationFactureAchat" Width="1.5" PointX="21.75" PointY="22.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.logSuppressionFacture" Width="1.5" PointX="23.75" PointY="3.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.logSuppressionFactureAchat" Width="1.5" PointX="11.75" PointY="23.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Message" Width="1.5" PointX="23.75" PointY="12.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.mode_paiement" Width="1.5" PointX="23.75" PointY="15.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Mode_Paiement_Avances_Prets" Width="1.5" PointX="23.75" PointY="18.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Module" Width="1.5" PointX="14.75" PointY="6" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Operation_compta" Width="1.5" PointX="5.25" PointY="8.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Paie" Width="1.5" PointX="23.75" PointY="21.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Paiement" Width="1.5" PointX="24.75" PointY="7.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.PaiementCARD" Width="1.5" PointX="25.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Pays" Width="1.5" PointX="25.75" PointY="12.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.plan_comptable" Width="1.5" PointX="11" PointY="15" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Presence" Width="1.5" PointX="25.75" PointY="4.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Pret_GestionPaie" Width="1.5" PointX="13.75" PointY="25.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.prime_paie" Width="1.5" PointX="15.75" PointY="25.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Produit" Width="1.5" PointX="3" PointY="26.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.rCategorieDepense" Width="1.5" PointX="25.75" PointY="16.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.rDepense" Width="1.5" PointX="25.75" PointY="20.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.rDIRECTION" Width="1.5" PointX="25.75" PointY="24.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Remboursement" Width="1.5" PointX="14.25" PointY="1.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.ResetPassword" Width="1.5" PointX="12" PointY="8.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Role" Width="1.5" PointX="5.75" PointY="26.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.rQualification" Width="1.5" PointX="26.75" PointY="7.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.RSALARIES" Width="1.5" PointX="7.75" PointY="26.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.sms" Width="1.5" PointX="27.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.SousModule" Width="1.5" PointX="17" PointY="5.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.SousModuleUser" Width="1.5" PointX="27.75" PointY="4.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Stock_M" Width="1.5" PointX="6" PointY="14.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.StockModule" Width="1.5" PointX="9.75" PointY="27.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Tarif" Width="1.5" PointX="27.75" PointY="11.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Tempo_Paie" Width="1.5" PointX="27.75" PointY="14.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.testPaiementCard" Width="1.5" PointX="27.75" PointY="18.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.testPaimentWave" Width="1.5" PointX="27.75" PointY="22.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Types_conge" Width="1.5" PointX="27.75" PointY="26.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.UserConnection" Width="1.5" PointX="12" PointY="11.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Ventes" Width="1.5" PointX="3" PointY="19.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.VersementTarif" Width="1.5" PointX="28.75" PointY="7.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.WATOKEN" Width="1.5" PointX="15.75" PointY="28.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Webhook" Width="1.5" PointX="29.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Webhook_OM" Width="1.5" PointX="29.75" PointY="11.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.Passwordforget" Width="1.5" PointX="11.75" PointY="29.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.RBANQUE" Width="1.5" PointX="29.75" PointY="16.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.RCATEGORIESAL" Width="1.5" PointX="29.75" PointY="21.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="OctopusModel.RTYPECONTRAT" Width="1.5" PointX="29.75" PointY="25.75" IsExpanded="true" />
+        <AssociationConnector Association="OctopusModel.FK_Achat_Activite_Part" ManuallyRouted="false" />
+        <AssociationConnector Association="OctopusModel.FK_Detail_Achat_Achat" ManuallyRouted="false" />
+        <AssociationConnector Association="OctopusModel.FK_Exercice_compta_Activite_Part" ManuallyRouted="false" />
+        <AssociationConnector Association="OctopusModel.FK_Fournisseur_Activite_Part" ManuallyRouted="false" />
+        <AssociationConnector Association="OctopusModel.FK_Stock_M_Activite_Part" ManuallyRouted="false" />
+        <AssociationConnector Association="OctopusModel.FK_Ventes_Activite_Part" ManuallyRouted="false" />
+        <AssociationConnector Association="OctopusModel.FK_Etat_Avance_All_User" ManuallyRouted="false" />
+        <AssociationConnector Association="OctopusModel.FK_Etat_Depense_All_User" ManuallyRouted="false" />
+        <AssociationConnector Association="OctopusModel.FK_ResetPassword_All_User" ManuallyRouted="false" />
+        <AssociationConnector Association="OctopusModel.FK_UserConnection_UserConnection" ManuallyRouted="false" />
+        <AssociationConnector Association="OctopusModel.FK_plan_comptable_classe_comptable" ManuallyRouted="false" />
+        <AssociationConnector Association="OctopusModel.FK_Detail_Achat_Produit" ManuallyRouted="false" />
+        <AssociationConnector Association="OctopusModel.FK_Detail_operation_credit_Operation_compta" ManuallyRouted="false" />
+        <AssociationConnector Association="OctopusModel.FK_Detail_operation_debit_Operation_compta" ManuallyRouted="false" />
+        <AssociationConnector Association="OctopusModel.FK_OrderDetails_Order" ManuallyRouted="false" />
+        <AssociationConnector Association="OctopusModel.FK_Remboursement_Etat_Avance" ManuallyRouted="false" />
+        <AssociationConnector Association="OctopusModel.FK_Operation_compta_Exercice_compta" ManuallyRouted="false" />
+        <AssociationConnector Association="OctopusModel.FK__SousModul__IdMod__3F466844" ManuallyRouted="false" />
+        <AssociationConnector Association="OctopusModel.FK_Stock_M_Produit" ManuallyRouted="false" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

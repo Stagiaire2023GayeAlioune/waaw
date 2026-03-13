@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <style>
+        #overlay-loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /*background: linear-gradient(-45deg, #3498db, #9b59b6, #1abc9c, #f39c12);*/
+            background-color: rgba(30, 30, 30, 0.5);
+            background-size: 400% 400%;
+            animation: gradientMove 10s ease infinite;
+            flex-direction: column;
+        }
+
+        @@keyframes gradientMove {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .loader-wrapper {
+            text-align: center;
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .loader-logo {
+            width: 100px;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @@keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.05);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255,255,255,0.3);
+            border-top: 5px solid #fff;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            animation: spin 1s linear infinite;
+        }
+
+        @@keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loader-text {
+            font-size: 1.2rem;
+            font-weight: 500;
+            margin-top: 10px;
+        }
+
+        .profile-pic {
+            width: 60px;
+            height: 60px;
+            border-radius: 0 0 5% 0;
+            object-fit: cover;
+            /*border: 1px solid #ddd;*/
+            object-fit: cover;
+            transition: transform 0.1s ease-in-out;
+        }
+
+            .profile-pic:hover {
+                transform: scale(1.5);
+                cursor: pointer;
+            }
+
+        .upload-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-check-input:hover, .form-check-label:hover {
+            cursor: pointer;
+        }
+
+        span.erreur {
+            display: block;
+            display: none;
+            color: red;
+            font-size: 90%;
+        }
+
+        .result_Param {
+            font-weight: bold;
+            color: #ce8500;
+        }
+
+        .alert_Param {
+            background: #ffdb9b;
+            padding: 3px 2px;
+            min-width: 420px;
+            border-radius: 4px;
+            border-left: 8px solid #ffa502;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+            .alert_Param.showAlert {
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            .alert_Param.show {
+                animation: show_slide 1s ease forwards;
+            }
+
+        @@keyframes show_slide {
+            0% {
+                transform: translateX(100%);
+            }
+
+            40% {
+                transform: translateX(-10%);
+            }
+
+            80% {
+                transform: translateX(0%);
+            }
+
+            100% {
+                transform: translateX(-10px);
+            }
+        }
+
+        .alert_Param.hide {
+            display: none;
+        }
+
+        .alert_Param.hide {
+            animation: hide_slide 1s ease forwards;
+        }
+
+        @@keyframes hide_slide {
+            0% {
+                transform: translateX(-10px);
+            }
+
+            40% {
+                transform: translateX(0%);
+            }
+
+            80% {
+                transform: translateX(-10%);
+            }
+
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .alert_Param span {
+            color: #000;
+        }
+
+        .alert_Param .fa-exclamation-circle {
+            font-size: 18px;
+            color: #ce8500;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 300vh;
+            background: rgba(0, 0, 0, 0.6); /* fond sombre semi-transparent */
+            backdrop-filter: blur(2px); /* effet de flou optionnel */
+            z-index: 2005;
+            display: none;
+            overflow-y: hidden;
+        }
+
+        .iframe-modal {
+            position: fixed;
+            top: 35%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+            padding: 20px;
+            z-index: 2006;
+            width: 540px;
+            opacity: 0;
+            transition: all 0.3s ease-in-out;
+            display: none;
+        }
+
+            .iframe-modal.show {
+                display: block;
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+
+        .buttonAct {
+            border: 1px solid #808080;
+            border-radius: 4px;
+        }
+
+        .edit {
+            background-color: #57e655;
+        }
+
+        .sup {
+            background-color: red;
+        }
+
+        th, td {
+            width: calc(var(--char-count, 5) * 1ch);
+            white-space: nowrap;
+        }
+
+        thead, tbody, tfoot, tr, td, th {
+            border: 1px solid #dad3d3;
+        }
+
+        .tabList thead tr th {
+            background-color: #574B90;
+            color: #fff;
+            text-align: center;
+            vertical-align: middle;
+            font-size: 12px;
+        }
+
+        .tabList tbody tr td {
+            font-size: 12px;
+        }
+
+        .tabList thead tr th {
+            text-align: center;
+        }
+
+        .tabList tfoot {
+            position: sticky;
+            bottom: 0;
+            background: white;
+            z-index: 10;
+        }
+
+        .on_led {
+            color: #fd7e14;
+            font-size: 20px;
+        }
+
+        .off_led {
+            color: #ddd;
+            font-size: 20px;
+        }
+
+        .popup_add_gerant {
+            background-color: #fff;
+            color: #574B90;
+            height: 36px;
+            width: 38px;
+            border-radius: 100px;
+        }
+
+        .popup_add_produit {
+            font-weight: bold;
+            border-radius: 50px;
+            background: rgb(87,75,144);
+            background: linear-gradient(90deg, rgba(87,75,144,1) 0%, rgba(103,119,239,1) 100%);
+        }
+
+        /*           #Denomination, #multiSelectDropDownModule, #Phone, #Phone2, #RegieCommer, #NINEA, #Convent, #idPays, #nom_completU, #phoneUt, #loginUt, #adresseUt, #dateUt {
+                background: #fff;
+                outline: none;
+                border: 1px solid #574B90;
+                border-radius: 10px;
+                padding: 10px;
+                color: #574B90;
+                font-size: 15px;
+                font-weight: bold;
+                font: italic;
+                text-align: center;
+            }*/
+
+        /*#Adresse, #Autres {
+                height: 120px;
+                background: #fff;
+                outline: none;
+                border: 1px solid #574B90;
+                padding: 10px;
+                border-radius: 10px;
+                color: #574B90;
+                font-size: 15px;
+                font-weight: bold;
+                font: italic;
+                text-align: center;
+            }*/
+
+        span.erreur {
+            display: block;
+            display: none;
+            color: red;
+            font-size: 90%;
+        }
+
+        a.infos_gerant {
+            border-bottom: 1px dashed;
+            text-decoration: none;
+            color: #808080;
+        }
+
+        #total_vente {
+            font-size: 12px;
+        }
+
+        #utilisateur_act, #activite_act {
+            margin: 0;
+            min-width: 0;
+            padding: 2px;
+            border: 1px solid #574B90;
+            border-radius: 8px;
+            background-color: #ddd;
+        }
+
+        #logo_activite {
+            border-radius: 50%;
+            max-width: 90px;
+            height: 92px;
+        }
+
+        .legend {
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 0px;
+            width: auto;
+            border: 1px double #574B90;
+            border-radius: 5px;
+            padding: 5px 5px 5px 10px;
+            color: #fff;
+            background: rgb(87,75,144);
+            background: linear-gradient(90deg, rgba(87,75,144,1) 0%, rgba(103,119,239,1) 100%);
+            text-align: left;
+        }
+
+        #fieldset {
+            border-top: none;
+            border-left: 1px solid #574B90 !important;
+            border-right: 1px solid #574B90 !important;
+            border-bottom: 1px solid #574B90 !important;
+            margin: 0;
+            min-width: 0;
+            padding: 10px;
+            position: relative;
+            border-radius: 8px;
+            background-color: #ddd;
+            padding-left: 10px !important;
+        }
+
+
+        #btn_retour {
+            font-weight: bold;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            margin: 0;
+        }
+
+        .input_focus {
+            border: 1px solid #808080;
+            border-radius: 5px;
+            height: 28px;
+            width: 100%;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-activite .row.mb-2 {
+            margin-bottom: 0.5rem !important;
+        }
+
+        .form-activite input.input_focus,
+        .form-activite select.input_focus,
+        .form-activite textarea.input_focus {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        .form-activite label {
+            display: block;
+            text-align: left;
+            margin-bottom: 0.25rem;
+        }
+
+        .logo-facture-block .upload-btn {
+            cursor: pointer;
+        }
+
+        .btn-save-activite {
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 10px 24px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+            .btn-save-activite:hover {
+                box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+            }
+    </style>
+</head>
+<body>
+    <div class="main-content" style="min-width: 800px; max-width: 1920px;">
+        <div class="card">
+
+
+            <div class="row">
+                <div class="col-md-12">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb bg-primary text-white-all" style="border-radius: 5px; font-weight:bold;">
+                            <li class="breadcrumb-item">
+                                <a href="@Url.Action("Dashboard/"+ @Session["idAUt"].ToString(),"Home")" style="color:#fff;">
+                                    <i class="fas fa-home"></i> <span data-translate="breadcrumb.home">Home</span>
+                                </a>
+                            </li>
+                            <li class="breadcrumb-item">
+                                <a href="@Url.Action("DetailAct/"+ @Session["idAUt"].ToString(),"Home",new { Act=Session["idAct"].ToString()})" style="color:#fff;">
+                                    <i class="fas fa-university"></i> @Session["Denomination"]
+                                </a>
+                            </li>
+                            <li class="breadcrumb-item active" aria-current="page" style="color:#fff; font-weight:bold;">
+                                <i class="fas fa-edit"></i> <span data-translate="breadcrumb.edit">Edit</span> @Session["Denomination"]
+                            </li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+
+            <div class="row" id="utilisateur_act">
+                <div class="col-md-12">
+                    <div class="float-right">
+                        <h4 style="font-style: italic; color: #574B90;">@Session["Expiration"].ToString()</h4>
+                    </div>
+                </div>
+            </div>
+            <br />
+
+            <div id="Edit_Url_Idact" style="width:100%;display:block;">
+                <div class="row justify-content-center" style="text-align:center">
+                    <div class="col-md-12">
+                        <div class="alert_Param hide">
+                            <span class="fas fa-exclamation-circle"></span>
+                            <span class="result_Param"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 form-activite" style="border-right:1px solid #e0e0e0; text-align:left">
+                        <div class="row mb-2">
+                            <div class="col-md-12">
+                                <div class="float-left legend">
+                                    <span><i class="fa fa-angle-right"></i><strong data-translate="section.activity"> Activity </strong><i class="fa fa-angle-left"></i></span>
+                                </div>
+                                <div class="float-right">
+                                    <input type="button" value="Enregistrer" data-translate-value="btn.save" id="EditAct" onclick="EditAct()" class="btn btn-primary btn-save-activite" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-2 logo-facture-block">
+                            <div class="col-md-12">
+                                <label class="d-block mb-2" style="font-weight:600;text-align:left;">
+                                    <span data-translate="field.logoForInvoices">Logo for invoices</span>
+                                </label>
+                                <div class="d-flex flex-wrap align-items-center gap-2" style="justify-content:flex-start;">
+                                    <div class="fallback">
+                                        <input type="file" id="profileUpload" accept="image/*" class="d-none">
+                                    </div>
+                                    <label for="profileUpload" class="upload-btn mb-0">
+                                        <img id="profilePic" src="~/images/smartApp.png" alt="Logo" class="profile-pic">
+                                    </label>
+                                    <button type="button" class="buttonAct sup" id="resetImg" style="color:#fff">&times;<span data-translate="btn.cancel">Cancel</span></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row justify-content-center" style="text-align:center">
+                            <div class="col-md-12">
+                                <span id="error_img" style="color:red"></span>
+                            </div>
+                        </div>
+
+                        <div class="row" hidden>
+                            <div class="col-md-12">
+                                <label for="module" data-translate="field.module">Module</label>
+                                <select class="input_focus selectChoix" id="module" multiple style="width:100%">
+                                </select>
+                                <span class="erreur"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-md-6">
+                                <label for="categorie" data-translate="field.category">Category</label> <span style="color:red;font-weight:600;font-size:20px;">*</span>
+                                <select class="input_focus" id="categorie" style="width:100%">
+                                    <option value="0">-- --</option>
+                                    <option value="fashion" data-translate="category.fashion">Fashion & Clothing</option>
+                                    <option value="tech" data-translate="category.tech">High-Tech</option>
+                                    <option value="alimentation" data-translate="category.food">Food</option>
+                                    <option value="home" data-translate="category.home">Home & Decor</option>
+                                    <option value="beauty" data-translate="category.beauty">Beauty & Wellness</option>
+                                    <option value="sport" data-translate="category.sport">Sports & Fitness</option>
+                                    <option value="books" data-translate="category.books">Books & Culture</option>
+                                    <option value="garden" data-translate="category.garden">Garden & Plants</option>
+                                    <option value="auto" data-translate="category.auto">Auto & Motorcycle</option>
+                                </select>
+                                <span class="erreur"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="namedomain" data-translate="field.domaine_name">name under domain</label> <span style="color:red;font-weight:600;font-size:20px;">*</span>
+                                <input type="text" id="namedomain" class="input_focus" />
+                                <span class="erreur"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-md-12">
+                                <label data-translate="field.denomination">Denomination</label>
+                                <input type="text" name="Denomination" value="" id="Denomination" class="input_focus" />
+                                <span class="erreur"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-md-6">
+                                <label for="Phone" data-translate="field.phone1">Phone 1</label>
+                                <input type="text" name="Phone" value="" id="Phone" class="input_focus" />
+                                <span class="erreur"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="Phone2" data-translate="field.phone2">Phone 2</label>
+                                <input type="text" name="Phone2" value="" id="Phone2" class="input_focus" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-md-6">
+                                <label for="RegieCommer" data-translate="field.tradeRegister">Trade Register</label>
+                                <input type="text" name="RegieCommer" value="" id="RegieCommer" class="input_focus" />
+                                <span class="erreur"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="NINEA" data-translate="field.ninea">NINEA</label>
+                                <input type="text" name="NINEA" value="" id="NINEA" class="input_focus" />
+                                <span class="erreur"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-md-12">
+                                <label for="Pays" data-translate="field.country">Country</label>
+                                <select id="Pays" class="input_focus selectChoix" style="width:100%">
+                                </select>
+                                <span class="erreur"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-md-12">
+                                <label for="Adresse" data-translate="field.address">Address</label>
+                                <input type="text" name="Adresse" value="" id="Adresse" class="input_focus" />
+                                <span class="erreur"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-md-12">
+                                <label for="email_recovery" data-translate="field.recoveryEmail">Recovery email</label>
+                                <input type="email" name="email_recovery" id="email_recovery" class="input_focus" />
+                                <span class="erreur"></span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-md-12">
+                                <label for="Autres" data-translate="field.presentation">Présentation de la boutique</label>
+                                <div id="autresToolbar" class="btn-toolbar mb-1" role="toolbar">
+                                    <div class="btn-group btn-group-sm me-2">
+                                        <button type="button" class="btn btn-outline-secondary" data-cmd="bold" title="Gras"><b>G</b></button>
+                                        <button type="button" class="btn btn-outline-secondary" data-cmd="underline" title="Souligné"><u>S</u></button>
+                                        <button type="button" class="btn btn-outline-secondary" data-cmd="italic" title="Italique"><i>I</i></button>
+                                    </div>
+                                    <div class="btn-group btn-group-sm me-2">
+                                        <select class="form-select form-select-sm" id="autresFontSize" style="width:auto;">
+                                            <option value="1">Petit</option>
+                                            <option value="3" selected>Normal</option>
+                                            <option value="5">Grand</option>
+                                        </select>
+                                    </div>
+                                    <div class="btn-group btn-group-sm me-2">
+                                        <input type="color" id="autresColor" class="form-control form-control-color" value="#000000" title="Couleur" style="width:32px;height:28px;padding:2px;">
+                                    </div>
+                                    <div class="btn-group btn-group-sm">
+                                        <button type="button" class="btn btn-outline-secondary" data-cmd="insertUnorderedList" title="Liste à puces">• Liste</button>
+                                        <button type="button" class="btn btn-outline-secondary" data-cmd="insertOrderedList" title="Liste numérotée">1. Liste</button>
+                                    </div>
+                                </div>
+                                <div id="autresEditor" contenteditable="true" class="form-control" style="min-height:180px;max-height:300px;overflow-y:auto;border:1px solid #ced4da;border-radius:0.375rem;padding:0.75rem;text-align:left;"></div>
+                                <input type="hidden" name="Autres" id="Autres" />
+                                <span class="erreur"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <strong><u data-translate="section.socialNetwork">Social network</u></strong>
+                            </div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-md-12">
+                                <label for="facebook">Facebook</label>
+                                <input type="text" name="facebook" value="" id="facebook" class="input_focus" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-md-12">
+                                <label for="tiktok">Tik Tok</label>
+                                <input type="text" name="tiktok" value="" id="tiktok" class="input_focus" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-md-12">
+                                <label for="instagram">Instagram</label>
+                                <input type="text" name="instagram" value="" id="instagram" class="input_focus" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-md-12">
+                                <label for="whatSapp">WhatsApp</label>
+                                <input type="text" name="whatSapp" value="" id="whatSapp" class="input_focus" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-md-12">
+                                <label for="twitter" data-translate="social.twitter">Twitter / X</label>
+                                <input type="text" name="twitter" id="twitter" class="input_focus" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-md-12">
+                                <label for="linkedin" data-translate="social.linkedin">LinkedIn</label>
+                                <input type="text" name="linkedin" id="linkedin" class="input_focus" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-md-12">
+                                <label for="youtube" data-translate="social.youtube">YouTube</label>
+                                <input type="text" name="youtube" id="youtube" class="input_focus" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-md-12">
+                                <label for="telegram" data-translate="social.telegram">Telegram</label>
+                                <input type="text" name="telegram" id="telegram" class="input_focus" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-md-12">
+                                <label for="pinterest" data-translate="social.pinterest">Pinterest</label>
+                                <input type="text" name="pinterest" id="pinterest" class="input_focus" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-md-12">
+                                <label for="snapchat" data-translate="social.snapchat">Snapchat</label>
+                                <input type="text" name="snapchat" id="snapchat" class="input_focus" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-md-12">
+                                <label for="bluesky" data-translate="social.bluesky">Bluesky</label>
+                                <input type="text" name="bluesky" id="bluesky" class="input_focus" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-md-12">
+                                <label for="slack" data-translate="social.slack">Slack</label>
+                                <input type="text" name="slack" id="slack" class="input_focus" />
+                            </div>
+                        </div>
+
+                        <div class="row" style="padding-top:15px">
+                            <div class="col-md-12">
+                                <strong><u data-translate="section.invoices">Invoices</u></strong>
+                            </div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-md-12">
+                                <label for="departement_facturation" data-translate="field.billingDept">Department responsible for billing</label>
+                                <input type="text" name="departement_facturation" id="departement_facturation" class="input_focus" />
+                            </div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-md-12">
+                                <label for="nom_prenom_signataire" data-translate="field.signerName">Name of person who signs invoices</label> <span style="color:red;font-weight:600;">*</span>
+                                <input type="text" name="nom_prenom_signataire" id="nom_prenom_signataire" class="input_focus" />
+                                <span class="erreur"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <label data-translate="field.signerSignature">Signature de la personne qui signe les factures</label>
+                                <div class="d-flex flex-wrap gap-2 mb-2">
+                                    <div>
+                                        <canvas id="signatureCanvas" width="300" height="120" style="border:1px solid #ccc;cursor:crosshair;background:#fff;"></canvas>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary mt-1" id="clearSignature" data-translate="btn.clear">Clear</button>
+                                    </div>
+                                    <div class="align-self-end d-flex gap-1 flex-wrap">
+                                        <label class="btn btn-sm btn-outline-primary mb-0">
+                                            <input type="file" id="signatureUpload" accept="image/*" class="d-none" />
+                                            <span data-translate="field.uploadImage">Upload image</span>
+                                        </label>
+                                        <button type="button" class="btn btn-sm btn-outline-primary mb-0" id="signatureCameraBtn">
+                                            <i class="fas fa-camera me-1"></i><span data-translate="field.takePhoto">Prendre une photo</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="signaturePreview" class="mb-2" style="display:none;">
+                                    <img id="signaturePreviewImg" src="" alt="Signature" style="max-height:80px;border:1px solid #ddd;" />
+                                </div>
+                                <span class="erreur" id="erreurSignature"></span>
+                            </div>
+                        </div>
+
+                        <!-- Modal caméra pour signature -->
+                        <div class="modal fade" id="signatureCameraModal" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" data-translate="field.takePhoto">Take photo with camera</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="signatureCameraModalClose"></button>
+                                    </div>
+                                    <div class="modal-body text-center">
+                                        <video id="signatureCameraVideo" autoplay playsinline style="max-width:100%; max-height:300px; background:#000;"></video>
+                                        <div class="mt-2">
+                                            <button type="button" class="btn btn-primary" id="signatureCameraCaptureBtn" data-translate="btn.capture">
+                                                <i class="fas fa-camera me-1"></i><span data-translate="btn.capture">Capture</span>
+                                            </button>
+                                        </div>
+                                        <p class="text-muted small mt-2 mb-0" data-translate="msg.cameraSignatureHint">Positionnez la signature devant la caméra puis cliquez sur Capturer.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <label data-translate="field.companyStamp">Cachet de l'entreprise</label>
+                                <div class="d-flex gap-1 flex-wrap mb-2">
+                                    <label class="btn btn-sm btn-outline-primary mb-0">
+                                        <input type="file" id="cachetUpload" accept="image/*" class="d-none" />
+                                        <span data-translate="field.uploadImage">Téléverser une image</span>
+                                    </label>
+                                    <button type="button" class="btn btn-sm btn-outline-primary mb-0" id="cachetCameraBtn">
+                                        <i class="fas fa-camera me-1"></i><span data-translate="field.takePhoto">Prendre une photo</span>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary mb-0" id="clearCachet" data-translate="btn.clear">Effacer</button>
+                                </div>
+                                <div id="cachetPreview" class="mt-2" style="display:none;">
+                                    <img id="cachetPreviewImg" src="" alt="Cachet" style="max-height:80px;border:1px solid #ddd;" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modal caméra pour cachet -->
+                        <div class="modal fade" id="cachetCameraModal" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" data-translate="field.takePhoto">Prendre une photo</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="cachetCameraModalClose"></button>
+                                    </div>
+                                    <div class="modal-body text-center">
+                                        <video id="cachetCameraVideo" autoplay playsinline style="max-width:100%; max-height:300px; background:#000;"></video>
+                                        <div class="mt-2">
+                                            <button type="button" class="btn btn-primary" id="cachetCameraCaptureBtn" data-translate="btn.capture">
+                                                <i class="fas fa-camera me-1"></i><span data-translate="btn.capture">Capturer</span>
+                                            </button>
+                                        </div>
+                                        <p class="text-muted small mt-2 mb-0" data-translate="msg.cameraStampHint">Positionnez le cachet devant la caméra puis cliquez sur Capturer.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (Convert.ToInt32(Session["RoleU"].ToString()) == 1)
+                        {
+                            <div class="row" style="padding-top:10px">
+                                <div class="col-md-12">
+                                    <button type="button" class="btn btn-sm btn-primary" onclick="openConfirmModal('ResetVente')">
+                                        🔄 <span data-translate="btn.resetSales">Reset Sales & Purchases</span>
+                                    </button>
+                                    <button hidden type="button" class="btn btn-sm btn-primary" onclick="openConfirmModal('ResetAchat')">
+                                        🔄 <span data-translate="btn.resetPurchases">Reset Purchases</span>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-primary" onclick="openConfirmModal('ResetArticle')">
+                                        🔄 <span data-translate="btn.resetItems">Reset Items</span>
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="row">
+                            <div class="col-md-1">
+                                <span class="vertical-line"></span>
+                                <hr id="hr_detail_activite" />
+                            </div>
+                            <div class="col-md-11">
+                                <fieldset id="fieldset">
+                                    <legend class="legend">
+                                        <span><i class="fa fa-angle-right"></i><strong data-translate="section.users"> User(s) </strong><i class="fa fa-angle-left"></i></span>
+                                    </legend>
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="float-left">
+                                                <h6>
+                                                    <span style="color: #574B90;" data-translate="msg.clickAddUser">Click on the icon to add a user</span>&nbsp;
+                                                    <button class="btn btn-primary btn-sm popup_add_gerant" data-translate-title="btn.addUser" title="Add User" onclick="openAddIframeAddGerant()">
+                                                        <i class="fa fa-user-plus"></i>
+                                                    </button>
+                                                </h6>
+                                            </div>
+                                            <div class="float-right">
+                                                @if (Session["logo"].ToString() == "")
+                                                {
+                                                    <img src="" alt="" class="img rounded-circle" id="logo_activite" style="max-width:35px;height:35px;" />
+                                                }
+                                                else
+                                                {
+                                                    <img src="@Session["logo"].ToString()" alt="" class="img rounded-circle" id="logo_activite" style="max-width:60px;height:65px;" />
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <table class="tabList" id="listEmploye" width="100%">
+                                                <thead>
+                                                    <tr>
+                                                        <th hidden>ID</th>
+                                                        <th data-translate="table.fullName">Full name</th>
+                                                        <th data-translate="table.phone">Phone</th>
+                                                        <th data-translate="table.add">Add</th>
+                                                        <th data-translate="table.edit">Edit</th>
+                                                        <th data-translate="table.delete">Delete</th>
+                                                        <th data-translate="table.action">Action</th>
+                                                        <th hidden>Adresse</th>
+                                                        <th hidden>email</th>
+                                                        <th hidden>password</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </fieldset>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <br />
+            </div>
+
+            <!-- Modal Reset -->
+            <div class="modal fade" id="resetModal" tabindex="-1" aria-hidden="true" style="width:100%;z-index: 2006">
+                <div class="modal-dialog modal-dialog-centered" role="document">
+                    <div class="modal-content border-danger shadow-lg">
+                        <div class="modal-header bg-danger text-white">
+                            <h5 class="modal-title">
+                                ⚠️<span data-translate="modal.resetTitle">Reset Confirmation</span>
+                            </h5>
+                            <button type="button" onclick="closeRestVenteAchat()" class="close text-white" data-dismiss="modal">
+                                <span>&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div id="resetMessage" class="p-3 rounded bg-light border border-warning text-dark"></div>
+
+                            <div id="dateRange" class="form-group mt-3" style="display:none;">
+                                <div class="form-check mb-2">
+                                    <input type="checkbox" class="form-check-input" id="resetAll" checked onchange="toggleDateInputs()" style="cursor:pointer">
+                                    <label class="form-check-label font-weight-bold" for="resetAll" style="cursor:pointer" data-translate="modal.deleteAll">Delete all</label>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label for="dateStart" data-translate="modal.from">From:</label>
+                                        <input type="date" id="dateStart" class="input_focus" disabled>
+                                        <span class="erreur"></span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="dateEnd" data-translate="modal.to">To:</label>
+                                        <input type="date" id="dateEnd" class="input_focus" disabled>
+                                        <span class="erreur"></span>
+                                    </div>
+                                </div>
+                                <div class="row justify-content-center" style="text-align:center">
+                                    <div class="col-md-12">
+                                        <small id="erreurDate" class="text-danger font-weight-bold mt-2 d-block"></small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer d-flex justify-content-between">
+                            <button type="button" id="nonSup" onclick="closeRestVenteAchat()" class="btn btn-outline-secondary" data-dismiss="modal">
+                                ❌ <span data-translate="btn.noCancel">No, Cancel</span>
+                            </button>
+                            <button type="button" id="ouiSup" class="btn btn-danger" onclick="executeReset()">
+                                ✅ <span data-translate="btn.yesDelete">Yes, Delete</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="overlay" class="overlay"></div>
+
+            <!-- Modal Employe -->
+            <div class="iframe-modal" id="editIframe" style="width:650px">
+                <h5 id="titleProd"></h5>
+
+                <div class="row justify-content-center" style="text-align:center">
+                    <div class="col-md-12">
+                        <div class="alert_Param hide">
+                            <span class="fas fa-exclamation-circle"></span>
+                            <span class="result_Param"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12 form_padd">
+                        <input type="hidden" id="editId">
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <label class="form-label" for="nomComplet" data-translate="field.fullName">Full name</label>
+                                <span style="color:red;font-weight:600;font-size:20px;">*</span>
+                                <input type="text" class="input_focus" id="nomComplet">
+                                <span class="erreur"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label" for="telephone" data-translate="field.phoneId">Phone (ID)</label>
+                                <span style="color:red;font-weight:600;font-size:20px;">*</span>
+                                <input type="text" class="input_focus" id="telephone">
+                                <span class="erreur"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="email">E-mail</label>
+                                <input type="email" class="input_focus" id="email">
+                                <span class="erreur"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <label class="form-label" for="adresse" data-translate="field.address">Address</label>
+                                <span style="color:red;font-weight:600;font-size:20px;">*</span>
+                                <input type="text" class="input_focus" id="adresse">
+                                <span class="erreur"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label" for="passwordUs" data-translate="field.password">Password</label>
+                                <span style="color:red;font-weight:600;font-size:20px;">*</span>
+                                <i class="fa fa-eye showpwd" id="toggle_password"></i>
+                                <input type="password" class="input_focus" id="passwordUs">
+                                <span class="erreur"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="confpassword" data-translate="field.confirmPassword">Confirm password</label>
+                                <span style="color:red;font-weight:600;font-size:20px;">*</span>
+                                <input type="password" class="input_focus" id="confpassword">
+                                <span class="erreur"></span>
+                            </div>
+                        </div>
+
+                        <div class="row" style="padding:15px">
+                            <div class="col-md-12">
+                                <strong><u style="letter-spacing:2px" data-translate="section.rights">Rights</u></strong>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" id="checkAjout" value="ajouter" checked>
+                                    <label class="form-check-label" for="checkAjout" data-translate="right.add">Add</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" id="checkModifier" value="modifier" checked>
+                                    <label class="form-check-label" for="checkModifier" data-translate="right.edit">Edit</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" id="checkSupprimer" value="supprimer" checked>
+                                    <label class="form-check-label" for="checkSupprimer" data-translate="right.delete">Delete</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row justify-content-end" style="text-align:right;padding-top:12px">
+                            <div class="col-md-12">
+                                <span style="color:red;font-weight:600;font-size:18px;">*</span>&nbsp;
+                                <u style="font-size:15px;" data-translate="msg.requiredFields">Fields that are required</u>
+                            </div>
+                        </div>
+
+                        <div class="row justify-content-center mt-3" style="text-align:center">
+                            <div class="col-md-6">
+                                <button type="button" class="btn btn-sm btn-success" id="SaveEmploye" onclick="EnregistrerModifEmployer()">
+                                    <span data-translate="btn.save">Save</span>
+                                </button>
+                                <button type="button" class="btn btn-sm btn-danger" id="CloseProd" onclick="fermerEditIframe()">
+                                    <span data-translate="btn.close">Close</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODAL SUPPRESSION Employe -->
+            <div id="deleteProdModalEmp" class="iframe-modal" style="width:400px">
+                <div class="row" style="border-bottom:1px solid rgba(255, 255, 255, 0.3)">
+                    <div class="col-md-12">
+                        <h5 data-translate="modal.employeeDeletion">Employee Deletion</h5>
+                    </div>
+                </div>
+                <hr />
+                <div class="row justify-content-center" style="text-align:center">
+                    <div class="col-md-12">
+                        <div class="alert_Param hide">
+                            <span class="fas fa-exclamation-circle"></span>
+                            <span class="result_Param"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="iframe-content">
+                    <input type="hidden" id="deleteClId">
+                    <p id="deleteProdMsgCl"></p><br />
+                    <span id="bloquerSupCl" style="color:red"></span>
+                    <hr />
+                    <div class="row justify-content-end" style="text-align:right">
+                        <div class="col-md-12">
+                            <button onclick="confirmDeleteCl()" id="ouiSupCl" class="btn btn-danger">
+                                <span data-translate="btn.yes">Yes</span>
+                            </button>
+                            <button onclick="fermerSupIframeCl()" id="nonSupCl" class="btn btn-secondary">
+                                <span data-translate="btn.no">No</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="overlay-loading" style="display: none;">
+            <div class="loader-wrapper">
+                <img src="~/images/waw1.png" alt="Chargement..." class="loader-logo" />
+                <div class="spinner"></div>
+                <div class="loader-text"><span data-translate="msg.loading">Loading</span>... <span id="loading-percent">0%</span></div>
+            </div>
+        </div>
+    </div>
+    @section scripts {
+        <script>
+            const pageTranslations = {
+                en: {
+                    "action.activate": "Activate",
+                    "action.deactivate": "Deactivate",
+                    "action.edit": "Edit",
+                    "action.delete": "Delete",
+                    "btn.activate": "Activate",
+                    "btn.deactivate": "Deactivate",
+                    "select.country": "-- Select a country --",
+                    "breadcrumb.home": "Home",
+                    "breadcrumb.edit": "Edit",
+                    "btn.cancel": "Cancel",
+                    "btn.modify": "Modify",
+                    "btn.resetSales": "Reset Sales & Purchases",
+                    "btn.resetPurchases": "Reset Purchases",
+                    "btn.resetItems": "Reset Items",
+                    "btn.addUser": "Add User",
+                    "btn.save": "Save",
+                    "btn.close": "Close",
+                    "btn.yes": "Yes",
+                    "btn.no": "No",
+                    "btn.noCancel": "No, Cancel",
+                    "btn.yesDelete": "Yes, Delete",
+                    "section.activity": "Activity",
+                    "section.users": "User(s)",
+                    "section.socialNetwork": "Social network",
+                    "social.twitter": "Twitter / X",
+                    "social.linkedin": "LinkedIn",
+                    "social.youtube": "YouTube",
+                    "social.telegram": "Telegram",
+                    "social.pinterest": "Pinterest",
+                    "social.snapchat": "Snapchat",
+                    "social.bluesky": "Bluesky",
+                    "social.slack": "Slack",
+                    "section.invoices": "Invoices",
+                    "section.rights": "Rights",
+                    "field.billingDept": "Department responsible for billing",
+                    "field.signerName": "Name of person who signs invoices",
+                    "field.signerSignature": "Signature of person who signs invoices",
+                    "field.companyStamp": "Company stamp",
+                    "field.uploadImage": "Upload image",
+                    "field.takePhoto": "Take photo with camera",
+                    "btn.capture": "Capture",
+                    "msg.cameraSignatureHint": "Position the signature in front of the camera then click Capture.",
+                    "msg.cameraStampHint": "Position the stamp in front of the camera then click Capture.",
+                    "msg.cameraStampHint": "Position the stamp in front of the camera then click Capture.",
+                    "field.logoForInvoices": "Insert logo for invoices",
+                    "btn.clear": "Clear",
+                    "field.module": "Module",
+                    "field.category": "Category",
+                    "field.domaine_name": "name under domain",
+                    "field.denomination": "Denomination",
+                    "field.phone1": "Phone 1",
+                    "field.phone2": "Phone 2",
+                    "field.tradeRegister": "Trade Register",
+                    "field.ninea": "NINEA",
+                    "field.country": "Country",
+                    "field.address": "Address",
+                    "field.recoveryEmail": "Recovery email",
+                    "field.description": "Description presentation",
+                    "field.fullName": "Full name",
+                    "field.phoneId": "Phone (ID)",
+                    "field.password": "Password",
+                    "field.confirmPassword": "Confirm password",
+                    "category.fashion": "Fashion & Clothing",
+                    "category.tech": "High-Tech",
+                    "category.food": "Food",
+                    "category.home": "Home & Decor",
+                    "category.beauty": "Beauty & Wellness",
+                    "category.sport": "Sports & Fitness",
+                    "category.books": "Books & Culture",
+                    "category.garden": "Garden & Plants",
+                    "category.auto": "Auto & Motorcycle",
+                    "table.fullName": "Full name",
+                    "table.phone": "Phone",
+                    "table.add": "Add",
+                    "table.edit": "Edit",
+                    "table.delete": "Delete",
+                    "table.action": "Action",
+                    "right.add": "Add",
+                    "right.edit": "Edit",
+                    "right.delete": "Delete",
+                    "modal.resetTitle": "Reset Confirmation",
+                    "modal.deleteAll": "Delete all",
+                    "modal.from": "From:",
+                    "modal.to": "To:",
+                    "modal.employeeDeletion": "Employee Deletion",
+                    "msg.clickAddUser": "Click on the icon to add a user",
+                    "msg.requiredFields": "Fields that are required",
+                    "msg.loading": "Loading"
+                },
+                fr: {
+                    "action.activate": "Activer",
+                    "action.deactivate": "Désactiver",
+                    "action.edit": "Modifier",
+                    "action.delete": "Supprimer",
+                    "btn.activate": "Activer",
+                    "btn.deactivate": "Désactiver",
+                    "select.country": "-- Sélectionnez un pays --",
+                    "breadcrumb.home": "Accueil",
+                    "breadcrumb.edit": "Modifier",
+                    "btn.cancel": "Annuler",
+                    "btn.modify": "Modifier",
+                    "btn.resetSales": "Réinitialiser Ventes & Achats",
+                    "btn.resetPurchases": "Réinitialiser Achats",
+                    "btn.resetItems": "Réinitialiser Articles",
+                    "btn.addUser": "Ajouter un Utilisateur",
+                    "btn.save": "Enregistrer",
+                    "btn.close": "Fermer",
+                    "btn.yes": "Oui",
+                    "btn.no": "Non",
+                    "btn.noCancel": "Non, Annuler",
+                    "btn.yesDelete": "Oui, Supprimer",
+                    "section.activity": "Activité",
+                    "section.users": "Utilisateur(s)",
+                    "section.socialNetwork": "Réseaux sociaux",
+                    "social.twitter": "Twitter / X",
+                    "social.linkedin": "LinkedIn",
+                    "social.youtube": "YouTube",
+                    "social.telegram": "Telegram",
+                    "social.pinterest": "Pinterest",
+                    "social.snapchat": "Snapchat",
+                    "social.bluesky": "Bluesky",
+                    "social.slack": "Slack",
+                    "section.invoices": "Factures",
+                    "section.rights": "Droits",
+                    "field.billingDept": "Département responsable de la facturation",
+                    "field.signerName": "Nom et Prénom de la personne qui signe les factures",
+                    "field.signerSignature": "Signature de la personne qui signe les factures",
+                    "field.companyStamp": "Cachet de l'entreprise",
+                    "field.uploadImage": "Téléverser une image",
+                    "field.takePhoto": "Prendre une photo",
+                    "btn.capture": "Capturer",
+                    "msg.cameraSignatureHint": "Positionnez la signature devant la caméra puis cliquez sur Capturer.",
+                    "btn.clear": "Effacer",
+                    "field.module": "Module",
+                    "field.category": "Catégorie",
+                    "field.domaine_name": "nom sous domaine",
+                    "field.denomination": "Dénomination",
+                    "field.phone1": "Téléphone 1",
+                    "field.phone2": "Téléphone 2",
+                    "field.tradeRegister": "Registre de Commerce",
+                    "field.ninea": "NINEA",
+                    "field.country": "Pays",
+                    "field.address": "Adresse",
+                    "field.recoveryEmail": "Email de récupération",
+                    "field.description": "Description présentation",
+                    "field.presentation": "Présentation de la boutique",
+                    "field.fullName": "Nom complet",
+                    "field.phoneId": "Téléphone (ID)",
+                    "field.password": "Mot de passe",
+                    "field.confirmPassword": "Confirmer le mot de passe",
+                    "category.fashion": "Mode & Vêtements",
+                    "category.tech": "High-Tech",
+                    "category.food": "Alimentation",
+                    "category.home": "Maison & Déco",
+                    "category.beauty": "Beauté & Bien-être",
+                    "category.sport": "Sport & Fitness",
+                    "category.books": "Livres & Culture",
+                    "category.garden": "Jardin & Plantes",
+                    "category.auto": "Auto & Moto",
+                    "table.fullName": "Nom complet",
+                    "table.phone": "Téléphone",
+                    "table.add": "Ajouter",
+                    "table.edit": "Modifier",
+                    "table.delete": "Supprimer",
+                    "table.action": "Action",
+                    "right.add": "Ajouter",
+                    "right.edit": "Modifier",
+                    "right.delete": "Supprimer",
+                    "modal.resetTitle": "Confirmation de Réinitialisation",
+                    "modal.deleteAll": "Tout supprimer",
+                    "modal.from": "Du :",
+                    "modal.to": "Au :",
+                    "modal.employeeDeletion": "Suppression d'Employé",
+                    "msg.clickAddUser": "Cliquez sur l'icône pour ajouter un utilisateur",
+                    "msg.requiredFields": "Champs obligatoires",
+                    "msg.loading": "Chargement"
+                },
+                ar: {
+                    "action.activate": "تفعيل",
+                    "action.deactivate": "تعطيل",
+                    "action.edit": "تعديل",
+                    "action.delete": "حذف",
+                    "btn.activate": "تفعيل",
+                    "btn.deactivate": "تعطيل",
+                    "select.country": "-- اختر دولة --",
+                    "breadcrumb.home": "الرئيسية",
+                    "breadcrumb.edit": "تعديل",
+                    "btn.cancel": "إلغاء",
+                    "btn.modify": "تعديل",
+                    "btn.resetSales": "إعادة تعيين المبيعات والمشتريات",
+                    "btn.resetPurchases": "إعادة تعيين المشتريات",
+                    "btn.resetItems": "إعادة تعيين العناصر",
+                    "btn.addUser": "إضافة مستخدم",
+                    "btn.save": "حفظ",
+                    "btn.close": "إغلاق",
+                    "btn.yes": "نعم",
+                    "btn.no": "لا",
+                    "btn.noCancel": "لا، إلغاء",
+                    "btn.yesDelete": "نعم، حذف",
+                    "section.activity": "النشاط",
+                    "section.users": "المستخدم(ون)",
+                    "section.socialNetwork": "الشبكات الاجتماعية",
+                    "social.twitter": "تويتر / X",
+                    "social.linkedin": "لينكد إن",
+                    "social.youtube": "يوتيوب",
+                    "social.telegram": "تيليجرام",
+                    "social.pinterest": "بينتيريست",
+                    "social.snapchat": "سناب شات",
+                    "social.bluesky": "بلوسكاي",
+                    "social.slack": "سلاك",
+                    "section.invoices": "الفواتير",
+                    "section.rights": "الحقوق",
+                    "field.billingDept": "القسم المسؤول عن الفوترة",
+                    "field.signerName": "الاسم الكامل للشخص الذي يوقع الفواتير",
+                    "field.signerSignature": "توقيع الشخص الذي يوقع الفواتير",
+                    "field.companyStamp": "ختم الشركة",
+                    "field.uploadImage": "تحميل صورة",
+                    "field.takePhoto": "التقاط صورة بالكاميرا",
+                    "btn.capture": "التقاط",
+                    "msg.cameraSignatureHint": "ضع التوقيع أمام الكاميرا ثم انقر على التقاط.",
+                    "msg.cameraStampHint": "ضع الختم أمام الكاميرا ثم انقر على التقاط.",
+                    "msg.cameraStampHint": "ضع الختم أمام الكاميرا ثم انقر على التقاط.",
+                    "field.logoForInvoices": "إدراج شعار للفواتير",
+                    "btn.clear": "مسح",
+                    "field.module": "وحدة",
+                    "field.domaine_name": "الاسم تحت المجال",
+                    "field.denomination": "التسمية",
+                    "field.phone1": "الهاتف 1",
+                    "field.phone2": "الهاتف 2",
+                    "field.tradeRegister": "السجل التجاري",
+                    "field.ninea": "NINEA",
+                    "field.country": "البلد",
+                    "field.address": "العنوان",
+                    "field.recoveryEmail": "البريد الإلكتروني للاسترداد",
+                    "field.description": "وصف العرض التقديمي",
+                    "field.presentation": "عرض المتجر",
+                    "field.fullName": "الاسم الكامل",
+                    "field.phoneId": "الهاتف (المعرف)",
+                    "field.password": "كلمة المرور",
+                    "field.confirmPassword": "تأكيد كلمة المرور",
+                    "category.fashion": "الأزياء والملابس",
+                    "category.tech": "التكنولوجيا المتقدمة",
+                    "category.food": "الطعام",
+                    "category.home": "المنزل والديكور",
+                    "category.beauty": "الجمال والعافية",
+                    "category.sport": "الرياضة واللياقة",
+                    "category.books": "الكتب والثقافة",
+                    "category.garden": "الحديقة والنباتات",
+                    "category.auto": "السيارات والدراجات النارية",
+                    "table.fullName": "الاسم الكامل",
+                    "table.phone": "الهاتف",
+                    "table.add": "إضافة",
+                    "table.edit": "تعديل",
+                    "table.delete": "حذف",
+                    "table.action": "إجراء",
+                    "right.add": "إضافة",
+                    "right.edit": "تعديل",
+                    "right.delete": "حذف",
+                    "modal.resetTitle": "تأكيد إعادة التعيين",
+                    "modal.deleteAll": "حذف الكل",
+                    "modal.from": "من:",
+                    "modal.to": "إلى:",
+                    "modal.employeeDeletion": "حذف الموظف",
+                    "msg.clickAddUser": "انقر على الأيقونة لإضافة مستخدم",
+                    "msg.requiredFields": "الحقول المطلوبة",
+                    "msg.loading": "جارٍ التحميل"
+                }
+            };
+
+            // Étendre les traductions globales
+            Object.keys(pageTranslations).forEach(lang => {
+                translations[lang] = { ...translations[lang], ...pageTranslations[lang] };
+            });
+
+            // Écouter les changements de langue
+            window.addEventListener('languageChanged', (e) => {
+                translator.translatePage();
+            });
+
+            // Traduire la page au chargement
+            translator.translatePage();
+        </script>
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+        <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+        <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+        <script src="~/js/activite/parametrerActivite.js"></script>
+    }
+</body>
+</html>
+

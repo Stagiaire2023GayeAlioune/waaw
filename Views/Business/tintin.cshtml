@@ -1,0 +1,990 @@
+﻿@{ 
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Analyse de Facture – OCR + Mistral</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fortawesome/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+    :root {
+      --sidebar-w: 240px;
+      --accent: #4f46e5;
+      --accent-light: #e0e7ff;
+      --muted-bg: #f4f6f9;
+      --card-shadow: 0 2px 12px rgba(0,0,0,.08);
+      --input-border: #d1d5db;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--muted-bg); min-height:100vh;
+      color:#1e293b; font-size:14px;
+    }
+
+    /* ─── Sidebar ─── */
+    .sidebar {
+      width:var(--sidebar-w); background:#fff; min-height:100vh;
+      border-right:1px solid #e5e7eb;
+      position:fixed; top:0; left:0; bottom:0; z-index:100; overflow-y:auto;
+    }
+    .sidebar-logo {
+      height:56px; display:flex; align-items:center; gap:10px;
+      padding:0 20px; border-bottom:1px solid #e5e7eb;
+    }
+    .sidebar-logo .logo-icon {
+      width:32px; height:32px; background:var(--accent); border-radius:8px;
+      display:flex; align-items:center; justify-content:center; color:#fff; font-size:16px;
+    }
+    .sidebar-logo span { font-weight:700; font-size:16px; color:var(--accent); }
+    .sidebar nav { padding:12px 10px; }
+    .sidebar nav a {
+      display:flex; align-items:center; gap:10px;
+      padding:10px 14px; border-radius:8px;
+      color:#64748b; text-decoration:none; font-size:14px; transition:.2s;
+    }
+    .sidebar nav a:hover,.sidebar nav a.active { background:var(--accent-light); color:var(--accent); }
+    .sidebar nav a .nav-icon { width:18px; text-align:center; font-size:15px; }
+
+    /* ─── Main ─── */
+    .main-wrap { margin-left:var(--sidebar-w); min-height:100vh; }
+
+    /* ─── Topbar ─── */
+    .topbar {
+      background:#fff; border-bottom:1px solid #e5e7eb;
+      height:56px; display:flex; align-items:center;
+      justify-content:space-between; padding:0 28px;
+      position:sticky; top:0; z-index:50;
+    }
+    .topbar h5 { margin:0; font-weight:600; }
+    .topbar .api-key-wrap { display:flex; align-items:center; gap:8px; }
+    .topbar .api-key-wrap input {
+      border:1px solid var(--input-border); border-radius:6px;
+      padding:6px 10px; font-size:13px; width:240px; background:#fafafa;
+    }
+    .topbar .api-key-wrap label { font-size:12px; color:#64748b; white-space:nowrap; }
+
+    /* ─── Type Strip ─── */
+    .type-strip {
+      background:#fff; border-bottom:1px solid #eef0f3;
+      padding:10px 28px; display:flex; align-items:center; gap:12px;
+    }
+    .type-strip > label { font-size:13px; color:#64748b; font-weight:600; margin:0; }
+    .type-btn {
+      padding:7px 18px; border-radius:20px;
+      border:1.5px solid #d1d5db; background:#fff; color:#64748b;
+      font-size:13px; font-weight:600; cursor:pointer;
+      display:flex; align-items:center; gap:6px; transition:.2s;
+    }
+    .type-btn:hover { border-color:var(--accent); color:var(--accent); }
+    .type-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .type-btn i { font-size:13px; }
+
+    /* ─── Grid ─── */
+    .content-grid {
+      display:grid; grid-template-columns:1fr 400px;
+      gap:24px; padding:24px 28px;
+    }
+
+    /* ─── Cards ─── */
+    .card-panel {
+      background:#fff; border-radius:12px;
+      box-shadow:var(--card-shadow); border:1px solid #e8eaed;
+    }
+    .card-header-custom {
+      padding:14px 20px; border-bottom:1px solid #f0f2f4;
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .card-header-custom h6 { margin:0; font-weight:600; font-size:14px; }
+
+    /* ─── Dropzone ─── */
+    .dropzone {
+      border:2px dashed #d1d5db; border-radius:12px;
+      padding:30px 20px; text-align:center; cursor:pointer;
+      transition:.25s; background:#fafbfc; margin:14px;
+    }
+    .dropzone:hover,.dropzone.dragover { border-color:var(--accent); background:var(--accent-light); }
+    .dropzone .drop-icon { font-size:32px; color:#94a3b8; margin-bottom:8px; }
+    .dropzone p { margin:0; color:#64748b; font-size:13px; }
+    .dropzone p strong { color:var(--accent); }
+    .dropzone input[type=file] { display:none; }
+
+    /* ─── Camera ─── */
+    .camera-row { display:none; justify-content:center; margin:0 16px 12px; }
+    .btn-camera {
+      background:linear-gradient(135deg,#0891b2,#06b6d4);
+      color:#fff; border:none; border-radius:8px;
+      padding:9px 20px; font-size:13px; font-weight:600;
+      cursor:pointer; display:flex; align-items:center; gap:7px; transition:.2s;
+    }
+    .btn-camera:hover { filter:brightness(1.1); }
+
+    /* ─── Image Preview ─── */
+    .img-preview-wrap {
+      margin:0 16px; border-radius:10px; overflow:hidden;
+      border:1.5px solid #e5e7eb; display:none; position:relative;
+    }
+    .img-preview-wrap img { width:100%; display:block; max-height:240px; object-fit:cover; }
+    .btn-del-img {
+      position:absolute; top:8px; right:8px;
+      background:#ef4444; color:#fff; border:none;
+      border-radius:6px; padding:4px 10px; font-size:12px;
+      cursor:pointer; display:flex; align-items:center; gap:4px;
+    }
+
+    /* ─── PDF Card ─── */
+    .pdf-card {
+      border:1.5px solid #e5e7eb; border-radius:12px;
+      margin:14px; padding:18px; text-align:center;
+      position:relative; display:none;
+    }
+    .pdf-card .pdf-icon {
+      width:66px; height:66px; background:#ef4444; border-radius:16px;
+      margin:0 auto 10px; display:flex; align-items:center; justify-content:center;
+    }
+    .pdf-card .pdf-icon i { font-size:28px; color:#fff; }
+    .pdf-card .pdf-name { font-weight:600; color:#1e293b; margin-bottom:2px; }
+    .pdf-card .pdf-sub { color:#94a3b8; font-size:12px; }
+    .btn-del {
+      position:absolute; top:10px; right:10px;
+      background:#ef4444; color:#fff; border:none;
+      border-radius:6px; padding:5px 12px; font-size:12px;
+      cursor:pointer; display:flex; align-items:center; gap:4px;
+    }
+    .btn-del:hover { background:#dc2626; }
+
+    /* ─── Progress ─── */
+    .progress-custom { height:4px; border-radius:2px; background:#e5e7eb; overflow:hidden; margin:4px 16px 8px; display:none; }
+    .progress-custom .bar { height:100%; width:0%; background:linear-gradient(90deg,#4f46e5,#7c3aed); border-radius:2px; transition:width .3s; }
+
+    /* ─── Analyse Btn ─── */
+    .btn-analyse {
+      width:calc(100% - 32px); margin:0 16px 14px;
+      padding:12px; background:linear-gradient(135deg,#4f46e5,#7c3aed);
+      color:#fff; border:none; border-radius:10px;
+      font-size:15px; font-weight:600; cursor:pointer; transition:.2s; display:none;
+    }
+    .btn-analyse:hover:not(:disabled) { filter:brightness(1.1); transform:translateY(-1px); }
+    .btn-analyse:disabled { opacity:.6; cursor:not-allowed; }
+
+    /* ─── Log ─── */
+    .ocr-log {
+      margin:0 16px 12px; background:#1e1b4b; color:#a5f3fc;
+      border-radius:10px; padding:12px 16px; font-size:12px;
+      font-family:'Consolas',monospace; max-height:140px;
+      overflow-y:auto; display:none;
+    }
+    .ocr-log .log-line { margin-bottom:3px; }
+    .ocr-log .log-line .ts  { color:#6366f1; margin-right:8px; }
+    .ocr-log .log-line .ok  { color:#34d399; }
+    .ocr-log .log-line .warn{ color:#fbbf24; }
+    .ocr-log .log-line .err { color:#f87171; }
+
+    /* ─── Raw OCR ─── */
+    .ocr-raw-toggle {
+      margin:0 16px 6px; display:none;
+      align-items:center; gap:8px;
+      font-size:13px; color:#475569; cursor:pointer;
+    }
+    .ocr-raw-toggle i { color:var(--accent); }
+    .ocr-raw-box {
+      margin:0 16px 14px; background:#f1f5f9; border:1px solid #e2e8f0;
+      border-radius:8px; padding:10px; font-size:11px;
+      white-space:pre-wrap; max-height:120px; overflow-y:auto;
+      color:#334155; display:none;
+    }
+
+    /* ═══ RIGHT PANEL ═══ */
+    .badge-success-custom {
+      background:#dcfce7; color:#16a34a; border:1px solid #bbf7d0;
+      border-radius:8px; padding:10px 14px; font-size:13px; font-weight:600;
+      display:none; align-items:center; gap:8px; margin-bottom:14px;
+    }
+    .badge-success-custom i { font-size:18px; }
+
+    /* ── Panneaux alternatifs droite ── */
+    .panel-pdf  { display:block; }   /* champs facture */
+    .panel-img  { display:none; }    /* textarea JSON image */
+
+    .form-group-custom { margin-bottom:12px; }
+    .form-group-custom label {
+      display:flex; align-items:center; gap:6px;
+      font-size:11px; color:#64748b; font-weight:600;
+      margin-bottom:4px; text-transform:uppercase; letter-spacing:.3px;
+    }
+    .form-group-custom label i { font-size:11px; color:#94a3b8; }
+    .form-group-custom input {
+      width:100%; padding:8px 11px;
+      border:1px solid var(--input-border); border-radius:7px;
+      font-size:14px; background:#fff; transition:.2s; outline:none;
+    }
+    .form-group-custom input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(79,70,229,.15); }
+    .form-group-custom input.filled { border-color:#86efac; background:#f0fdf4; }
+
+    .row-2col { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+
+    .classification-box {
+      background:#f8fafc; border:1px solid #e2e8f0;
+      border-radius:8px; padding:10px; margin-top:4px;
+    }
+    .classification-box .cat-label { font-size:11px; color:#94a3b8; margin-bottom:3px; }
+    .classification-box .cat-value { font-size:14px; font-weight:600; color:var(--accent); }
+
+    /* ── Textarea JSON (mode image) ── */
+    .json-textarea-wrap { }
+    .json-textarea-wrap label {
+      display:flex; align-items:center; gap:6px;
+      font-size:11px; color:#64748b; font-weight:600;
+      margin-bottom:6px; text-transform:uppercase; letter-spacing:.3px;
+    }
+    .json-textarea-wrap label i { color:#94a3b8; }
+    .json-textarea-wrap textarea {
+      width:100%; min-height:260px;
+      border:1px solid var(--input-border);
+      border-radius:9px; padding:14px;
+      font-family:'Consolas','Courier New',monospace;
+      font-size:13px; line-height:1.55;
+      color:#1e293b; background:#fafbfc;
+      resize:vertical; outline:none;
+      transition:.2s;
+    }
+    .json-textarea-wrap textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(79,70,229,.12); background:#fff; }
+    .json-textarea-wrap textarea.filled { border-color:#86efac; background:#f0fdf4; }
+
+    /* ── copy btn ── */
+    .copy-btn {
+      display:none; margin-top:8px;
+      background:#f1f5f9; border:1px solid #e2e8f0;
+      border-radius:7px; padding:7px 14px;
+      font-size:12px; color:#475569; cursor:pointer;
+      display:flex; align-items:center; gap:6px; transition:.15s;
+    }
+    .copy-btn:hover { background:#e0e7ff; color:var(--accent); }
+    .copy-btn.copied { background:#dcfce7; color:#16a34a; border-color:#bbf7d0; }
+
+    #actionButtons { display:none; margin-top:16px; }
+
+    /* ═══ TABLEAU ARTICLES ═══ */
+    .articles-section { grid-column:1 / -1; display:none; }
+    .articles-section .badge-count {
+      background:var(--accent-light); color:var(--accent);
+      border-radius:12px; padding:2px 10px; font-size:12px; font-weight:600;
+    }
+    .tbl-wrap { overflow-x:auto; }
+    .tbl-articles { width:100%; border-collapse:collapse; font-size:13px; }
+    .tbl-articles thead { background:#f1f5f9; }
+    .tbl-articles thead th {
+      padding:10px 12px; text-align:left; font-weight:600;
+      color:#475569; border-bottom:2px solid #e2e8f0;
+      font-size:11px; text-transform:uppercase; letter-spacing:.4px; white-space:nowrap;
+    }
+    .tbl-articles thead th.th-r { text-align:right; }
+    .tbl-articles tbody tr { border-bottom:1px solid #f0f2f4; transition:.15s; }
+    .tbl-articles tbody tr:hover { background:#fafbff; }
+    .tbl-articles tbody td { padding:9px 12px; color:#334155; }
+    .tbl-articles .td-r { text-align:right; }
+    .tbl-articles .tfoot-row { background:#f0f4ff; }
+    .tbl-articles .tfoot-row td { padding:10px 12px; border-top:2px solid #c7d2fe; font-weight:700; color:#1e293b; }
+    .tbl-articles .tfoot-row .lbl { color:#64748b; font-weight:600; }
+
+    /* ─── Responsive ─── */
+    @@media(max-width:900px){
+      .sidebar { width:60px; }
+      .sidebar-logo span,.sidebar nav a span { display:none; }
+      .main-wrap { margin-left:60px; }
+      .content-grid { grid-template-columns:1fr; }
+      .articles-section { grid-column:1; }
+    }
+    </style>
+</head>
+<body>
+
+    <!-- ═══ SIDEBAR ═══ -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon"><i class="fas fa-file-invoice"></i></div>
+            <span>FinApp</span>
+        </div>
+        <nav>
+            <a href="#"><span class="nav-icon"><i class="fas fa-megaphone"></i></span><span>Campagnes</span></a>
+            <a href="#"><span class="nav-icon"><i class="fas fa-file-contract"></i></span><span>Contrats</span></a>
+            <a href="#"><span class="nav-icon"><i class="fas fa-chart-bar"></i></span><span>Rapports</span></a>
+            <a href="#" class="active"><span class="nav-icon"><i class="fas fa-calculator"></i></span><span>Comptabilité</span></a>
+            <a href="#"><span class="nav-icon"><i class="fas fa-file-invoice-dollar"></i></span><span>Factures</span></a>
+            <a href="#"><span class="nav-icon"><i class="fas fa-users-cog"></i></span><span>Admin MLM</span></a>
+            <a href="#"><span class="nav-icon"><i class="fas fa-shield-alt"></i></span><span>CVD</span></a>
+        </nav>
+    </aside>
+
+    <!-- ═══ MAIN ═══ -->
+    <div class="main-wrap">
+
+        <!-- Topbar -->
+        <div class="topbar">
+            <h5><i class="fas fa-file-invoice-dollar me-2" style="color:var(--accent)"></i>Analyse de Facture</h5>
+            <div class="api-key-wrap">
+                <label>Clé API Mistral</label>
+                <input type="password" id="mistralKey" placeholder="sk-…" autocomplete="off" />
+            </div>
+        </div>
+
+        <!-- Type Strip -->
+        <div class="type-strip">
+            <label><i class="fas fa-folder-open me-1"></i>Type de document :</label>
+            <button class="type-btn active" id="btnTypePdf" onclick="setType('pdf')"><i class="fas fa-file-pdf"></i> PDF</button>
+            <button class="type-btn" id="btnTypeImg" onclick="setType('image')"><i class="fas fa-image"></i> Image</button>
+        </div>
+
+        <!-- Grid -->
+        <div class="content-grid">
+
+            <!-- ─── LEFT ─── -->
+            <div>
+                <div class="card-panel">
+                    <div class="card-header-custom">
+                        <h6 id="cardTitle"><i class="fas fa-file-pdf me-2" style="color:var(--accent)"></i>Document PDF</h6>
+                    </div>
+
+                    <!-- Dropzone -->
+                    <div class="dropzone" id="dropzone" onclick="triggerInput()">
+                        <div class="drop-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                        <p><strong>Glissez-déposez</strong> votre <span id="dropLabel">facture PDF</span> ici</p>
+                        <p style="margin-top:4px">ou <strong>cliquez</strong> pour choisir un fichier</p>
+                        <input type="file" id="fileInput" accept=".pdf" />
+                    </div>
+
+                    <!-- Camera row -->
+                    <div class="camera-row" id="cameraRow">
+                        <button class="btn-camera" onclick="openCamera()"><i class="fas fa-camera"></i> Ouvrir la caméra</button>
+                    </div>
+
+                    <!-- Image Preview -->
+                    <div class="img-preview-wrap" id="imgPreviewWrap">
+                        <img id="imgPreview" src="" alt="" />
+                        <button class="btn-del-img" onclick="supprimerFichier()"><i class="fas fa-times"></i> Supprimer</button>
+                    </div>
+
+                    <!-- PDF Card -->
+                    <div class="pdf-card" id="pdfCard">
+                        <button class="btn-del" onclick="supprimerFichier()"><i class="fas fa-times"></i> Supprimer</button>
+                        <div class="pdf-icon"><i class="fas fa-file-pdf"></i></div>
+                        <div class="pdf-name">Document PDF</div>
+                        <div class="pdf-sub" id="pdfFileName">facture.pdf</div>
+                    </div>
+
+                    <!-- Progress -->
+                    <div class="progress-custom" id="progressBar"><div class="bar" id="progressFill"></div></div>
+
+                    <!-- Analyse -->
+                    <button class="btn-analyse" id="btnAnalyse" onclick="analyserFacture()">
+                        <i class="fas fa-sync-alt"></i> Analyser la facture &nbsp;›
+                    </button>
+
+                    <!-- Log -->
+                    <div class="ocr-log" id="ocrLog"></div>
+
+                    <!-- Raw OCR -->
+                    <div class="ocr-raw-toggle" id="ocrRawToggle" onclick="toggleRaw()">
+                        <i class="fas fa-eye"></i> <span>Texte extrait (OCR)</span>
+                        <i class="fas fa-chevron-down" id="chevRaw" style="font-size:10px;"></i>
+                    </div>
+                    <div class="ocr-raw-box" id="ocrRawBox"></div>
+                </div>
+            </div>
+
+            <!-- ─── RIGHT ─── -->
+            <div>
+                <div class="card-panel">
+
+                    <!-- Badge succès commun -->
+                    <div class="badge-success-custom" id="badgeSuccess">
+                        <i class="fas fa-check-circle"></i>
+                        <span id="badgeMsg">Extraction réussie ! Vérifiez les données</span>
+                    </div>
+
+                    <div style="padding:16px 18px;">
+
+                        <!-- ══ PANEL PDF : champs facture ══ -->
+                        <div class="panel-pdf" id="panelPdf">
+                            <div class="form-group-custom">
+                                <label><i class="fas fa-hashtag"></i> Numéro de facture</label>
+                                <input type="text" id="inputNumFacture" placeholder="Ex : FA-2025-0011" readonly />
+                            </div>
+                            <div class="form-group-custom">
+                                <label><i class="fas fa-calendar-alt"></i> Date de facture</label>
+                                <input type="text" id="inputDateFacture" placeholder="dd/mm/yyyy" readonly />
+                            </div>
+                            <div class="form-group-custom">
+                                <label><i class="fas fa-building"></i> Fournisseur</label>
+                                <input type="text" id="inputFournisseur" placeholder="Nom du fournisseur" readonly />
+                            </div>
+                            <div class="row-2col">
+                                <div class="form-group-custom">
+                                    <label><i class="fas fa-euro-sign"></i> HT (€)</label>
+                                    <input type="text" id="inputHT" placeholder="0.00" readonly />
+                                </div>
+                                <div class="form-group-custom">
+                                    <label><i class="fas fa-euro-sign"></i> TTC (€)</label>
+                                    <input type="text" id="inputTTC" placeholder="0.00" readonly />
+                                </div>
+                            </div>
+                            <div class="row-2col">
+                                <div class="form-group-custom">
+                                    <label><i class="fas fa-percentage"></i> TVA (€)</label>
+                                    <input type="text" id="inputTVA" placeholder="0.00" readonly />
+                                </div>
+                                <div class="form-group-custom">
+                                    <label><i class="fas fa-percentage"></i> Taux TVA (%)</label>
+                                    <input type="text" id="inputTauxTVA" placeholder="20" readonly />
+                                </div>
+                            </div>
+                            <div class="form-group-custom">
+                                <label><i class="fas fa-tags"></i> Classification automatique</label>
+                                <div class="classification-box">
+                                    <div class="cat-label">Catégorie détectée</div>
+                                    <div class="cat-value" id="inputCategorie">—</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ══ PANEL IMAGE : textarea JSON ══ -->
+                        <div class="panel-img" id="panelImg">
+                            <div class="json-textarea-wrap">
+                                <label><i class="fas fa-code"></i> Contenu extrait (JSON)</label>
+                                <textarea id="jsonTextarea" placeholder="Le contenu de l'image sera affiché ici sous forme JSON …" readonly></textarea>
+                                <button class="copy-btn" id="btnCopy" onclick="copyJson()">
+                                    <i class="fas fa-copy"></i> Copier le JSON
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Boutons action -->
+                        <div id="actionButtons">
+                            <button class="btn btn-success w-100 mb-2" onclick="validerExtraction()">
+                                <i class="fas fa-check me-1"></i> Valider &amp; Sauvegarder
+                            </button>
+                            <button class="btn btn-outline-secondary w-100" onclick="resetTout()">
+                                <i class="fas fa-redo me-1"></i> Nouvelle analyse
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ═══ TABLEAU ARTICLES (PDF only, full width) ═══ -->
+            <div class="articles-section" id="articlesSection">
+                <div class="card-panel">
+                    <div class="card-header-custom">
+                        <h6><i class="fas fa-list me-2" style="color:var(--accent)"></i>Tableau des articles détectés</h6>
+                        <span class="badge-count" id="artBadge">0 article(s)</span>
+                    </div>
+                    <div class="tbl-wrap">
+                        <table class="tbl-articles">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Description</th>
+                                    <th>Référence</th>
+                                    <th class="th-r">Qté</th>
+                                    <th>U.M.</th>
+                                    <th class="th-r">P. Unit. HT</th>
+                                    <th class="th-r">Mont. HT</th>
+                                    <th class="th-r">TVA %</th>
+                                    <th class="th-r">Mont. TTC</th>
+                                </tr>
+                            </thead>
+                            <tbody id="artBody"></tbody>
+                            <tbody id="artFoot"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /grid -->
+    </div><!-- /main -->
+    <!-- ═══ MODAL CAMERA ═══ -->
+    <div class="modal fade" id="modalCam" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 overflow-hidden shadow-lg">
+                <div class="modal-header bg-white">
+                    <h5 class="modal-title"><i class="fas fa-camera me-2" style="color:var(--accent)"></i>Caméra – Scanner</h5>
+                    <button type="button" class="btn-close" onclick="closeCam()"></button>
+                </div>
+                <div class="modal-body p-0" style="background:#111;">
+                    <video id="camVideo" autoplay playsinline style="width:100%; max-height:460px; display:block;"></video>
+                    <canvas id="camCanvas" style="display:none;"></canvas>
+                    <div style="padding:14px; text-align:center; background:#1e1b4b;">
+                        <button class="btn btn-success px-5 py-2" onclick="capturePhoto()">
+                            <i class="fas fa-circle me-1"></i> Capturer
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ JS ═══ -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://unpkg.com/tesseract.js@5.0.4/dist/tesseract.min.js"></script>
+    <script>
+        /* ═══ GLOBALS ═══ */
+        let currentType = 'pdf';
+        let pdfFile = null;
+        let imgDataUrl = null;
+        let ocrRaw = '';
+        let camStream = null;
+        let camModal = null;
+
+        const pdfjsLib = window['pdfjs-dist/build/pdf'] || window.pdfjsLib;
+        if (pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc =
+            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            camModal = new bootstrap.Modal(document.getElementById('modalCam'), { onHide: stopCam });
+        });
+
+        /* ═══ TYPE SWITCHER ═══ */
+        function setType(t) {
+            currentType = t;
+            document.getElementById('btnTypePdf').classList.toggle('active', t === 'pdf');
+            document.getElementById('btnTypeImg').classList.toggle('active', t === 'image');
+
+            document.getElementById('cardTitle').innerHTML =
+                t === 'pdf'
+                    ? '<i class="fas fa-file-pdf me-2" style="color:var(--accent)"></i>Document PDF'
+                    : '<i class="fas fa-image me-2" style="color:var(--accent)"></i>Image';
+
+            document.getElementById('dropLabel').textContent =
+                t === 'pdf' ? 'facture PDF' : 'image';
+
+            document.getElementById('fileInput').setAttribute('accept', t === 'pdf' ? '.pdf' : 'image/*');
+            document.getElementById('cameraRow').style.display = t === 'image' ? 'flex' : 'none';
+
+            /* basculer panneaux droite */
+            document.getElementById('panelPdf').style.display = t === 'pdf' ? 'block' : 'none';
+            document.getElementById('panelImg').style.display = t === 'image' ? 'block' : 'none';
+
+            supprimerFichier();
+        }
+
+        /* ═══ DRAG & DROP ═══ */
+        const dz = document.getElementById('dropzone');
+        dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+        dz.addEventListener('drop', e => {
+            e.preventDefault(); dz.classList.remove('dragover');
+            if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+        });
+        document.getElementById('fileInput').addEventListener('change', function () { if (this.files[0]) handleFile(this.files[0]); });
+        function triggerInput() { document.getElementById('fileInput').click(); }
+
+        /* ─── Handle File ─── */
+        function handleFile(file) {
+            if (currentType === 'pdf') {
+                if (file.type !== 'application/pdf') { showLog('Fichier PDF requis.', 'err'); return; }
+                pdfFile = file; imgDataUrl = null;
+                dz.style.display = 'none';
+                document.getElementById('pdfFileName').textContent = file.name;
+                document.getElementById('pdfCard').style.display = 'block';
+                resetFormFields(); clearLog();
+                showLog('PDF chargé avec succès.', 'ok');
+                document.getElementById('btnAnalyse').style.display = 'block';
+            } else {
+                if (!file.type.startsWith('image/')) { showLog('Fichier image requis.', 'err'); return; }
+                pdfFile = null;
+                const reader = new FileReader();
+                reader.onload = e => {
+                    imgDataUrl = e.target.result;
+                    dz.style.display = 'none';
+                    document.getElementById('imgPreview').src = imgDataUrl;
+                    document.getElementById('imgPreviewWrap').style.display = 'block';
+                    resetJsonTextarea(); clearLog();
+                    showLog('Image chargée avec succès.', 'ok');
+                    document.getElementById('btnAnalyse').style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        /* ─── Supprimer ─── */
+        function supprimerFichier() {
+            pdfFile = null; imgDataUrl = null;
+            dz.style.display = '';
+            document.getElementById('pdfCard').style.display = 'none';
+            document.getElementById('imgPreviewWrap').style.display = 'none';
+            document.getElementById('fileInput').value = '';
+            document.getElementById('btnAnalyse').style.display = 'none';
+            resetTout();
+        }
+
+        /* ═══ CAMERA ═══ */
+        async function openCamera() {
+            try {
+                camStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 960 } }
+                });
+                document.getElementById('camVideo').srcObject = camStream;
+                camModal.show();
+            } catch (e) { showLog('Caméra non accessible : ' + e.message, 'err'); }
+        }
+        function closeCam() { stopCam(); }
+        function stopCam() { if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; } }
+
+        function capturePhoto() {
+            const v = document.getElementById('camVideo'), c = document.getElementById('camCanvas');
+            c.width = v.videoWidth; c.height = v.videoHeight;
+            c.getContext('2d').drawImage(v, 0, 0);
+            imgDataUrl = c.toDataURL('image/png');
+            dz.style.display = 'none';
+            document.getElementById('imgPreview').src = imgDataUrl;
+            document.getElementById('imgPreviewWrap').style.display = 'block';
+            document.getElementById('btnAnalyse').style.display = 'block';
+            resetJsonTextarea(); clearLog(); showLog('Photo capturée.', 'ok');
+            stopCam(); camModal.hide();
+        }
+
+        /* ═══ ANALYSE PRINCIPALE ═══ */
+        async function analyserFacture() {
+            const apiKey = document.getElementById('mistralKey').value.trim();
+            if (!apiKey) { showLog('⚠ Entrez votre clé API Mistral.', 'warn'); return; }
+            if (currentType === 'pdf' && !pdfFile) return;
+            if (currentType === 'image' && !imgDataUrl) return;
+
+            clearLog(); hideExtraction(); hideArticles();
+            const btn = document.getElementById('btnAnalyse');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyse en cours…';
+
+            try {
+                let canvases = [];
+
+                /* ── 1 : charger source ── */
+                if (currentType === 'pdf') {
+                    showLog('[1/3] Lecture du PDF…', 'ok'); setProg(8);
+                    canvases = await pdfToCanvases(pdfFile);
+                    showLog(`      → ${canvases.length} page(s).`, 'ok');
+                } else {
+                    showLog('[1/3] Préparation image…', 'ok'); setProg(8);
+                    canvases = [await imgToCanvas(imgDataUrl)];
+                    showLog('      → Image prête.', 'ok');
+                }
+
+                /* ── 2 : Tesseract ── */
+                showLog('[2/3] OCR (Tesseract.js)…', 'ok'); setProg(18);
+                let fullText = '';
+                for (let i = 0; i < canvases.length; i++) {
+                    showLog(`      → page ${i + 1}/${canvases.length}…`, 'ok');
+                    const res = await Tesseract.recognize(canvases[i], 'fra');
+                    fullText += res.data.text + '\n';
+                    setProg(18 + (50 / canvases.length) * (i + 1));
+                }
+                ocrRaw = fullText.trim();
+                showLog('      → OCR terminé.', 'ok');
+                document.getElementById('ocrRawBox').textContent = ocrRaw;
+                document.getElementById('ocrRawToggle').style.display = 'flex';
+
+                /* ── 3 : Mistral (prompt selon type) ── */
+                showLog('[3/3] Extraction via Mistral…', 'ok'); setProg(72);
+
+                let data;
+                if (currentType === 'pdf') {
+                    data = await callMistralPdf(apiKey, ocrRaw);
+                } else {
+                    data = await callMistralImage(apiKey, ocrRaw);
+                }
+                setProg(95);
+                showLog('      → Extraction réussie.', 'ok');
+
+                /* ── 4 : Afficher résultats ── */
+                if (currentType === 'pdf') {
+                    fillFields(data);
+                    if (data.articles && data.articles.length > 0) {
+                        renderArticles(data.articles);
+                        showLog(`      → ${data.articles.length} article(s) dans le tableau.`, 'ok');
+                    } else {
+                        showLog('      → Aucun tableau d\'articles détecté.', 'warn');
+                    }
+                } else {
+                    /* Image : afficher le JSON dans la textarea */
+                    const prettyJson = JSON.stringify(data, null, 2);
+                    document.getElementById('jsonTextarea').value = prettyJson;
+                    document.getElementById('jsonTextarea').classList.add('filled');
+                    document.getElementById('btnCopy').style.display = 'flex';
+                }
+
+                showExtraction();
+                setProg(100);
+                showLog('✔ Analyse complète.', 'ok');
+
+            } catch (err) {
+                showLog('Erreur : ' + err.message, 'err'); setProg(0);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-sync-alt"></i> Analyser la facture &nbsp;›';
+            }
+        }
+
+        /* ═══ PDF → Canvases ═══ */
+        async function pdfToCanvases(file) {
+            const buf = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+            const arr = [];
+            for (let i = 1; i <= pdf.numPages; i++) {
+                const page = await pdf.getPage(i);
+                const vp = page.getViewport({ scale: 2.2 });
+                const c = document.createElement('canvas');
+                c.width = vp.width; c.height = vp.height;
+                await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+                arr.push(c);
+            }
+            return arr;
+        }
+
+        function imgToCanvas(url) {
+            return new Promise((res, rej) => {
+                const img = new Image();
+                img.onload = () => {
+                    const c = document.createElement('canvas');
+                    c.width = img.naturalWidth; c.height = img.naturalHeight;
+                    c.getContext('2d').drawImage(img, 0, 0);
+                    res(c);
+                };
+                img.onerror = rej;
+                img.src = url;
+            });
+        }
+
+        /* ═══ MISTRAL – PDF (facture) ═══ */
+        async function callMistralPdf(apiKey, rawText) {
+            const prompt = `Tu es un expert en extraction de données financières depuis des documents.
+Le texte ci-dessous a été extrait par OCR depuis une facture PDF. Il peut contenir des erreurs.
+
+Texte OCR brut :
+---
+${rawText}
+---
+
+Ta tâche :
+1. Nettoyer le texte OCR (corriger les erreurs de reconnaissance).
+2. Extraire les données et retourner UNIQUEMENT un objet JSON valide. Pas de texte, pas de balise markdown.
+
+Format JSON attendu :
+{
+      "numero_facture": "",
+      "date_facture": "dd/mm/yyyy",
+      "fournisseur": "",
+      "montant_ht": "",
+      "montant_ttc": "",
+      "montant_tva": "",
+      "taux_tva": "",
+      "categorie": "Fournitures | Services | Équipements | Sous-traitance | Frais généraux | Autre",
+      "articles": [
+        {
+          "description": "",
+          "reference": "",
+          "quantite": "",
+          "unite": "",
+          "prix_unitaire_ht": "",
+          "montant_ht": "",
+          "taux_tva": "",
+          "montant_ttc": ""
+        }
+      ]
+}
+
+RÈGLES :
+- Si la facture contient un tableau de détail d'articles, les extraire dans "articles".
+- Si aucun tableau détaillé n'existe, retourner "articles": [].
+- Les valeurs monétaires : nombres uniquement (ex : 1200.50).
+- Valeur non trouvable → "".
+- Retourner UNIQUEMENT le JSON.`;
+
+            return await mistralFetch(apiKey, prompt, 1500);
+        }
+
+        /* ═══ MISTRAL – IMAGE (contenu générique) ═══ */
+        async function callMistralImage(apiKey, rawText) {
+            const prompt = `Tu es un expert en analyse de contenu visuel via OCR.
+Le texte ci-dessous a été extrait par OCR depuis une image. Il peut contenir des erreurs de reconnaissance.
+
+Texte OCR brut :
+---
+${rawText}
+---
+
+Ta tâche :
+1. Nettoyer le texte OCR (corriger les erreurs de reconnaissance).
+2. Identifier le type de contenu de l'image (produit, document, panneau, carte de visite, étiquette, etc.).
+3. Extraire TOUTES les informations pertinentes trouvées dans le texte.
+4. Retourner un objet JSON structuré de manière intelligente selon le contenu détecté.
+
+RÈGLES IMPORTANTES :
+- Analyse le contenu et crée une structure JSON adaptée et logique selon ce que l'image semble contenir.
+- Par exemple :
+        • Produit alimentaire / boisson → { type, marque, nom_produit, description, mentions_réglementaires, … }
+        • Carte de visite → { type, nom, prenom, titre, entreprise, tel, email, adresse, … }
+        • Étiquette prix → { type, produit, prix, devise, … }
+        • Panneau / affiche → { type, titre, contenu, … }
+- Ne pas inventer de données qui ne sont pas dans le texte OCR.
+- Valeur non trouvable → "".
+- Retourner UNIQUEMENT le JSON, sans texte supplémentaire, sans balise markdown.`;
+
+            return await mistralFetch(apiKey, prompt, 1024);
+        }
+
+        /* ─── Mistral fetch commun ─── */
+        async function mistralFetch(apiKey, prompt, maxTokens) {
+            const res = await fetch('https://api.mistral.ai/v1/chat/completions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+                body: JSON.stringify({
+                    model: 'mistral-small-latest',
+                    messages: [{ role: 'user', content: prompt }],
+                    temperature: 0.1,
+                    max_tokens: maxTokens
+                })
+            });
+            if (!res.ok) throw new Error(`Mistral ${res.status} : ${await res.text()}`);
+            const json = await res.json();
+            let txt = json.choices[0].message.content.trim();
+            txt = txt.replace(/^```json\s*/, '').replace(/\s*```$/, '').trim();
+            return JSON.parse(txt);
+        }
+
+        /* ═══ FILL (PDF) ═══ */
+        function fillFields(d) {
+            setF('inputNumFacture', d.numero_facture);
+            setF('inputDateFacture', d.date_facture);
+            setF('inputFournisseur', d.fournisseur);
+            setF('inputHT', d.montant_ht);
+            setF('inputTTC', d.montant_ttc);
+            setF('inputTVA', d.montant_tva);
+            setF('inputTauxTVA', d.taux_tva);
+            document.getElementById('inputCategorie').textContent = d.categorie || '—';
+        }
+        function setF(id, v) {
+            const e = document.getElementById(id);
+            e.value = v || '';
+            v ? e.classList.add('filled') : e.classList.remove('filled');
+        }
+
+        /* ═══ ARTICLES TABLE ═══ */
+        function renderArticles(articles) {
+            const tbody = document.getElementById('artBody'), tfoot = document.getElementById('artFoot');
+            tbody.innerHTML = ''; tfoot.innerHTML = '';
+            let tHT = 0, tTVA = 0, tTTC = 0;
+
+            articles.forEach((a, i) => {
+                const ht = parseFloat(a.montant_ht) || 0, ttc = parseFloat(a.montant_ttc) || 0;
+                tHT += ht; tTVA += (ttc - ht); tTTC += ttc;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+          <td><strong>${i + 1}</strong></td>
+          <td>${esc(a.description)}</td>
+          <td>${esc(a.reference)}</td>
+          <td class="td-r">${esc(a.quantite)}</td>
+          <td>${esc(a.unite)}</td>
+          <td class="td-r">${fNum(a.prix_unitaire_ht)}</td>
+          <td class="td-r">${fNum(a.montant_ht)}</td>
+          <td class="td-r">${esc(a.taux_tva)}%</td>
+          <td class="td-r"><strong>${fNum(a.montant_ttc)}</strong></td>`;
+                tbody.appendChild(tr);
+            });
+
+            tfoot.innerHTML = `<tr class="tfoot-row">
+        <td colspan="6"><span class="lbl"><i class="fas fa-calculator me-1"></i>Totaux</span></td>
+        <td class="td-r">${fNum(tHT)}</td>
+        <td class="td-r">${fNum(tTVA)}</td>
+        <td class="td-r">${fNum(tTTC)}</td></tr>`;
+
+            document.getElementById('artBadge').textContent = `${articles.length} article(s)`;
+            document.getElementById('articlesSection').style.display = 'block';
+        }
+        function hideArticles() {
+            document.getElementById('articlesSection').style.display = 'none';
+            document.getElementById('artBody').innerHTML = '';
+            document.getElementById('artFoot').innerHTML = '';
+        }
+
+        /* ═══ COPY JSON ═══ */
+        function copyJson() {
+            const txt = document.getElementById('jsonTextarea').value;
+            navigator.clipboard.writeText(txt).then(() => {
+                const btn = document.getElementById('btnCopy');
+                btn.classList.add('copied');
+                btn.innerHTML = '<i class="fas fa-check"></i> Copié !';
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    btn.innerHTML = '<i class="fas fa-copy"></i> Copier le JSON';
+                }, 1800);
+            });
+        }
+
+        /* ═══ UTILS ═══ */
+        function esc(s) { return String(s || '—').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+        function fNum(v) { const n = parseFloat(v); return isNaN(n) ? '—' : n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+        /* ═══ UI ═══ */
+        function showLog(msg, type) {
+            const el = document.getElementById('ocrLog'); el.style.display = 'block';
+            const d = new Date();
+            const ts = `[${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}]`;
+            const ln = document.createElement('div'); ln.className = 'log-line';
+            ln.innerHTML = `<span class="ts">${ts}</span><span class="${type || 'ok'}">${msg}</span>`;
+            el.appendChild(ln); el.scrollTop = el.scrollHeight;
+        }
+        function pad(n) { return String(n).padStart(2, '0'); }
+        function clearLog() { const e = document.getElementById('ocrLog'); e.innerHTML = ''; e.style.display = 'none'; }
+        function setProg(p) {
+            document.getElementById('progressBar').style.display = 'block';
+            document.getElementById('progressFill').style.width = p + '%';
+            if (p >= 100) setTimeout(() => { document.getElementById('progressBar').style.display = 'none'; }, 600);
+        }
+        function showExtraction() {
+            document.getElementById('badgeSuccess').style.display = 'flex';
+            document.getElementById('actionButtons').style.display = 'block';
+        }
+        function hideExtraction() {
+            document.getElementById('badgeSuccess').style.display = 'none';
+            document.getElementById('actionButtons').style.display = 'none';
+        }
+        function resetFormFields() {
+            ['inputNumFacture', 'inputDateFacture', 'inputFournisseur', 'inputHT', 'inputTTC', 'inputTVA', 'inputTauxTVA']
+                .forEach(id => { const e = document.getElementById(id); e.value = ''; e.classList.remove('filled'); });
+            document.getElementById('inputCategorie').textContent = '—';
+        }
+        function resetJsonTextarea() {
+            document.getElementById('jsonTextarea').value = '';
+            document.getElementById('jsonTextarea').classList.remove('filled');
+            document.getElementById('btnCopy').style.display = 'none';
+        }
+        function toggleRaw() {
+            const box = document.getElementById('ocrRawBox'), vis = box.style.display === 'block';
+            box.style.display = vis ? 'none' : 'block';
+            document.getElementById('chevRaw').className = vis ? 'fas fa-chevron-down' : 'fas fa-chevron-up';
+        }
+        function resetTout() {
+            ocrRaw = ''; clearLog(); setProg(0);
+            resetFormFields(); resetJsonTextarea();
+            hideExtraction(); hideArticles();
+            document.getElementById('ocrRawToggle').style.display = 'none';
+            document.getElementById('ocrRawBox').style.display = 'none';
+            document.getElementById('ocrRawBox').textContent = '';
+        }
+        function validerExtraction() {
+            showLog('✔ Validé & sauvegardé.', 'ok');
+            const b = document.getElementById('badgeSuccess');
+            b.querySelector('span').textContent = 'Sauvegardé avec succès !';
+            b.style.background = '#dbeafe'; b.style.color = '#2563eb'; b.style.borderColor = '#bfdbfe';
+            setTimeout(() => {
+                b.style.background = '#dcfce7'; b.style.color = '#16a34a'; b.style.borderColor = '#bbf7d0';
+                b.querySelector('span').textContent = 'Extraction réussie ! Vérifiez les données';
+            }, 2200);
+        }
+    </script>
+</body>
+</html>
